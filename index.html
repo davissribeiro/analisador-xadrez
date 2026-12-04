@@ -126,12 +126,16 @@
   .cls-book{color:var(--c-book)} .cls-best{color:var(--c-best)} .cls-excellent{color:var(--c-excellent)} .cls-good{color:var(--c-good)}
   .cls-inaccuracy{color:var(--c-inaccuracy)} .cls-mistake{color:var(--c-mistake)} .cls-miss{color:var(--c-miss)} .cls-blunder{color:var(--c-blunder)}
   details summary{cursor:pointer;color:var(--mut)}
+  #hList{margin-top:12px;display:flex;flex-direction:column;gap:6px;max-height:380px;overflow:auto}
+  .hitem .x{padding:3px 10px;font-size:13px;color:var(--mut)}
+  .hitem .x:hover{color:#ff8a80;border-color:#ff8a80}
+  #hFilter{min-width:200px}
   [hidden]{display:none!important}
 </style>
 </head>
 <body>
 <header>
-  <h1>Analisador de Partidas de Xadrez <span style="font-size:12px;font-weight:600;background:#7fa650;color:#10150b;border-radius:5px;padding:2px 8px;margin-left:8px;vertical-align:middle">v3</span></h1>
+  <h1>Analisador de Partidas de Xadrez <span style="font-size:12px;font-weight:600;background:#7fa650;color:#10150b;border-radius:5px;padding:2px 8px;margin-left:8px;vertical-align:middle">v4</span></h1>
   <div id="engStatus"><span class="dot wait" id="engDot"></span><span id="engTxt">Carregando motor Stockfish...</span></div>
 </header>
 
@@ -141,6 +145,7 @@
       <button data-tab="cc" class="on">Chess.com</button>
       <button data-tab="pgn">Colar PGN</button>
       <button data-tab="file">Arquivo .pgn</button>
+      <button data-tab="hist">Histórico <span id="histCount"></span></button>
     </div>
 
     <div id="tab-cc">
@@ -163,6 +168,27 @@
 
     <div id="tab-file" hidden>
       <input type="file" id="pgnFile" accept=".pgn,.txt">
+    </div>
+
+    <div id="tab-hist" hidden>
+      <div class="row">
+        <input type="text" id="hFilter" placeholder="Buscar por jogador" autocomplete="off">
+        <select id="hRes">
+          <option value="">Todos os resultados</option>
+          <option value="w">Vitórias</option>
+          <option value="l">Derrotas</option>
+          <option value="d">Empates</option>
+        </select>
+        <span class="muted" id="hInfo"></span>
+        <span style="margin-left:auto" class="row">
+          <button id="hExport">Exportar</button>
+          <button id="hImport">Importar</button>
+          <input type="file" id="hFile" accept=".json,application/json" hidden>
+        </span>
+      </div>
+      <div class="muted" style="margin-top:6px">As análises completas ficam salvas neste navegador e reabrem sem reanalisar. Para levar para outro aparelho ou guardar uma cópia, use Exportar e depois Importar.</div>
+      <div id="hList"></div>
+      <div class="muted" id="hMsg" style="margin-top:6px"></div>
     </div>
 
     <div class="row" style="margin-top:14px">
@@ -262,7 +288,9 @@ const CLS = {
   blunder:    {label:'Erro grave',     sym:'??',     color:'var(--c-blunder)'}
 };
 const CLS_ORDER = ['book','best','excellent','good','inaccuracy','mistake','miss','blunder'];
-const MISS = {oppLoss:10, before:65, after:60};   // chance perdida: adversario errou (>=10 pts), voce tinha >=65% e caiu para <=60%
+// chance perdida (a): o adversario errou no lance anterior (>=10 pts), voce tinha >=60% e caiu para <=60%
+// chance perdida (b): posicao muito ganha (>=85%) que cai para perto de igual (40% a 55%), mesmo sem erro anterior do adversario
+const MISS = {oppLoss:10, before:60, after:60, bigBefore:85, bigAfterMin:40, bigAfterMax:55};
 
 function winPct(cp){               // cp do ponto de vista das brancas -> % de vitória das brancas
   cp = Math.max(-1000, Math.min(1000, cp));
@@ -301,13 +329,14 @@ function rawMove(L, i){
 function moveInfoOf(L, i, bookN){
   const r = rawMove(L, i);
   if (!r) return null;
-  let cls = classify(r.loss, r.isBest);
-  if (i < bookN) cls = 'book';
-  else if (cls === 'mistake' || cls === 'blunder'){
-    const p = i > 0 ? rawMove(L, i - 1) : null;
-    if (p && p.loss >= MISS.oppLoss && r.before >= MISS.before && r.after <= MISS.after) cls = 'miss';
-  }
-  return {loss: r.loss, before: r.before, after: r.after, cls: cls, isBest: r.isBest};
+  let cls = classify(r.loss, r.isBest), why = '';
+    if (i < bookN) cls = 'book';
+    else if (cls === 'mistake' || cls === 'blunder'){
+      const p = i > 0 ? rawMove(L, i - 1) : null;
+      if (p && p.loss >= MISS.oppLoss && r.before >= MISS.before && r.after <= MISS.after){ cls = 'miss'; why = 'opp'; }
+      else if (r.before >= MISS.bigBefore && r.after >= MISS.bigAfterMin && r.after <= MISS.bigAfterMax){ cls = 'miss'; why = 'big'; }
+    }
+    return {loss: r.loss, before: r.before, after: r.after, cls: cls, isBest: r.isBest, why: why};
 }
 // precisao: mesmo metodo do Lichess (media ponderada pela volatilidade + media harmonica)
 function gameAccuracy(L){
@@ -358,7 +387,8 @@ const state = {
   fens:[], moves:[], evals:[], headers:{}, ply:0, flip:false,
   main:null, varBase:0, cache:new Map(), pending:new Set(),
   sel:null, legal:[], showHint:false, showMarks:true,
-  analyzing:false, depth:22, key:'', gameId:0, t0:0, doneNow:0
+  analyzing:false, depth:22, key:'', gameId:0, t0:0, doneNow:0,
+  pgn:'', me:null, hid:'', saved:false
 };
 let runSeq = 0;
 function ML(){ return state.main || state; }     // linha principal da partida (mesmo durante uma variação)
@@ -783,7 +813,7 @@ function renderComment(){
     } else if (inf.isBest){
       html += '<div class="note">Foi o lance preferido do motor.</div>';
     } else {
-      if (inf.cls === 'miss') html += '<div class="note">O adversário errou no lance anterior e este lance deixou a vantagem escapar.</div>';
+      if (inf.cls === 'miss') html += '<div class="note">' + (inf.why === 'big' ? 'Você tinha uma posição ganha e este lance deixou a vitória escapar.' : 'O adversário errou no lance anterior e este lance deixou a vantagem escapar.') + '</div>';
       const bs = uciToSan(state.fens[p - 1], a.best);
       html += '<div class="note">Melhor era <strong>' + esc(bs) + '</strong> (' + fmtEval(a) + ')';
       if (inf.loss > 5) html += ' &middot; perdeu ' + inf.loss.toFixed(0) + ' pontos percentuais de chance';
@@ -1020,15 +1050,21 @@ async function loadGame(pgn, opts){
   state.gameId++;
   state.main = null; state.varBase = 0;
   state.fens = fens; state.moves = moves; state.headers = h;
+  state.pgn = pgn; state.me = detectMe(h, opts); state.hid = histIdOf(moves, h); state.saved = false;
   state.evals = new Array(fens.length).fill(null);
   state.cache.clear(); state.pending.clear();
   state.ply = 0; state.showHint = false; clearSel(); hidePromo();
-  state.flip = !!opts.playsBlack;
+  state.flip = state.me === 'b';
   state.key = hash(moves.map(m => m.from + m.to + (m.promotion || '')).join(''));
-  const depth = +$('#depth').value;
+  const hv = opts.evals && opts.evals.length === fens.length ? opts.evals : null;
+  let depth = +$('#depth').value;
+  if (hv && opts.depth){
+    depth = opts.depth;
+    if ([...$('#depth').options].some(o => +o.value === depth)) $('#depth').value = String(depth);
+  }
   state.depth = depth;
-  const cached = readCache(state.key, depth);
-  if (cached){ state.evals = cached; seedCache(state); }
+  const cached = hv || readCache(state.key, depth);
+  if (cached){ state.evals = cached.slice(); seedCache(state); }
 
   $('#viewer').hidden = false;
   $('#gTitle').textContent = (h.White || 'Brancas') + ' x ' + (h.Black || 'Pretas');
@@ -1036,7 +1072,7 @@ async function loadGame(pgn, opts){
   renderAll();
   updateProgress();
   $('#viewer').scrollIntoView({behavior:'smooth', block:'start'});
-  if (!cached || cached.some(x => !x)) runAnalysis();
+  if (!cached || cached.some(x => !x)) runAnalysis(); else saveHistory();
 }
 function cacheKey(key, depth){ return 'ana:' + (engine.legacy ? 'sf10' : 'sf19') + ':' + key + ':' + depth; }
 function readCache(key, depth){
@@ -1064,7 +1100,7 @@ function updateProgress(){
     eta = ' · faltam ~' + (left >= 60 ? Math.round(left / 60) + ' min' : left + ' s');
   }
   $('#progTxt').textContent = state.analyzing ? ('Analisando posição ' + (done + 1) + ' de ' + total + ' (profundidade ' + state.depth + ')' + eta + '...')
-    : complete ? 'Análise completa (profundidade ' + state.depth + ').'
+    : complete ? 'Análise completa (profundidade ' + state.depth + ')' + savedNote() + '.'
     : done ? 'Análise interrompida: ' + done + ' de ' + total + ' posições.' : 'Ainda não analisada.';
   $('#bStop').hidden = !state.analyzing;
   $('#bAnalyze').hidden = state.analyzing;
@@ -1081,7 +1117,7 @@ $('#bAnalyze').onclick = () => {
     exitVariation();
     state.cache.clear(); state.pending.clear();
     state.evals = new Array(state.fens.length).fill(null);
-    state.depth = d;
+    state.depth = d; state.saved = false;
     renderAll();
   }
   runAnalysis();
@@ -1118,12 +1154,14 @@ async function runAnalysis(){
   state.analyzing = false;
   if (me.every(Boolean)) writeCache();
   renderAll(); updateProgress();
+  if (me.every(Boolean)) saveHistory();
 }
 
 // ------------------------------------------------------------ fontes de partidas
 $$('.tabs button').forEach(b => b.onclick = () => {
   $$('.tabs button').forEach(x => x.classList.toggle('on', x === b));
-  ['cc','pgn','file'].forEach(t => $('#tab-' + t).hidden = (t !== b.dataset.tab));
+  ['cc','pgn','file','hist'].forEach(t => $('#tab-' + t).hidden = (t !== b.dataset.tab));
+  if (b.dataset.tab === 'hist') renderHistory();
 });
 function msg(t, isErr){ const el = $('#srcMsg'); el.textContent = t; el.className = isErr ? 'err' : 'muted'; }
 
@@ -1244,10 +1282,12 @@ $('#btnCopy').onclick = async () => {
   if (!L.fens.length) return;
   const bn = bookN(L), h = state.headers;
   const S = summary();
-  const rows = ['n\tcor\tlance\tcp_antes\tcp_depois\tperda_pct\tclasse'];
+  const mt = e => (e.mate === null || e.mate === undefined) ? '' : (e.mate === 0 ? '#' : (e.mate > 0 ? 'M' : '-M') + Math.abs(e.mate));
+  const rows = ['n\tcor\tlance\tcp_antes\tcp_depois\tmate_antes\tmate_depois\tmelhor\tperda_pct\tclasse'];
   L.moves.forEach((m, i) => {
     const inf = moveInfoOf(L, i, bn); if (!inf) return;
-    rows.push([Math.floor(i / 2) + 1, m.color, m.san, L.evals[i].cp, L.evals[i + 1].cp, inf.loss.toFixed(2), inf.cls].join('\t'));
+    const a = L.evals[i], b = L.evals[i + 1];
+    rows.push([Math.floor(i / 2) + 1, m.color, m.san, a.cp, b.cp, mt(a), mt(b), uciToSan(L.fens[i], a.best), inf.loss.toFixed(2), inf.cls].join('\t'));
   });
   const head = [
     'Partida: ' + (h.White || '?') + ' x ' + (h.Black || '?') + ' | ' + (h.Date || ''),
@@ -1258,6 +1298,258 @@ $('#btnCopy').onclick = async () => {
   try{ await navigator.clipboard.writeText(txt); $('#copyMsg').textContent = 'Copiado. Cole na conversa junto com a precisão que o Chess.com mostrou.'; }
   catch(e){ $('#pgnText').value = txt; $('#copyMsg').textContent = 'Não consegui copiar; o texto foi colocado na caixa da aba "Colar PGN".'; }
 };
+
+// ------------------------------------------------------------ histórico local (IndexedDB)
+const hist = {recs: new Map(), db: null, ok: false, ready: null, checked: false};
+const HIST_FORMAT = 1;
+const HDR_KEEP = ['White','Black','WhiteElo','BlackElo','Date','UTCDate','UTCTime','Result','TimeControl'];
+function histOpen(){
+  return new Promise(res => {
+    try{
+      if (!window.indexedDB){ res(null); return; }
+      const rq = indexedDB.open('analisador-xadrez', 1);
+      rq.onupgradeneeded = () => { rq.result.createObjectStore('games', {keyPath: 'id'}); };
+      rq.onsuccess = () => res(rq.result);
+      rq.onerror = () => res(null);
+      rq.onblocked = () => res(null);
+    }catch(e){ res(null); }
+  });
+}
+function histLoad(){
+  hist.ready = (async () => {
+    hist.db = await histOpen();
+    if (hist.db){
+      await new Promise(res => {
+        try{
+          const rq = hist.db.transaction('games', 'readonly').objectStore('games').getAll();
+          rq.onsuccess = () => { (rq.result || []).forEach(r => hist.recs.set(r.id, r)); res(); };
+          rq.onerror = () => res();
+        }catch(e){ res(); }
+      });
+      try{ if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); }catch(e){}
+    }
+    hist.ok = !!hist.db; hist.checked = true;
+    renderHistory();
+  })();
+}
+function histTx(fn){
+  return new Promise(res => {
+    if (!hist.db) return res(false);
+    try{
+      const tx = hist.db.transaction('games', 'readwrite');
+      fn(tx.objectStore('games'));
+      tx.oncomplete = () => res(true);
+      tx.onerror = tx.onabort = () => res(false);
+    }catch(e){ res(false); }
+  });
+}
+function histPutMany(recs){ recs.forEach(r => hist.recs.set(r.id, r)); return histTx(st => recs.forEach(r => st.put(r))); }
+function histDelete(id){ hist.recs.delete(id); return histTx(st => st.delete(id)); }
+function engRank(r){ return (r.engine === 'sf19' ? 1000 : 0) + (+r.depth || 0); }
+function histIdOf(moves, h){
+  return hash(moves.map(m => m.from + m.to + (m.promotion || '')).join('')) + '_' +
+         hash((h.White || '') + '|' + (h.Black || '') + '|' + (h.UTCDate || h.Date || '') + (h.UTCTime || ''));
+}
+function detectMe(h, opts){
+  if (opts.me === 'w' || opts.me === 'b') return opts.me;
+  if (typeof opts.playsBlack === 'boolean') return opts.playsBlack ? 'b' : 'w';
+  const u = (localStorage.getItem('cc:user') || '').toLowerCase();
+  if (u){
+    if ((h.White || '').toLowerCase() === u) return 'w';
+    if ((h.Black || '').toLowerCase() === u) return 'b';
+  }
+  return null;
+}
+function gameTs(h, fb){
+  const d = String(h.UTCDate || h.Date || '').split('.'), t = String(h.UTCTime || '').split(':');
+  if (d.length === 3 && /^\d{4}$/.test(d[0]) && /^\d{1,2}$/.test(d[1]) && /^\d{1,2}$/.test(d[2]))
+    return {ts: Date.UTC(+d[0], +d[1] - 1, +d[2], +(t[0] || 0), +(t[1] || 0), +(t[2] || 0)), time: t.length >= 2 && !!h.UTCTime};
+  return {ts: fb, time: false};
+}
+function trimEval(e){
+  const o = {cp: e.cp, mate: (e.mate === undefined ? null : e.mate), best: e.best || null, pv: (e.pv || []).slice(0, 6)};
+  if (e.term) o.term = e.term;
+  return o;
+}
+function savedNote(){ return state.saved ? (hist.ok ? ' · salva no histórico' : ' · no histórico só nesta sessão') : ''; }
+async function saveHistory(){
+  const L = ML();
+  if (!state.pgn || !L.evals.length || !L.evals.every(Boolean)) return;
+  const gid = state.gameId;
+  await hist.ready;
+  if (gid !== state.gameId) return;
+  const h = state.headers, now = Date.now();
+  const eng = engine.legacy ? 'sf10' : 'sf19';
+  const ex = hist.recs.get(state.hid);
+  const probe = {engine: eng, depth: state.depth};
+  if (ex && engRank(ex) >= engRank(probe)){
+    if (!ex.me && state.me){ ex.me = state.me; await histPutMany([ex]); }
+    state.saved = true; updateProgress(); renderHistory(); return;
+  }
+  const hh = {};
+  HDR_KEEP.forEach(k => { if (h[k]) hh[k] = h[k]; });
+  const g = gameTs(h, now), acc = gameAccuracy(L);
+  const evals = L.evals.map(trimEval);
+  const rec = {
+    id: state.hid, savedAt: now, ts: g.ts, hasTime: g.time, pgn: state.pgn, h: hh, me: state.me,
+    depth: state.depth, engine: eng, engineName: engine.name || '', n: L.moves.length,
+    acc: acc ? {w: acc.w, b: acc.b} : null, evals: evals, ver: 4
+  };
+  const ok = await histPutMany([rec]);
+  if (gid !== state.gameId) { renderHistory(); return; }
+  state.saved = ok || !hist.db; updateProgress(); renderHistory();
+  if (!ok && hist.db) hmsg('Não consegui gravar no armazenamento do navegador (cheio ou bloqueado). Use Exportar para guardar uma cópia.', true);
+}
+function outcomeOf(r){
+  const res = (r.h && r.h.Result) || '';
+  if (res === '1/2-1/2') return {k: 'd', t: 'Empate'};
+  if (res !== '1-0' && res !== '0-1') return {k: '', t: res};
+  if (!r.me) return {k: '', t: res};
+  return ((res === '1-0') === (r.me === 'w')) ? {k: 'w', t: 'Vitória'} : {k: 'l', t: 'Derrota'};
+}
+function hmsg(t, isErr){ const el = $('#hMsg'); el.textContent = t; el.className = isErr ? 'err' : 'muted'; el.style.marginTop = '6px'; }
+function renderHistory(){
+  const all = [...hist.recs.values()].sort((a, b) => (b.ts - a.ts) || (b.savedAt - a.savedAt));
+  $('#histCount').textContent = all.length ? '(' + all.length + ')' : '';
+  const q = ($('#hFilter').value || '').trim().toLowerCase(), rf = $('#hRes').value;
+  const list = all.filter(r => {
+    if (rf && outcomeOf(r).k !== rf) return false;
+    if (q && ((r.h.White || '') + ' ' + (r.h.Black || '')).toLowerCase().indexOf(q) < 0) return false;
+    return true;
+  });
+  $('#hInfo').textContent = !all.length ? '' : (list.length === all.length ? all.length + ' partida(s)' : list.length + ' de ' + all.length + ' partida(s)');
+  $('#hExport').disabled = !all.length;
+  const box = $('#hList');
+  if (!all.length){
+    box.innerHTML = '<div class="muted">' + (hist.checked && !hist.ok ?
+      'O navegador não liberou armazenamento permanente (janela anônima?). O histórico vale só até fechar a página; use Exportar.' :
+      'Nenhuma partida no histórico ainda. Toda análise completa é salva aqui sozinha.') + '</div>';
+    return;
+  }
+  if (!list.length){ box.innerHTML = '<div class="muted">Nenhuma partida com esse filtro.</div>'; return; }
+  const pc = v => (v === null || v === undefined) ? '' : v.toFixed(1).replace('.', ',') + '%';
+  box.innerHTML = list.map(r => {
+    const o = outcomeOf(r), h = r.h || {};
+    let label, accTag = '';
+    if (r.me){
+      const opp = r.me === 'w' ? h.Black : h.White, oe = r.me === 'w' ? h.BlackElo : h.WhiteElo;
+      label = (r.me === 'w' ? 'Brancas' : 'Pretas') + ' vs ' + (opp || '?') + (oe && oe !== '?' ? ' (' + oe + ')' : '');
+      if (r.acc) accTag = 'Você ' + pc(r.acc[r.me]) + ' · adv. ' + pc(r.acc[r.me === 'w' ? 'b' : 'w']);
+    } else {
+      label = (h.White || '?') + ' x ' + (h.Black || '?');
+      if (r.acc) accTag = 'Precisão ' + pc(r.acc.w) + ' / ' + pc(r.acc.b);
+    }
+    const tags = [accTag, 'prof. ' + r.depth + (r.engine === 'sf10' ? ' (SF10)' : ''), r.n + ' lances', fmtControl(h.TimeControl)].filter(Boolean);
+    let date = '';
+    if (r.hasTime){ const d = new Date(r.ts); date = d.toLocaleDateString('pt-BR') + ' ' + d.toLocaleTimeString('pt-BR', {hour: '2-digit', minute: '2-digit'}); }
+    else if (h.Date && h.Date !== '????.??.??') date = h.Date.split('.').reverse().join('/');
+    return '<div class="gitem hitem" tabindex="0" role="button" data-id="' + esc(r.id) + '">' +
+      '<span class="res ' + o.k + '">' + esc(o.t) + '</span><span class="grow">' + esc(label) + '</span>' +
+      tags.map(t => '<span class="tag">' + esc(t) + '</span>').join('') +
+      '<span class="muted">' + esc(date) + '</span>' +
+      '<button class="x" data-del="' + esc(r.id) + '" title="Apagar esta partida do histórico">Apagar</button></div>';
+  }).join('');
+}
+async function openHistory(id){
+  const r = hist.recs.get(id); if (!r) return;
+  try{
+    msg('Carregando partida...');
+    await loadGame(r.pgn, {me: r.me, evals: r.evals, depth: r.depth});
+    msg('');
+  }catch(e){ msg(e.message, true); }
+}
+$('#hList').addEventListener('click', async e => {
+  const del = e.target.closest('[data-del]');
+  if (del){
+    e.stopPropagation();
+    if (!confirm('Apagar esta partida do histórico?')) return;
+    const id = del.dataset.del;
+    await histDelete(id);
+    if (id === state.hid){ state.saved = false; if (state.fens.length) updateProgress(); }
+    renderHistory(); hmsg('Partida apagada do histórico.');
+    return;
+  }
+  const it = e.target.closest('.hitem');
+  if (it) openHistory(it.dataset.id);
+});
+$('#hList').addEventListener('keydown', e => {
+  if (e.key !== 'Enter' && e.key !== ' ') return;
+  if (e.target.closest('[data-del]')) return;
+  const it = e.target.closest('.hitem');
+  if (it){ e.preventDefault(); openHistory(it.dataset.id); }
+});
+$('#hFilter').addEventListener('input', renderHistory);
+$('#hRes').addEventListener('change', renderHistory);
+
+$('#hExport').onclick = () => {
+  const games = [...hist.recs.values()];
+  if (!games.length) return hmsg('Não há nada para exportar ainda.', true);
+  const data = {app: 'analisador-xadrez', format: HIST_FORMAT, exportedAt: new Date().toISOString(), games: games};
+  const blob = new Blob([JSON.stringify(data)], {type: 'application/json'});
+  const d = new Date(), p2 = n => String(n).padStart(2, '0');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'historico-xadrez-' + d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate()) + '.json';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  hmsg(games.length + ' partida(s) exportada(s) para ' + a.download + '.');
+};
+$('#hImport').onclick = () => $('#hFile').click();
+function cleanRec(r){
+  if (!r || typeof r !== 'object' || typeof r.id !== 'string' || typeof r.pgn !== 'string' || !r.id || !r.pgn) return null;
+  if (!Array.isArray(r.evals) || r.evals.length < 2) return null;
+  const evals = [];
+  for (const e of r.evals){
+    if (!e || typeof e.cp !== 'number' || !isFinite(e.cp)) return null;
+    const o = {cp: e.cp, mate: (typeof e.mate === 'number' && isFinite(e.mate)) ? e.mate : null,
+               best: typeof e.best === 'string' ? e.best.slice(0, 5) : null,
+               pv: Array.isArray(e.pv) ? e.pv.filter(x => typeof x === 'string').slice(0, 6).map(x => x.slice(0, 5)) : []};
+    if (e.term === 'mate' || e.term === 'draw') o.term = e.term;
+    evals.push(o);
+  }
+  const depth = +r.depth;
+  if (!isFinite(depth) || depth < 1 || depth > 60) return null;
+  const h = {};
+  HDR_KEEP.forEach(k => { if (r.h && typeof r.h[k] === 'string') h[k] = r.h[k].slice(0, 80); });
+  const now = Date.now();
+  const acc = r.acc && typeof r.acc.w === 'number' && typeof r.acc.b === 'number' ? {w: r.acc.w, b: r.acc.b} : null;
+  return {
+    id: r.id.slice(0, 80), savedAt: +r.savedAt || now, ts: +r.ts || +r.savedAt || now, hasTime: !!r.hasTime, pgn: r.pgn, h: h,
+    me: (r.me === 'w' || r.me === 'b') ? r.me : null, depth: depth, engine: r.engine === 'sf10' ? 'sf10' : 'sf19',
+    engineName: typeof r.engineName === 'string' ? r.engineName.slice(0, 60) : '', n: +r.n || (evals.length - 1),
+    acc: acc, evals: evals, ver: +r.ver || 1
+  };
+}
+$('#hFile').onchange = async e => {
+  const f = e.target.files[0]; e.target.value = '';
+  if (!f) return;
+  await hist.ready;
+  let data;
+  try{ data = JSON.parse(await f.text()); }catch(err){ return hmsg('Esse arquivo não é um backup válido (JSON ilegível).', true); }
+  const games = data && Array.isArray(data.games) ? data.games : null;
+  if (!games || (data.app && data.app !== 'analisador-xadrez')) return hmsg('Esse arquivo não parece um backup do analisador.', true);
+  let added = 0, updated = 0, same = 0, bad = 0;
+  const toPut = [];
+  games.forEach(raw => {
+    const r = cleanRec(raw);
+    if (!r){ bad++; return; }
+    const ex = hist.recs.get(r.id);
+    if (!ex){ added++; toPut.push(r); }
+    else if (engRank(r) > engRank(ex)){ updated++; toPut.push(r); }
+    else {
+      same++;
+      if (!ex.me && r.me){ ex.me = r.me; toPut.push(ex); }
+    }
+  });
+  const ok = toPut.length ? await histPutMany(toPut) : true;
+  renderHistory();
+  const parts = [added + ' nova(s)', updated + ' atualizada(s)', same + ' já existia(m)'];
+  if (bad) parts.push(bad + ' inválida(s) ignorada(s)');
+  const warn = !hist.db ? ' Atenção: sem armazenamento permanente neste navegador; vale só até fechar a página.' : (ok ? '' : ' Atenção: não consegui gravar tudo no navegador.');
+  hmsg('Importação concluída: ' + parts.join(', ') + '.' + warn, !!warn && !!hist.db);
+};
+
+histLoad();
 
 startEngine();
 loadBook();
