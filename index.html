@@ -73,8 +73,8 @@
   .sq.l{background:var(--light)} .sq.d{background:var(--dark)}
   .sq.hl::after{content:"";position:absolute;inset:0;background:var(--hlc, rgba(255,235,59,.45))}
   .sq.sel{box-shadow:inset 0 0 0 .55cqw rgba(255,235,59,.95)}
-  .sq.dot::before{content:"";position:absolute;width:30%;height:30%;border-radius:50%;background:rgba(0,0,0,.24);z-index:3;pointer-events:none}
-  .sq.cap::before{content:"";position:absolute;inset:4%;border-radius:50%;border:.8cqw solid rgba(0,0,0,.24);z-index:3;pointer-events:none}
+  .sq.lm-dot::before{content:"";position:absolute;width:30%;height:30%;border-radius:50%;background:rgba(0,0,0,.24);z-index:3;pointer-events:none}
+  .sq.lm-cap::before{content:"";position:absolute;inset:4%;border-radius:50%;border:.8cqw solid rgba(0,0,0,.24);z-index:3;pointer-events:none}
   .sq .pc{position:relative;z-index:2;font-size:10.6cqw;line-height:1;font-family:"Segoe UI Symbol","DejaVu Sans","Noto Sans Symbols2",sans-serif;cursor:grab}
   .pc.w{color:#fff;text-shadow:0 0 .015em #000,.024em .024em 0 #000,-.024em -.024em 0 #000,.024em -.024em 0 #000,-.024em .024em 0 #000,0 .03em 0 #000,0 -.03em 0 #000,.03em 0 0 #000,-.03em 0 0 #000}
   .pc.b{color:#1b1b1b;text-shadow:0 0 .02em #8a8a8a}
@@ -135,7 +135,7 @@
 </head>
 <body>
 <header>
-  <h1>Analisador de Partidas de Xadrez <span style="font-size:12px;font-weight:600;background:#7fa650;color:#10150b;border-radius:5px;padding:2px 8px;margin-left:8px;vertical-align:middle">v4</span></h1>
+  <h1>Analisador de Partidas de Xadrez <span style="font-size:12px;font-weight:600;background:#7fa650;color:#10150b;border-radius:5px;padding:2px 8px;margin-left:8px;vertical-align:middle">v5</span></h1>
   <div id="engStatus"><span class="dot wait" id="engDot"></span><span id="engTxt">Carregando motor Stockfish...</span></div>
 </header>
 
@@ -211,7 +211,21 @@
         <button id="engReload">Recarregar motor</button>
       </div>
       <div class="row" style="margin-top:8px">
-        <button id="btnCopy">Copiar dados da análise</button>
+          <label class="muted">Núcleos do motor
+            <select id="thr">
+              <option value="">Automático</option>
+              <option value="1">1</option>
+              <option value="2">2</option>
+              <option value="4">4</option>
+              <option value="8">8</option>
+            </select>
+          </label>
+          <button id="btnSw">Baixar coi-sw.js</button>
+          <button id="btnCoiRetry" hidden>Tentar multi-thread de novo</button>
+          <span class="muted" id="coiInfo"></span>
+        </div>
+        <div class="row" style="margin-top:8px">
+          <button id="btnCopy">Copiar dados da análise</button>
         <span class="muted" id="copyMsg">Copia os números de cada lance, útil para calibrar a precisão.</span>
       </div>
     </details>
@@ -316,6 +330,16 @@ function hash(str){ let h = 5381; for (let i = 0; i < str.length; i++) h = ((h <
 function fkey(fen){ return fen.split(' ').slice(0, 4).join(' '); }
 function normSan(s){ return String(s).replace(/[+#!?]/g, ''); }
 
+// mate em 1 perdido: quem joga tinha mate em 1 e, depois do lance, nao tem mais mate em 1
+// (se continua com mate em 1, o lance so atrasou um passo e nao conta)
+function mateMissed(a, b, color){
+  if (!a || !b || a.mate === null || a.mate === undefined) return false;
+  const mine = color === 'w' ? 1 : -1;
+  if (a.mate !== mine) return false;
+  if (b.term === 'mate') return false;
+  if (b.mate === mine) return false;
+  return true;
+}
 // dados de um lance (i vai da posicao i para i+1); L = {fens, moves, evals}
 function rawMove(L, i){
   const a = L.evals[i], b = L.evals[i + 1], m = L.moves[i];
@@ -331,7 +355,8 @@ function moveInfoOf(L, i, bookN){
   if (!r) return null;
   let cls = classify(r.loss, r.isBest), why = '';
     if (i < bookN) cls = 'book';
-    else if (cls === 'mistake' || cls === 'blunder'){
+      else if (mateMissed(L.evals[i], L.evals[i + 1], L.moves[i].color)){ cls = 'miss'; why = 'mate'; }
+      else if (cls === 'mistake' || cls === 'blunder'){
       const p = i > 0 ? rawMove(L, i - 1) : null;
       if (p && p.loss >= MISS.oppLoss && r.before >= MISS.before && r.after <= MISS.after){ cls = 'miss'; why = 'opp'; }
       else if (r.before >= MISS.bigBefore && r.after >= MISS.bigAfterMin && r.after <= MISS.bigAfterMax){ cls = 'miss'; why = 'big'; }
@@ -397,7 +422,7 @@ function ML(){ return state.main || state; }     // linha principal da partida (
 function loadScript(url){
   return new Promise((res, rej) => {
     const s = document.createElement('script');
-    s.src = url; s.onload = res; s.onerror = () => rej(new Error('falha: ' + url));
+    s.crossOrigin = 'anonymous'; s.src = url; s.onload = res; s.onerror = () => rej(new Error('falha: ' + url));
     document.head.appendChild(s);
   });
 }
@@ -406,7 +431,8 @@ const CHESSJS_URLS = [
   'https://cdn.jsdelivr.net/npm/chess.js@0.10.3/chess.js',
   'https://unpkg.com/chess.js@0.10.3/chess.js'
 ];
-const LOCAL_ENGINES = ['stockfish-19-lite-single.js'];   // Stockfish 19 Lite: arquivo ao lado deste HTML (o .wasm de mesmo nome também)
+const LOCAL_SINGLE = ['stockfish-19-lite-single.js'];   // Stockfish 19 Lite, 1 nucleo (o .wasm de mesmo nome fica ao lado)
+const LOCAL_MULTI = ['stockfish-19-lite.js'];            // Stockfish 19 Lite, varios nucleos (precisa da pagina isolada)   // Stockfish 19 Lite: arquivo ao lado deste HTML (o .wasm de mesmo nome também)
 const ENGINE_URLS = [
   'https://cdnjs.cloudflare.com/ajax/libs/stockfish.js/10.0.2/stockfish.js',
   'https://cdn.jsdelivr.net/npm/stockfish.js@10.0.2/stockfish.js',
@@ -416,7 +442,14 @@ let chessReady = (async () => {
   for (const u of CHESSJS_URLS){
     try { await loadScript(u); if (typeof Chess === 'function') return true; } catch(e){}
   }
-  throw new Error('Não consegui carregar a biblioteca de xadrez (chess.js). Verifique a conexão ou se a rede bloqueia CDNs.');
+  if (window.crossOriginIsolated){
+      // rede de seguranca: se o isolamento (multi-thread) impediu o carregamento, desliga o isolamento e recarrega
+      try{ localStorage.setItem('coi:off', '1'); }catch(e){}
+      try{ const rs = await navigator.serviceWorker.getRegistrations(); await Promise.all(rs.map(r => r.unregister())); }catch(e){}
+      location.reload();
+      await new Promise(() => {});
+    }
+    throw new Error('Não consegui carregar a biblioteca de xadrez (chess.js). Verifique a conexão ou se a rede bloqueia CDNs.');
 })();
 chessReady.catch(() => {});
 
@@ -480,23 +513,27 @@ function openingName(L, p){
 
 // ------------------------------------------------------------ motor
 class Engine{
-  constructor(){ this.w = null; this.handler = null; this.url = ''; this.chain = Promise.resolve(); this.cur = null; this.stopped = false; }
-  async init(extraUrl){
+  constructor(){ this.w = null; this.handler = null; this.url = ''; this.chain = Promise.resolve(); this.cur = null; this.stopped = false; this.threads = 1; this.multi = false; this.maxThreads = 1; this.legacy = false; this.name = ''; }
+  autoThreads(){ return Math.max(1, Math.min(8, (navigator.hardwareConcurrency || 4) - 1)); }
+  clampThreads(n){ const want = n ? +n : this.autoThreads(); return Math.max(1, Math.min(want, this.maxThreads || 1, 8)); }
+  async init(extraUrl, thr){
     const tries = [];
-    if (extraUrl) tries.push({url: extraUrl, direct: false, legacy: false});
-    LOCAL_ENGINES.forEach(u => tries.push({url: u, direct: true, legacy: false}));
-    ENGINE_URLS.forEach(u => tries.push({url: u, direct: false, legacy: true}));
+    if (extraUrl) tries.push({url: extraUrl, direct: false, legacy: false, multi: false});
+    if (COI.state === 'on') LOCAL_MULTI.forEach(u => tries.push({url: u, direct: true, legacy: false, multi: true}));
+    LOCAL_SINGLE.forEach(u => tries.push({url: u, direct: true, legacy: false, multi: false}));
+    ENGINE_URLS.forEach(u => tries.push({url: u, direct: false, legacy: true, multi: false}));
     let lastErr = null;
+    this.tried = [];
     for (const t of tries){
-      try { await this._start(t.url, t.direct); this.url = t.url; this.legacy = t.legacy; return t; }
-      catch(e){ lastErr = e; }
+      try { await this._start(t.url, t.direct, t.multi, thr); this.url = t.url; this.legacy = t.legacy; return t; }
+      catch(e){ lastErr = e; this.tried.push(t.url + ': ' + ((e && e.message) || 'erro')); }
     }
     throw new Error('Não consegui iniciar nenhum motor (' + (lastErr && lastErr.message || 'erro desconhecido') + ').');
   }
-  _start(url, direct){
+  _start(url, direct, multi, thr){
     return new Promise((res, rej) => {
       if (this.w){ try{ this.w.terminate(); }catch(e){} this.w = null; }
-      this.name = '';
+      this.name = ''; this.multi = false; this.maxThreads = 1; this.threads = 1;
       let w;
       try{
         if (direct) w = new Worker(url);   // arquivo na mesma pasta: o motor acha o .wasm de mesmo nome sozinho
@@ -505,20 +542,32 @@ class Engine{
           w = new Worker(URL.createObjectURL(blob));
         }
       }catch(e){ return rej(e); }
-      let done = false, stage = 'uci';
-      const fail = err => { if (done) return; done = true; clearTimeout(t); try{ w.terminate(); }catch(e){} rej(err); };
-      const t = setTimeout(() => fail(new Error('tempo esgotado ao carregar ' + url)), 30000);
+      let done = false, stage = 'uci', maxT = 1, tmo = null;
+      const fail = err => { if (done) return; done = true; clearTimeout(tmo); try{ w.terminate(); }catch(e){} rej(err); };
+      tmo = setTimeout(() => fail(new Error('tempo esgotado ao carregar ' + url)), 30000);
       w.onerror = e => fail(new Error((e && e.message) || ('não consegui carregar ' + url)));
       w.onmessage = ev => {
         const line = typeof ev.data === 'string' ? ev.data : String(ev.data);
         if (done) return;
         if (line.indexOf('id name ') === 0) this.name = line.slice(8).trim();
+        const om = /^option name Threads type spin default \d+ min \d+ max (\d+)/.exec(line);
+        if (om) maxT = +om[1];
         if (stage === 'uci' && line.indexOf('uciok') === 0){
           stage = 'ready';
+          if (multi){
+            this.maxThreads = maxT;
+            this.threads = this.clampThreads(thr);
+            w.postMessage('setoption name Threads value ' + this.threads);
+          }
           w.postMessage('setoption name Hash value 64');
           w.postMessage('isready');
         } else if (stage === 'ready' && line.indexOf('readyok') === 0){
-          done = true; clearTimeout(t); this.w = w;
+          // teste rapido: o motor precisa realmente conseguir pensar (multi-thread que nao sobe trava aqui)
+          stage = 'probe'; clearTimeout(tmo); tmo = setTimeout(() => fail(new Error('o motor não respondeu ao teste (' + url + ')')), 20000);
+          w.postMessage('position startpos');
+          w.postMessage('go depth 6');
+        } else if (stage === 'probe' && line.indexOf('bestmove') === 0){
+          done = true; clearTimeout(tmo); this.w = w; this.multi = !!multi;
           w.onmessage = e2 => this._line(typeof e2.data === 'string' ? e2.data : String(e2.data));
           w.onerror = null;
           res();
@@ -526,6 +575,15 @@ class Engine{
       };
       w.postMessage('uci');
     });
+  }
+  setThreads(n){
+    return this._enqueue(() => new Promise(res => {
+      if (!this.w || !this.multi){ res(); return; }
+      const t = this.clampThreads(n);
+      this.handler = l => { if (l.indexOf('readyok') === 0){ this.handler = null; this.threads = t; res(); } };
+      this.w.postMessage('setoption name Threads value ' + t);
+      this.w.postMessage('isready');
+    }));
   }
   _line(line){ if (this.handler) this.handler(line); }
   _enqueue(fn){ const p = this.chain.then(fn); this.chain = p.catch(() => {}); return p; }
@@ -561,21 +619,68 @@ class Engine{
     });
   }
 }
+// ------------------------------------------------------------ multi-thread no GitHub Pages: service worker que isola a página
+const COI = {state: '', note: '', p: null};
+function coiSetup(){
+  if (COI.p) return COI.p;
+  COI.p = (async () => {
+    let off = null;
+    try{ off = localStorage.getItem('coi:off'); }catch(e){}
+    if (off === '1'){ COI.state = 'no'; COI.note = 'multi-thread desligado porque a biblioteca de xadrez não carregou na página isolada'; COI.off = true; return; }
+    if (window.crossOriginIsolated){ COI.state = 'on'; try{ localStorage.removeItem('coi:try'); }catch(e){} return; }
+    if (location.protocol === 'file:'){ COI.state = 'no'; COI.note = 'abra por um endereço http(s), como o do GitHub Pages'; return; }
+    if (!('serviceWorker' in navigator) || !window.isSecureContext){ COI.state = 'no'; COI.note = 'este navegador não permite service worker aqui'; return; }
+    let reg = null;
+    try{ reg = await navigator.serviceWorker.register('coi-sw.js'); }
+    catch(e){ COI.state = 'no'; COI.note = 'não achei o coi-sw.js ao lado do index.html'; return; }
+    const sw = reg.installing || reg.waiting || reg.active;
+    if (sw && sw.state !== 'activated'){
+      await new Promise(res => {
+        const t = setTimeout(res, 10000);
+        sw.addEventListener('statechange', () => { if (sw.state === 'activated' || sw.state === 'redundant'){ clearTimeout(t); res(); } });
+      });
+    }
+    if (!reg.active){ COI.state = 'no'; COI.note = 'o service worker coi-sw.js não ativou'; return; }
+    // trava contra recarregar em loop: no maximo 1 recarga a cada 15 s (carimbo no localStorage; o sessionStorage nao serve porque o Chrome o troca ao mudar de grupo COOP)
+    let last = 0;
+    try{ last = +localStorage.getItem('coi:try') || 0; }catch(e){}
+    if (Date.now() - last > 15000){
+      try{ localStorage.setItem('coi:try', String(Date.now())); }catch(e){}
+      COI.state = 'reload'; location.reload(); return;
+    }
+    COI.state = 'no'; COI.note = 'o navegador não isolou a página mesmo com o coi-sw.js';
+  })();
+  return COI.p;
+}
 const engine = new Engine();
 let engineReady = null;
+function engText(){
+  if (engine.legacy) return '';
+  const n = engine.threads || 1;
+  return (engine.name || 'Stockfish 19 Lite') + ' (' + n + (n === 1 ? ' núcleo' : ' núcleos') + ') pronto';
+}
+function coiText(){
+  if (engine.multi) return 'Multi-thread ativo: ' + engine.threads + (engine.threads === 1 ? ' núcleo' : ' núcleos') + ' (máx. ' + engine.maxThreads + ').';
+  if (COI.state === 'on') return 'Página isolada, mas o motor multi-thread (stockfish-19-lite.js + .wasm) não carregou; usando 1 núcleo.' + (engine.tried && engine.tried.length ? ' (' + engine.tried[0] + ')' : '');
+  return 'Usando 1 núcleo: ' + (COI.note || 'multi-thread ainda não verificado') + '.';
+}
 function startEngine(){
   setEng('wait', 'Carregando motor Stockfish...');
-  engineReady = engine.init($('#engUrl').value.trim()).then(t => {
+  engineReady = (async () => {
+    await coiSetup();
+    if (COI.state === 'reload'){ setEng('wait', 'Ativando multi-thread: recarregando a página...'); return new Promise(() => {}); }
+    const t = await engine.init($('#engUrl').value.trim(), $('#thr').value);
     if (t.legacy){
       const why = location.protocol === 'file:'
         ? 'a página foi aberta como arquivo local; abra por http(s), por exemplo no GitHub Pages'
-        : 'não achei ' + LOCAL_ENGINES[0] + ' e o .wasm de mesmo nome na mesma pasta deste HTML';
+        : 'não achei ' + LOCAL_SINGLE[0] + ' e o .wasm de mesmo nome na mesma pasta deste HTML';
       setEng('err', 'Motor reserva (Stockfish 10, bem mais fraco): ' + why + '.');
     } else {
-      setEng('ok', (engine.name || 'Stockfish 19 Lite') + ' pronto');
+      setEng('ok', engText());
     }
+    $('#coiInfo').textContent = coiText();
     return true;
-  }).catch(e => { setEng('err', e.message); throw e; });
+  })().catch(e => { setEng('err', e.message); throw e; });
   engineReady.catch(() => {});
 }
 function setEng(kind, txt){ $('#engDot').className = 'dot ' + kind; $('#engTxt').textContent = txt; }
@@ -684,7 +789,7 @@ function renderBoard(){
         if (marks && inf && HL[inf.cls]) style = ' style="--hlc:' + HL[inf.cls] + '"';
       }
       if (state.sel === name) cl += ' sel';
-      if (state.legal.indexOf(name) >= 0) cl += ch ? ' cap' : ' dot';
+      if (state.legal.indexOf(name) >= 0) cl += ch ? ' lm-cap' : ' lm-dot';
       let inner = '';
       if (ch){
         const isW = ch === ch.toUpperCase();
@@ -813,7 +918,15 @@ function renderComment(){
     } else if (inf.isBest){
       html += '<div class="note">Foi o lance preferido do motor.</div>';
     } else {
-      if (inf.cls === 'miss') html += '<div class="note">' + (inf.why === 'big' ? 'Você tinha uma posição ganha e este lance deixou a vitória escapar.' : 'O adversário errou no lance anterior e este lance deixou a vantagem escapar.') + '</div>';
+      if (inf.cls === 'miss'){
+          let t;
+          if (inf.why === 'mate'){
+            const bm = state.evals[p], mine = m.color === 'w' ? 1 : -1;
+            t = 'Você tinha mate em 1 e jogou outro lance' + (bm && bm.mate !== null && bm.mate !== undefined && Math.sign(bm.mate) === mine ? '; agora o mate leva ' + Math.abs(bm.mate) + ' lances.' : ', e o mate deixou de existir.');
+          } else if (inf.why === 'big') t = 'Você tinha uma posição ganha e este lance deixou a vitória escapar.';
+          else t = 'O adversário errou no lance anterior e este lance deixou a vantagem escapar.';
+          html += '<div class="note">' + t + '</div>';
+        }
       const bs = uciToSan(state.fens[p - 1], a.best);
       html += '<div class="note">Melhor era <strong>' + esc(bs) + '</strong> (' + fmtEval(a) + ')';
       if (inf.loss > 5) html += ' &middot; perdeu ' + inf.loss.toFixed(0) + ' pontos percentuais de chance';
@@ -1266,6 +1379,24 @@ $('#ccGo').onclick = async () => {
 $('#ccUser').addEventListener('keydown', e => { if (e.key === 'Enter') $('#ccGo').click(); });
 $('#ccUser').value = localStorage.getItem('cc:user') || '';
 $('#engReload').onclick = () => startEngine();
+try{ $('#thr').value = localStorage.getItem('thr') || ''; }catch(e){}
+$('#thr').addEventListener('change', async () => {
+  const v = $('#thr').value;
+  try{ localStorage.setItem('thr', v); }catch(e){}
+  await engine.setThreads(v);
+  if (engine.w && !engine.legacy) setEng('ok', engText());
+  $('#coiInfo').textContent = coiText();
+});
+try{ if (localStorage.getItem('coi:off') === '1') $('#btnCoiRetry').hidden = false; }catch(e){}
+$('#btnCoiRetry').onclick = () => { try{ localStorage.removeItem('coi:off'); localStorage.removeItem('coi:try'); }catch(e){} location.reload(); };
+const COI_SW_SRC = "/* coi-sw.js: faz a pagina ficar \"cross-origin isolated\" no GitHub Pages (que nao deixa configurar cabecalhos).\n   Isso libera o Stockfish multi-thread. Fica na mesma pasta do index.html. Nao guarda nada em cache. */\nself.addEventListener('install', function () { self.skipWaiting(); });\nself.addEventListener('activate', function (e) { e.waitUntil(self.clients.claim()); });\nself.addEventListener('fetch', function (e) {\n  var r = e.request;\n  if (r.cache === 'only-if-cached' && r.mode !== 'same-origin') return;\n  var u = new URL(r.url);\n  if (u.origin !== self.location.origin) return;           // outros sites: o navegador resolve sozinho\n  e.respondWith(\n    fetch(r).then(function (res) {\n      if (res.status === 0) return res;                    // redirecionamento opaco\n      var h = new Headers(res.headers);\n      h.set('Cross-Origin-Embedder-Policy', 'require-corp');\n      h.set('Cross-Origin-Opener-Policy', 'same-origin');\n      h.set('Cross-Origin-Resource-Policy', 'same-origin');\n      return new Response(res.body, {status: res.status, statusText: res.statusText, headers: h});\n    }).catch(function () { return Response.error(); })\n  );\n});\n";
+$('#btnSw').onclick = () => {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([COI_SW_SRC], {type: 'application/javascript'}));
+  a.download = 'coi-sw.js';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+};
 $('#depth').addEventListener('change', () => {
   if (!state.fens.length || state.analyzing) return;
   exitVariation();
@@ -1393,7 +1524,7 @@ async function saveHistory(){
   const rec = {
     id: state.hid, savedAt: now, ts: g.ts, hasTime: g.time, pgn: state.pgn, h: hh, me: state.me,
     depth: state.depth, engine: eng, engineName: engine.name || '', n: L.moves.length,
-    acc: acc ? {w: acc.w, b: acc.b} : null, evals: evals, ver: 4
+    acc: acc ? {w: acc.w, b: acc.b} : null, evals: evals, ver: 5
   };
   const ok = await histPutMany([rec]);
   if (gid !== state.gameId) { renderHistory(); return; }
