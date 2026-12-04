@@ -6,45 +6,92 @@
 <title>Analisador de Partidas de Xadrez</title>
 <style>
   :root{
-    --bg:#1f1e1b; --panel:#2a2926; --panel2:#33322e; --line:#45433e; --txt:#ecebe8; --mut:#a9a69f;
-    --accent:#7fa650; --light:#ebecd0; --dark:#739552;
-    --c-book:#a88865; --c-best:#7fb83b; --c-excellent:#96bc4b; --c-good:#a8c98a;
+    --bg:#161513; --panel:#232220; --panel2:#2c2b28; --panel3:#363532; --line:#3a3935; --line2:#4b4944;
+    --txt:#edece8; --mut:#a9a69e; --mut2:#7f7c75;
+    --accent:#81b64c; --accent-hi:#92c75d; --accent-ink:#0f1a07;
+    --light:#ebecd0; --dark:#739552;
+    --c-book:#a88865; --c-best:#81b64c; --c-excellent:#96bc4b; --c-good:#a8c98a;
     --c-inaccuracy:#f2c230; --c-mistake:#e8872a; --c-miss:#ff7769; --c-blunder:#d23a35;
-    --bw:clamp(340px, calc(100vh - 215px), 900px);
+    --r:12px;
+    --shadow:0 8px 24px rgba(0,0,0,.35);
+    --bw:clamp(340px, calc(100vh - 205px), 900px);
   }
-  *{box-sizing:border-box}
-  html,body{margin:0;background:var(--bg);color:var(--txt);font:15px/1.45 "Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif}
-  header{display:flex;align-items:center;gap:16px;padding:12px 20px;border-bottom:1px solid var(--line);background:var(--panel)}
-  header h1{font-size:18px;margin:0;font-weight:600}
-  #engStatus{margin-left:auto;font-size:13px;color:var(--mut);display:flex;align-items:center;gap:8px}
-  .dot{width:9px;height:9px;border-radius:50%;background:#777;display:inline-block}
-  .dot.ok{background:var(--c-best)} .dot.err{background:var(--c-blunder)} .dot.wait{background:var(--c-inaccuracy)}
-  main{width:100%;padding:14px 18px 40px}
-  .card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+  *{box-sizing:border-box;scrollbar-width:thin;scrollbar-color:#55534d transparent}
+  *::-webkit-scrollbar{width:9px;height:9px}
+  *::-webkit-scrollbar-thumb{background:#55534d;border-radius:8px;border:2px solid transparent;background-clip:content-box}
+  *::-webkit-scrollbar-thumb:hover{background:#6b6962;background-clip:content-box;border:2px solid transparent}
+  *::-webkit-scrollbar-track{background:transparent}
+  html,body{margin:0;color:var(--txt);font:15px/1.45 "Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+  body{background:
+      radial-gradient(1100px 520px at 8% -8%, rgba(129,182,76,.13), transparent 62%),
+      radial-gradient(900px 480px at 102% 0%, rgba(77,163,255,.07), transparent 60%),
+      var(--bg);
+    background-attachment:fixed;min-height:100vh}
+  header{display:flex;align-items:center;gap:16px;padding:10px 22px;background:linear-gradient(180deg,#2b2a27,#222120);border-bottom:1px solid var(--line);box-shadow:0 2px 14px rgba(0,0,0,.28)}
+  .brand{display:flex;align-items:center;gap:12px;min-width:0}
+  .logo{width:34px;height:34px;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;font-size:22px;line-height:1;color:var(--accent-ink);background:linear-gradient(145deg,#a5d46f,#6fa23a);box-shadow:0 2px 0 #4d7a26, 0 6px 14px rgba(111,162,58,.3);font-family:"Segoe UI Symbol","DejaVu Sans",sans-serif}
+  header h1{font-size:18px;margin:0;font-weight:700;letter-spacing:.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .ver{font-size:11px;font-weight:700;letter-spacing:.4px;background:rgba(129,182,76,.16);color:var(--accent-hi);border:1px solid rgba(129,182,76,.4);border-radius:999px;padding:2px 9px}
+  #engStatus{margin-left:auto;font-size:12.5px;color:var(--mut);display:flex;align-items:center;gap:8px;background:#1b1a18;border:1px solid var(--line);border-radius:999px;padding:5px 13px;max-width:60%}
+  #engTxt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .dot{width:9px;height:9px;border-radius:50%;background:#777;display:inline-block;flex:none}
+  .dot.ok{background:var(--c-best);box-shadow:0 0 0 3px rgba(129,182,76,.2)} .dot.err{background:var(--c-blunder);box-shadow:0 0 0 3px rgba(210,58,53,.2)} .dot.wait{background:var(--c-inaccuracy);box-shadow:0 0 0 3px rgba(242,194,48,.18)}
+  main{width:100%;padding:16px 20px 18px}
+  .card{background:linear-gradient(180deg,rgba(255,255,255,.025),rgba(255,255,255,0)),var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;box-shadow:var(--shadow)}
   button,select,input,textarea{font:inherit;color:var(--txt)}
-  button{background:var(--panel2);border:1px solid var(--line);border-radius:7px;padding:7px 13px;cursor:pointer}
-  button:hover{background:#3d3b36}
-  button.primary{background:var(--accent);border-color:var(--accent);color:#10150b;font-weight:600}
-  button.primary:hover{background:#8fb860}
-  button:disabled{opacity:.5;cursor:default}
-  input[type=text],select,textarea{background:#191816;border:1px solid var(--line);border-radius:7px;padding:7px 10px}
-  textarea{width:100%;min-height:150px;font-family:Consolas,monospace;font-size:13px}
-  .tabs{display:flex;gap:6px;margin-bottom:12px}
-  .tabs button.on{background:var(--accent);border-color:var(--accent);color:#10150b;font-weight:600}
+  button{background:var(--panel2);border:1px solid var(--line2);border-radius:9px;padding:7px 14px;cursor:pointer;transition:background .15s,border-color .15s,transform .05s,box-shadow .15s}
+  button:hover{background:var(--panel3);border-color:#5d5b55}
+  button:active{transform:translateY(1px)}
+  button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible,.hitem:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  button.primary{background:linear-gradient(180deg,#8fc457,#76a843);border-color:#5f8a33;border-bottom:3px solid #4d7a26;color:var(--accent-ink);font-weight:700;padding-bottom:5px}
+  button.primary:hover{background:linear-gradient(180deg,#9ed166,#80b44b)}
+  button.primary:active{transform:translateY(2px);border-bottom-width:1px;padding-bottom:7px}
+  button:disabled{opacity:.45;cursor:default;transform:none}
+  input[type=text],select,textarea{background:#191816;border:1px solid var(--line2);border-radius:9px;padding:7px 11px;transition:border-color .15s,box-shadow .15s}
+  input[type=text]:hover,select:hover,textarea:hover{border-color:#5d5b55}
+  input[type=text]:focus,select:focus,textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(129,182,76,.18);outline:none}
+  select{cursor:pointer}
+  input[type=checkbox]{accent-color:var(--accent);width:15px;height:15px;cursor:pointer}
+  textarea{width:100%;min-height:150px;font-family:Consolas,"Cascadia Mono",monospace;font-size:13px;resize:vertical}
   .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
   .muted{color:var(--mut);font-size:13px}
   .err{color:#ff8a80}
-  #gameList{margin-top:12px;display:flex;flex-direction:column;gap:6px;max-height:340px;overflow:auto}
-  .gitem{display:flex;align-items:center;gap:10px;padding:8px 10px;background:var(--panel2);border:1px solid var(--line);border-radius:8px;cursor:pointer;text-align:left}
-  .gitem:hover{border-color:var(--accent)}
-  .gitem .tag{font-size:12px;padding:2px 7px;border-radius:5px;background:#191816;color:var(--mut);white-space:nowrap}
-  .gitem .res{font-weight:600;min-width:70px}
-  .res.w{color:var(--c-best)} .res.l{color:var(--c-blunder)} .res.d{color:var(--mut)}
+
+  /* ---------- menu superior (minimizavel) ---------- */
+  #source{position:relative;padding:14px 16px 40px}
+  #source.collapsed{padding-bottom:14px}
+  .tabs{display:inline-flex;gap:4px;padding:4px;margin-bottom:14px;background:#1a1917;border:1px solid var(--line);border-radius:13px;max-width:calc(100% - 52px);flex-wrap:wrap}
+  #source.collapsed .tabs{margin-bottom:0}
+  .tabs button{border:0;background:transparent;color:var(--mut);padding:7px 17px;border-radius:9px;font-weight:600}
+  .tabs button:hover{background:#2a2926;color:var(--txt)}
+  .tabs button.on{background:linear-gradient(180deg,#8fc457,#76a843);color:var(--accent-ink);box-shadow:0 2px 0 #4d7a26, 0 4px 12px rgba(111,162,58,.28)}
+  #histCount{opacity:.85;font-weight:600}
+  .collapse{position:absolute;right:12px;bottom:9px;width:34px;height:28px;padding:0;display:inline-flex;align-items:center;justify-content:center;border-radius:9px;color:var(--mut);background:#1f1e1c}
+  .collapse:hover{color:var(--txt)}
+  .collapse svg{width:18px;height:18px;transition:transform .2s;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+  #source.collapsed .collapse{bottom:14px}
+  #source.collapsed .collapse svg{transform:rotate(180deg)}
+  #source.collapsed #srcBody{display:none}
+  details summary{cursor:pointer;color:var(--mut);padding:2px 0;user-select:none}
+  details summary:hover{color:var(--txt)}
+  #gameList{margin-top:12px;display:flex;flex-direction:column;gap:6px;max-height:340px;overflow:auto;padding-right:2px}
+  .gitem{display:flex;align-items:center;gap:10px;padding:9px 12px;background:var(--panel2);border:1px solid var(--line);border-radius:10px;cursor:pointer;text-align:left;transition:border-color .15s,background .15s,transform .1s}
+  .gitem:hover{border-color:var(--accent);background:#33322e}
+  .gitem:has(.res.w){border-left:4px solid var(--c-best)} .gitem:has(.res.l){border-left:4px solid var(--c-blunder)} .gitem:has(.res.d){border-left:4px solid var(--mut2)}
+  .gitem .tag{font-size:12px;padding:2px 8px;border-radius:6px;background:#191816;border:1px solid var(--line);color:var(--mut);white-space:nowrap}
+  .gitem .res{font-weight:700;min-width:70px}
+  .res.w{color:var(--c-best)} .res.l{color:#ff6b63} .res.d{color:var(--mut)}
   .gitem .grow{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
-  /* ---------- layout: tabuleiro | analise | lista de lances ---------- */
-  #viewer{display:grid;grid-template-columns:calc(var(--bw) + 30px) minmax(300px,1fr) minmax(250px,340px);gap:16px;margin-top:16px;align-items:start}
+  /* ---------- layout: tabuleiro | analise | lista de lances (mesma altura do tabuleiro) ---------- */
+  #viewer{display:grid;grid-template-columns:calc(var(--bw) + 30px) minmax(300px,1fr) minmax(250px,340px);gap:16px;margin-top:16px;align-items:stretch}
+  #anacol,#movescol{position:relative;min-width:0}
+  #anain{position:absolute;inset:0;overflow:auto;display:flex;flex-direction:column;gap:14px;padding-right:4px}
+  #anain>*{flex:none}
+  #anain .card{padding:11px 14px}
+  .fnote{font-size:12px;line-height:1.4;margin-top:8px}
   @media (max-width:1180px){
+    :root{--bw:min(clamp(340px, calc(100vh - 205px), 900px), calc(100vw - 350px))}
     #viewer{grid-template-columns:calc(var(--bw) + 30px) minmax(260px,1fr)}
     #movescol{grid-column:1 / -1}
     #movescol .card{position:static}
@@ -53,21 +100,27 @@
   @media (max-width:780px){
     :root{--bw:calc(100vw - 76px)}
     #viewer{grid-template-columns:1fr}
+    #anacol{position:static}
+    #anain{position:static;overflow:visible;padding-right:0}
+    #engStatus{max-width:100%}
+    header{flex-wrap:wrap}
   }
-  .pbox{display:flex;align-items:center;gap:10px;padding:6px 4px;width:calc(var(--bw) + 30px)}
-  .pbox .sw{width:14px;height:14px;border-radius:3px;border:1px solid #888}
-  .pbox .nm{font-weight:600}
+  #boardcol{min-width:0}
+  .pbox{display:flex;align-items:center;gap:10px;padding:7px 12px;width:calc(var(--bw) + 30px);background:var(--panel);border:1px solid var(--line);border-radius:10px}
+  #pTop{margin-bottom:8px} #pBot{margin-top:8px}
+  .pbox .sw{width:14px;height:14px;border-radius:4px;border:1px solid #888;flex:none}
+  .pbox .nm{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .pbox .elo{color:var(--mut);font-size:13px}
-  .pbox .acc{margin-left:auto;background:#191816;border-radius:6px;padding:2px 9px;font-size:13px}
+  .pbox .acc{margin-left:auto;background:#191816;border:1px solid var(--line);border-radius:7px;padding:2px 10px;font-size:12.5px;font-weight:600;white-space:nowrap}
   .boardwrap{display:flex;gap:8px;width:calc(var(--bw) + 30px)}
-  #evalbar{width:22px;height:var(--bw);border-radius:5px;overflow:hidden;position:relative;background:#403d39;display:flex;flex-direction:column;justify-content:flex-end;flex:none}
+  #evalbar{width:22px;height:var(--bw);border-radius:7px;overflow:hidden;position:relative;background:#3a3834;border:1px solid #1d1c1a;display:flex;flex-direction:column;justify-content:flex-end;flex:none;box-shadow:inset 0 0 8px rgba(0,0,0,.4)}
   #evalbar.flip{justify-content:flex-start}
-  #evalfill{background:#f0f0f0;height:50%;transition:height .25s}
+  #evalfill{background:linear-gradient(180deg,#fff,#e6e6e1);height:50%;transition:height .3s ease}
   #evaltxt{position:absolute;left:0;right:0;text-align:center;font-size:10.5px;font-weight:700;bottom:3px;color:#222}
   #evalbar.flip #evaltxt{bottom:auto;top:3px;color:#222}
   #evalbar.neg #evaltxt{bottom:auto;top:3px;color:#ddd}
   #evalbar.neg.flip #evaltxt{top:auto;bottom:3px}
-  #boardbox{position:relative;width:var(--bw);height:var(--bw);flex:none;border-radius:4px;overflow:hidden;user-select:none;container-type:inline-size}
+  #boardbox{position:relative;width:var(--bw);height:var(--bw);flex:none;border-radius:8px;overflow:hidden;user-select:none;container-type:inline-size;box-shadow:0 12px 32px rgba(0,0,0,.5), 0 0 0 1px rgba(0,0,0,.5)}
   #board{position:absolute;inset:0;display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(8,1fr)}
   .sq{position:relative;display:flex;align-items:center;justify-content:center}
   .sq.l{background:var(--light)} .sq.d{background:var(--dark)}
@@ -93,49 +146,90 @@
   .ghost{position:fixed;z-index:1000;pointer-events:none;display:flex;align-items:center;justify-content:center;line-height:1;font-family:"Segoe UI Symbol","DejaVu Sans",sans-serif}
   .ghost.w{color:#fff;text-shadow:0 0 .015em #000,.024em .024em 0 #000,-.024em -.024em 0 #000,.024em -.024em 0 #000,-.024em .024em 0 #000}
   .ghost.b{color:#1b1b1b}
-  .controls{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap;width:calc(var(--bw) + 30px)}
-  .controls button{min-width:44px}
+  .controls{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;align-items:center;width:calc(var(--bw) + 30px)}
+  .nav{display:inline-flex}
+  .nav button{border-radius:0;margin-left:-1px;min-width:46px;padding:7px 0;display:inline-flex;align-items:center;justify-content:center}
+  .nav button:first-child{border-radius:9px 0 0 9px;margin-left:0}
+  .nav button:last-child{border-radius:0 9px 9px 0}
+  .nav button:hover{position:relative;z-index:1}
+  .nav svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
   .controls .sp{flex:1}
-  .marks{display:flex;align-items:center;gap:6px;margin-top:8px;cursor:pointer}
+  .optrow{display:flex;align-items:center;gap:18px;margin-top:10px;flex-wrap:wrap}
+  .marks{display:flex;align-items:center;gap:7px;cursor:pointer;user-select:none}
 
-  .panel{display:flex;flex-direction:column;gap:14px;min-width:0}
   .sumtbl{width:100%;border-collapse:collapse;font-size:14px}
-  .sumtbl th,.sumtbl td{padding:4px 6px;text-align:center}
+  .sumtbl th,.sumtbl td{padding:4px 8px;text-align:center}
+  .sumtbl th{color:var(--mut);font-weight:600;font-size:12.5px;padding-bottom:7px}
   .sumtbl th:first-child,.sumtbl td:first-child{text-align:left}
   .sumtbl tr+tr td{border-top:1px solid var(--line)}
-  .cdot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:7px}
-  #graph{width:100%;height:110px;display:block;border-radius:6px;cursor:pointer;background:#403d39}
-  .prog{height:6px;background:#191816;border-radius:4px;overflow:hidden;margin-top:6px}
-  .prog>div{height:100%;width:0;background:var(--accent);transition:width .2s}
-  #comment{min-height:96px}
-  #comment .big{font-size:17px;font-weight:600}
-  #comment .pv{font-family:Consolas,monospace;font-size:13px;color:var(--mut);margin-top:4px}
+  .sumtbl tr:nth-child(even) td{background:rgba(255,255,255,.02)}
+  .sumtbl tr:hover td{background:rgba(255,255,255,.05)}
+  .cdot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px}
+  #graph{width:100%;height:96px;display:block;border-radius:8px;cursor:pointer;background:#2b2a27;box-shadow:inset 0 0 0 1px var(--line)}
+  .prog{height:7px;background:#171614;border-radius:6px;overflow:hidden;margin-top:9px;box-shadow:inset 0 0 0 1px var(--line)}
+  .prog>div{height:100%;width:0;background:linear-gradient(90deg,#6fa23a,#9ed166);border-radius:6px;transition:width .25s}
+  #comment{min-height:84px;border-left:4px solid var(--cc, var(--line2))}
+  #comment .big{font-size:17px;font-weight:700}
+  #comment .pv{font-family:Consolas,"Cascadia Mono",monospace;font-size:13px;color:var(--mut);margin-top:4px}
   #comment .note{margin-top:6px}
-  #varbar{display:flex;align-items:center;gap:10px;background:#34301f;border:1px solid #6d5f2a;border-radius:10px;padding:9px 14px}
+  #varbar{display:flex;align-items:center;gap:10px;background:linear-gradient(180deg,#3a3522,#322e1f);border:1px solid #6d5f2a;border-radius:var(--r);padding:9px 14px}
   #varbar .grow{flex:1}
-  #movescol .card{position:sticky;top:10px;padding:10px}
-  #moves{position:relative;max-height:calc(100vh - 110px);overflow:auto;display:grid;grid-template-columns:38px 1fr 1fr;gap:2px 4px;font-size:14px;align-content:start}
-  #moves .n{color:var(--mut);padding:4px 2px;text-align:right}
-  #moves button.mv{background:transparent;border:1px solid transparent;text-align:left;padding:3px 8px;border-radius:5px;display:flex;justify-content:space-between;align-items:center;gap:6px}
-  #moves button.mv:hover{background:#3d3b36}
-  #moves button.mv.cur{background:#4a4943;border-color:#6a685f}
+  .cardtitle{font-size:12px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--mut2);padding:2px 6px 8px}
+  #movescol .card{position:absolute;inset:0;padding:10px;display:flex;flex-direction:column}
+  #moves{position:relative;flex:1;min-height:0;overflow:auto;display:grid;grid-template-columns:38px 1fr 1fr;gap:2px 4px;font-size:14px;align-content:start}
+  #moves .n{color:var(--mut2);padding:5px 2px;text-align:right;font-variant-numeric:tabular-nums}
+  #moves button.mv{background:transparent;border:1px solid transparent;text-align:left;padding:4px 9px;border-radius:7px;display:flex;justify-content:space-between;align-items:center;gap:6px;transition:background .1s}
+  #moves button.mv:hover{background:#3a3935}
+  #moves button.mv.cur{background:#4a4943;border-color:#74726a;box-shadow:0 0 0 1px rgba(129,182,76,.35)}
   #moves button.mv.var{border-left:2px solid #d9b83c}
   #moves button.mv.var .san{font-style:italic}
   #moves .sym{font-weight:700;display:inline-flex;align-items:center}
   #moves .sym svg{width:14px;height:14px}
   .cls-book{color:var(--c-book)} .cls-best{color:var(--c-best)} .cls-excellent{color:var(--c-excellent)} .cls-good{color:var(--c-good)}
   .cls-inaccuracy{color:var(--c-inaccuracy)} .cls-mistake{color:var(--c-mistake)} .cls-miss{color:var(--c-miss)} .cls-blunder{color:var(--c-blunder)}
-  details summary{cursor:pointer;color:var(--mut)}
-  #hList{margin-top:12px;display:flex;flex-direction:column;gap:6px;max-height:380px;overflow:auto}
+  #hList{margin-top:12px;display:flex;flex-direction:column;gap:6px;max-height:380px;overflow:auto;padding-right:2px}
   .hitem .x{padding:3px 10px;font-size:13px;color:var(--mut)}
   .hitem .x:hover{color:#ff8a80;border-color:#ff8a80}
   #hFilter{min-width:200px}
+      /* ---------- fim de partida: xeque, mate, afogamento ---------- */
+    .sq.chk{background-image:radial-gradient(ellipse at center,rgba(255,0,0,1) 0%,rgba(231,0,0,1) 25%,rgba(169,0,0,0) 89%,rgba(158,0,0,0) 100%)}
+    .sq.mated{background-image:radial-gradient(circle at center,rgba(255,64,48,.97) 0%,rgba(214,40,34,.92) 52%,rgba(214,40,34,.18) 100%)}
+    .sq.drawk{background-image:radial-gradient(circle at center,rgba(150,158,168,.9) 0%,rgba(150,158,168,.5) 58%,rgba(150,158,168,0) 100%)}
+    .sq.anim.mated .pc{animation:kshake .8s ease-out}
+    .sq.anim.drawk .pc{animation:kpulse .6s ease-out}
+    .sq.anim.mated::before{content:"";position:absolute;inset:0;border-radius:50%;border:.7cqw solid rgba(255,96,74,.95);z-index:3;pointer-events:none;animation:ring .9s ease-out forwards}
+    @keyframes kshake{0%{transform:scale(1)}18%{transform:scale(1.32) rotate(-9deg)}36%{transform:scale(1.15) rotate(8deg)}54%{transform:scale(1.22) rotate(-5deg)}72%{transform:scale(1.06) rotate(3deg)}100%{transform:none}}
+    @keyframes kpulse{0%{transform:scale(1)}40%{transform:scale(1.2)}100%{transform:none}}
+    @keyframes ring{0%{transform:scale(.4);opacity:1}100%{transform:scale(2.3);opacity:0}}
+    @keyframes pop{0%{transform:scale(0)}100%{transform:scale(1)}}
+    .badge.endm{background:#8f1f1b} .badge.crown{background:#e0b83a;color:#3a2a00} .badge.half{background:#8b929c}
+    .badge.anim{animation:pop .5s cubic-bezier(.2,1.5,.4,1) .15s both}
+    #endmsg{position:absolute;inset:0;z-index:8;display:flex;align-items:center;justify-content:center;pointer-events:none}
+    #endmsg .endcard{min-width:46%;max-width:84%;text-align:center;padding:2.4cqw 4.4cqw 2.6cqw;border-radius:2.2cqw;background:rgba(24,23,21,.93);border:1px solid rgba(255,255,255,.14);box-shadow:0 1.6cqw 5cqw rgba(0,0,0,.6);animation:endin .55s cubic-bezier(.2,1.3,.4,1) both}
+    #endmsg.out .endcard{animation:endout .5s ease-in forwards}
+    #endmsg .endico{font-size:8.5cqw;line-height:1;margin-bottom:.8cqw;font-family:"Segoe UI Symbol","DejaVu Sans",sans-serif}
+    #endmsg .endico .pc{cursor:default;display:inline-block}
+    #endmsg .endtitle{font-size:5.4cqw;font-weight:800;line-height:1.1;letter-spacing:.2px}
+    #endmsg .endsub{font-size:2.6cqw;color:var(--mut);margin-top:.9cqw;line-height:1.3}
+    #endmsg .endhint{font-size:2.1cqw;color:var(--mut2);margin-top:1.1cqw;line-height:1.3}
+    @keyframes endin{0%{opacity:0;transform:translateY(3cqw) scale(.85)}100%{opacity:1;transform:none}}
+    @keyframes endout{to{opacity:0;transform:translateY(-1.5cqw) scale(.97)}}
+    #comment .endnote{border-top:1px solid var(--line);padding-top:8px;margin-top:9px}
+    /* ---------- setas e casas desenhadas com o botao direito ---------- */
+    .rmark{position:absolute;inset:0;background:rgba(235,97,80,.8);z-index:1;pointer-events:none}
+    #uarrows{position:absolute;inset:0;z-index:6;pointer-events:none;width:100%;height:100%}
+    @media (prefers-reduced-motion:reduce){.sq .pc,.badge,#endmsg .endcard,.sq::before{animation:none!important}}
+    @media (prefers-reduced-motion:reduce){*{transition:none!important}}
   [hidden]{display:none!important}
-</style>
+  </style>
 </head>
 <body>
 <header>
-  <h1>Analisador de Partidas de Xadrez <span style="font-size:12px;font-weight:600;background:#7fa650;color:#10150b;border-radius:5px;padding:2px 8px;margin-left:8px;vertical-align:middle">v5</span></h1>
+  <div class="brand">
+    <span class="logo">&#9822;&#xFE0E;</span>
+    <h1>Analisador de Partidas de Xadrez</h1>
+    <span class="ver">v7</span>
+  </div>
   <div id="engStatus"><span class="dot wait" id="engDot"></span><span id="engTxt">Carregando motor Stockfish...</span></div>
 </header>
 
@@ -148,72 +242,78 @@
       <button data-tab="hist">Histórico <span id="histCount"></span></button>
     </div>
 
-    <div id="tab-cc">
-      <div class="row">
-        <input type="text" id="ccUser" placeholder="Seu usuário no Chess.com" size="26" autocomplete="off">
-        <select id="ccDays">
-          <option value="7">Últimos 7 dias</option>
-          <option value="30">Últimos 30 dias</option>
-          <option value="60">Últimos 60 dias</option>
-        </select>
-        <button class="primary" id="ccGo">Buscar partidas</button>
+    <div id="srcBody">
+      <div id="tab-cc">
+        <div class="row">
+          <input type="text" id="ccUser" placeholder="Seu usuário no Chess.com" size="26" autocomplete="off">
+          <select id="ccDays">
+            <option value="7">Últimos 7 dias</option>
+            <option value="30">Últimos 30 dias</option>
+            <option value="60">Últimos 60 dias</option>
+          </select>
+          <button class="primary" id="ccGo">Buscar partidas</button>
+        </div>
+        <div class="muted" style="margin-top:8px">Usa a API pública do Chess.com; só partidas já terminadas aparecem.</div>
       </div>
-      <div class="muted" style="margin-top:6px">Usa a API pública do Chess.com; só partidas já terminadas aparecem.</div>
-    </div>
 
-    <div id="tab-pgn" hidden>
-      <textarea id="pgnText" placeholder="Cole aqui o PGN da partida (pode colar vários jogos de uma vez)"></textarea>
-      <div class="row" style="margin-top:8px"><button class="primary" id="pgnGo">Carregar</button></div>
-    </div>
-
-    <div id="tab-file" hidden>
-      <input type="file" id="pgnFile" accept=".pgn,.txt">
-    </div>
-
-    <div id="tab-hist" hidden>
-      <div class="row">
-        <input type="text" id="hFilter" placeholder="Buscar por jogador" autocomplete="off">
-        <select id="hRes">
-          <option value="">Todos os resultados</option>
-          <option value="w">Vitórias</option>
-          <option value="l">Derrotas</option>
-          <option value="d">Empates</option>
-        </select>
-        <span class="muted" id="hInfo"></span>
-        <span style="margin-left:auto" class="row">
-          <button id="hExport">Exportar</button>
-          <button id="hImport">Importar</button>
-          <input type="file" id="hFile" accept=".json,application/json" hidden>
-        </span>
+      <div id="tab-pgn" hidden>
+        <textarea id="pgnText" placeholder="Cole aqui o PGN da partida (pode colar vários jogos de uma vez)"></textarea>
+        <div class="row" style="margin-top:8px"><button class="primary" id="pgnGo">Carregar</button></div>
       </div>
-      <div class="muted" style="margin-top:6px">As análises completas ficam salvas neste navegador e reabrem sem reanalisar. Para levar para outro aparelho ou guardar uma cópia, use Exportar e depois Importar.</div>
-      <div id="hList"></div>
-      <div class="muted" id="hMsg" style="margin-top:6px"></div>
-    </div>
 
-    <div class="row" style="margin-top:14px">
-      <label class="muted">Qualidade da análise
-        <select id="depth">
-          <option value="10">Rápida (profundidade 10)</option>
-          <option value="12">Boa (profundidade 12)</option>
-          <option value="14">Padrão (profundidade 14)</option>
-          <option value="16">Profunda (profundidade 16)</option>
-          <option value="18">Muito profunda (profundidade 18)</option>
-          <option value="20">Quase Chess.com (profundidade 20)</option>
-          <option value="22" selected>Igual ao Chess.com (profundidade 22)</option>
-        </select>
-      </label>
-    </div>
-    <details style="margin-top:10px">
-      <summary>Avançado</summary>
-      <div class="row" style="margin-top:8px">
-        <input type="text" id="engUrl" size="60" placeholder="URL de outro stockfish.js (opcional)">
-        <button id="engReload">Recarregar motor</button>
+      <div id="tab-file" hidden>
+        <input type="file" id="pgnFile" accept=".pgn,.txt">
       </div>
-      <div class="row" style="margin-top:8px">
-          <label class="muted">Núcleos do motor
+
+      <div id="tab-hist" hidden>
+        <div class="row">
+          <input type="text" id="hFilter" placeholder="Buscar por jogador" autocomplete="off">
+          <select id="hRes">
+            <option value="">Todos os resultados</option>
+            <option value="w">Vitórias</option>
+            <option value="l">Derrotas</option>
+            <option value="d">Empates</option>
+          </select>
+          <span class="muted" id="hInfo"></span>
+          <span style="margin-left:auto" class="row">
+            <button id="hExport">Exportar</button>
+            <button id="hImport">Importar</button>
+            <input type="file" id="hFile" accept=".json,application/json" hidden>
+          </span>
+        </div>
+        <div class="muted" style="margin-top:8px">As análises completas ficam salvas neste navegador e reabrem sem reanalisar. Para levar para outro aparelho ou guardar uma cópia, use Exportar e depois Importar.</div>
+        <div id="hList"></div>
+        <div class="muted" id="hMsg" style="margin-top:6px"></div>
+      </div>
+
+      <div class="row" style="margin-top:14px">
+        <label class="muted">Qualidade da análise
+          <select id="depth">
+            <option value="10">Rápida (profundidade 10)</option>
+            <option value="12">Boa (profundidade 12)</option>
+            <option value="14">Padrão (profundidade 14)</option>
+            <option value="16">Profunda (profundidade 16)</option>
+            <option value="18">Muito profunda (profundidade 18)</option>
+            <option value="20">Quase Chess.com (profundidade 20)</option>
+            <option value="22" selected>Igual ao Chess.com (profundidade 22)</option>
+          </select>
+        </label>
+      </div>
+      <details style="margin-top:10px">
+        <summary>Avançado</summary>
+        <div class="row" style="margin-top:8px">
+          <input type="text" id="engUrl" size="60" placeholder="URL de outro stockfish.js (opcional)">
+          <button id="engReload">Recarregar motor</button>
+        </div>
+        <div class="row" style="margin-top:8px">
+          <label class="muted">Motor
+            <select id="eng">
+              <option value="">Multi-thread (se disponível)</option>
+              <option value="single">Single (1 núcleo)</option>
+            </select>
+          </label>
+          <label class="muted">Núcleos
             <select id="thr">
-              <option value="">Automático</option>
               <option value="1">1</option>
               <option value="2">2</option>
               <option value="4">4</option>
@@ -226,11 +326,16 @@
         </div>
         <div class="row" style="margin-top:8px">
           <button id="btnCopy">Copiar dados da análise</button>
-        <span class="muted" id="copyMsg">Copia os números de cada lance, útil para calibrar a precisão.</span>
-      </div>
-    </details>
-    <div id="srcMsg" class="muted" style="margin-top:10px"></div>
-    <div id="gameList"></div>
+          <span class="muted" id="copyMsg">Copia os números de cada lance, útil para calibrar a precisão.</span>
+        </div>
+      </details>
+      <div id="srcMsg" class="muted" style="margin-top:10px"></div>
+      <div id="gameList"></div>
+    </div>
+
+    <button class="collapse" id="btnCollapse" title="Minimizar o menu" aria-label="Minimizar o menu" aria-expanded="true">
+      <svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg>
+    </button>
   </section>
 
   <section id="viewer" hidden>
@@ -241,50 +346,62 @@
         <div id="boardbox">
           <div id="board"></div>
           <svg id="arrows" viewBox="0 0 800 800"></svg>
+            <svg id="uarrows" viewBox="0 0 800 800"></svg>
           <div id="promo" hidden></div>
+            <div id="endmsg" hidden><div class="endcard"><div class="endico"></div><div class="endtitle"></div><div class="endsub"></div><div class="endhint"></div></div></div>
         </div>
       </div>
       <div class="pbox" id="pBot"><span class="sw"></span><span class="nm"></span><span class="elo"></span><span class="acc" hidden></span></div>
       <div class="controls">
-        <button id="bStart" title="Início (Home)">|&lt;</button>
-        <button id="bPrev" title="Anterior (seta esquerda)">&lt;</button>
-        <button id="bNext" title="Próximo (seta direita)">&gt;</button>
-        <button id="bEnd" title="Fim (End)">&gt;|</button>
+        <div class="nav">
+          <button id="bStart" title="Início (Home)" aria-label="Início"><svg viewBox="0 0 24 24"><path d="M6 5v14M18 6l-8 6 8 6"/></svg></button>
+          <button id="bPrev" title="Anterior (seta esquerda)" aria-label="Lance anterior"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
+          <button id="bNext" title="Próximo (seta direita)" aria-label="Próximo lance"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
+          <button id="bEnd" title="Fim (End)" aria-label="Fim"><svg viewBox="0 0 24 24"><path d="M18 5v14M6 6l8 6-8 6"/></svg></button>
+        </div>
         <button id="bFlip" title="Girar tabuleiro (F)">Girar</button>
         <span class="sp"></span>
         <button id="bHint" title="Mostrar o melhor lance para esta posição (H)">Dica</button>
         <button id="bBest" title="Jogar o melhor lance no lugar do que foi jogado (B)">Ver melhor lance</button>
       </div>
-      <label class="marks muted"><input type="checkbox" id="chkMarks" checked> Setas e marcações nas peças</label>
+      <div class="optrow">
+        <label class="marks muted"><input type="checkbox" id="chkMarks" checked> Setas e marcações nas peças</label>
+        <label class="marks muted"><input type="checkbox" id="chkSnd" checked> Sons</label>
+      </div>
     </div>
 
-    <div class="panel" id="anacol">
-      <div class="card">
-        <div class="row">
-          <strong id="gTitle">Partida</strong>
-          <span class="muted" id="gSub"></span>
-          <span style="margin-left:auto" class="row">
-            <button class="primary" id="bAnalyze">Analisar</button>
-            <button id="bStop" hidden>Parar</button>
-          </span>
+    <div id="anacol">
+      <div id="anain">
+        <div class="card">
+          <div class="row">
+            <strong id="gTitle">Partida</strong>
+            <span class="muted" id="gSub"></span>
+            <span style="margin-left:auto" class="row">
+              <button class="primary" id="bAnalyze">Analisar</button>
+              <button id="bStop" hidden>Parar</button>
+            </span>
+          </div>
+          <div class="prog"><div id="progBar"></div></div>
+          <div class="muted" id="progTxt" style="margin-top:6px"></div>
         </div>
-        <div class="prog"><div id="progBar"></div></div>
-        <div class="muted" id="progTxt" style="margin-top:4px"></div>
-      </div>
-      <div id="varbar" hidden>
-        <span class="grow" id="varTxt"></span>
-        <button id="bExitVar">Voltar à partida</button>
-      </div>
-      <div class="card" id="comment"></div>
-      <div class="card"><canvas id="graph"></canvas></div>
-      <div class="card">
-        <table class="sumtbl" id="sumtbl"></table>
-        <div class="muted" style="margin-top:6px">Classificação pelos limites de pontos esperados do Chess.com (2 / 5 / 10 / 20 pontos de chance de vitória). Livro vem das aberturas do Lichess; chance perdida e precisão são aproximações minhas, então os números não batem exatamente com os do Chess.com.</div>
+        <div id="varbar" hidden>
+          <span class="grow" id="varTxt"></span>
+          <button id="bExitVar">Voltar à partida</button>
+        </div>
+        <div class="card" id="comment"></div>
+        <div class="card"><canvas id="graph"></canvas></div>
+        <div class="card">
+          <table class="sumtbl" id="sumtbl"></table>
+          <div class="muted fnote">Classificação pelos limites de pontos esperados do Chess.com (2 / 5 / 10 / 20 pontos de chance de vitória). Livro vem das aberturas do Lichess; chance perdida e precisão são aproximações minhas, então os números não batem exatamente com os do Chess.com.</div>
+        </div>
       </div>
     </div>
 
     <div id="movescol">
-      <div class="card"><div id="moves"></div></div>
+      <div class="card">
+        <div class="cardtitle">Lances</div>
+        <div id="moves"></div>
+      </div>
     </div>
   </section>
 </main>
@@ -413,7 +530,8 @@ const state = {
   main:null, varBase:0, cache:new Map(), pending:new Set(),
   sel:null, legal:[], showHint:false, showMarks:true,
   analyzing:false, depth:22, key:'', gameId:0, t0:0, doneNow:0,
-  pgn:'', me:null, hid:'', saved:false
+  pgn:'', me:null, hid:'', saved:false, spent:0, runT0:0, engLabel:'', forceSave:false,
+    draw:{sq:[], ar:[]}, endKey:''
 };
 let runSeq = 0;
 function ML(){ return state.main || state; }     // linha principal da partida (mesmo durante uma variação)
@@ -515,11 +633,11 @@ function openingName(L, p){
 class Engine{
   constructor(){ this.w = null; this.handler = null; this.url = ''; this.chain = Promise.resolve(); this.cur = null; this.stopped = false; this.threads = 1; this.multi = false; this.maxThreads = 1; this.legacy = false; this.name = ''; }
   autoThreads(){ return Math.max(1, Math.min(8, (navigator.hardwareConcurrency || 4) - 1)); }
-  clampThreads(n){ const want = n ? +n : this.autoThreads(); return Math.max(1, Math.min(want, this.maxThreads || 1, 8)); }
-  async init(extraUrl, thr){
+  clampThreads(n){ const want = n ? +n : 1; return Math.max(1, Math.min(want, this.maxThreads || 1, 8)); }
+  async init(extraUrl, thr, mode){
     const tries = [];
     if (extraUrl) tries.push({url: extraUrl, direct: false, legacy: false, multi: false});
-    if (COI.state === 'on') LOCAL_MULTI.forEach(u => tries.push({url: u, direct: true, legacy: false, multi: true}));
+    if (mode !== 'single' && COI.state === 'on') LOCAL_MULTI.forEach(u => tries.push({url: u, direct: true, legacy: false, multi: true}));
     LOCAL_SINGLE.forEach(u => tries.push({url: u, direct: true, legacy: false, multi: false}));
     ENGINE_URLS.forEach(u => tries.push({url: u, direct: false, legacy: true, multi: false}));
     let lastErr = null;
@@ -534,6 +652,7 @@ class Engine{
     return new Promise((res, rej) => {
       if (this.w){ try{ this.w.terminate(); }catch(e){} this.w = null; }
       this.name = ''; this.multi = false; this.maxThreads = 1; this.threads = 1;
+        this.chain = Promise.resolve(); this.handler = null; this.cur = null;   // um motor novo nao pode herdar a fila do antigo
       let w;
       try{
         if (direct) w = new Worker(url);   // arquivo na mesma pasta: o motor acha o .wasm de mesmo nome sozinho
@@ -624,6 +743,8 @@ const COI = {state: '', note: '', p: null};
 function coiSetup(){
   if (COI.p) return COI.p;
   COI.p = (async () => {
+      if (engMode() === 'single'){ COI.state = 'no'; COI.single = true; COI.note = 'motor Single escolhido'; return; }
+      COI.single = false;
     let off = null;
     try{ off = localStorage.getItem('coi:off'); }catch(e){}
     if (off === '1'){ COI.state = 'no'; COI.note = 'multi-thread desligado porque a biblioteca de xadrez não carregou na página isolada'; COI.off = true; return; }
@@ -660,6 +781,7 @@ function engText(){
   return (engine.name || 'Stockfish 19 Lite') + ' (' + n + (n === 1 ? ' núcleo' : ' núcleos') + ') pronto';
 }
 function coiText(){
+    if (COI.single) return 'Motor Single: 1 núcleo, sem multi-thread (não precisa do coi-sw.js).';
   if (engine.multi) return 'Multi-thread ativo: ' + engine.threads + (engine.threads === 1 ? ' núcleo' : ' núcleos') + ' (máx. ' + engine.maxThreads + ').';
   if (COI.state === 'on') return 'Página isolada, mas o motor multi-thread (stockfish-19-lite.js + .wasm) não carregou; usando 1 núcleo.' + (engine.tried && engine.tried.length ? ' (' + engine.tried[0] + ')' : '');
   return 'Usando 1 núcleo: ' + (COI.note || 'multi-thread ainda não verificado') + '.';
@@ -669,7 +791,7 @@ function startEngine(){
   engineReady = (async () => {
     await coiSetup();
     if (COI.state === 'reload'){ setEng('wait', 'Ativando multi-thread: recarregando a página...'); return new Promise(() => {}); }
-    const t = await engine.init($('#engUrl').value.trim(), $('#thr').value);
+    const t = await engine.init($('#engUrl').value.trim(), $('#thr').value, engMode());
     if (t.legacy){
       const why = location.protocol === 'file:'
         ? 'a página foi aberta como arquivo local; abra por http(s), por exemplo no GitHub Pages'
@@ -771,11 +893,179 @@ function parseFen(fen){
     const a = []; for (const ch of r){ if (/\d/.test(ch)) for (let k = 0; k < +ch; k++) a.push(''); else a.push(ch); } return a;
   });
 }
-function renderBoard(){
+// ------------------------------------------------------------ fim de partida (mate, afogamento, empate)
+  const endMemo = new Map();
+  function endInfo(fen){
+    if (endMemo.has(fen)) return endMemo.get(fen);
+    let r = null;
+    try{
+      const c = new Chess(fen);
+      if (c.in_checkmate()) r = {kind: 'mate', loser: c.turn(), winner: c.turn() === 'w' ? 'b' : 'w'};
+      else if (c.in_stalemate()) r = {kind: 'stale'};
+      else if (c.insufficient_material()) r = {kind: 'insuf'};
+      else if (c.in_draw()) r = {kind: 'fifty'};
+    }catch(e){}
+    if (endMemo.size > 400) endMemo.clear();
+    endMemo.set(fen, r);
+    return r;
+  }
+  function kingSq(rows, color){
+    const ch = color === 'w' ? 'K' : 'k';
+    for (let r = 0; r < 8; r++) for (let f = 0; f < 8; f++) if (rows[r][f] === ch) return FILES[f] + (8 - r);
+    return null;
+  }
+  const CROWN_SVG = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 18.5h18l-1.6-10-4.6 4.2L12 6.5l-2.8 6.2-4.6-4.2z"/></svg>';
+  function endBadge(name, end, kW, kB, fresh){
+    if (!end) return '';
+    const a = fresh ? ' anim' : '';
+    if (end.kind === 'mate'){
+      const lk = end.loser === 'w' ? kW : kB, wk = end.winner === 'w' ? kW : kB;
+      if (name === lk) return '<span class="badge endm' + a + '">#</span>';
+      if (name === wk) return '<span class="badge crown' + a + '">' + CROWN_SVG + '</span>';
+      return '';
+    }
+    if (name === kW || name === kB) return '<span class="badge half' + a + '">&frac12;</span>';
+    return '';
+  }
+  function endTexts(end){
+    if (end.kind === 'mate') return {title: 'Xeque-mate', sub: (end.winner === 'w' ? 'Brancas' : 'Pretas') + ' vencem', icon: '<span class="pc ' + end.winner + '">\u265A\uFE0E</span>'};
+    if (end.kind === 'stale') return {title: 'Afogamento', sub: 'Empate: não há lance legal e o rei não está em xeque', icon: '&frac12;'};
+    if (end.kind === 'insuf') return {title: 'Empate', sub: 'Material insuficiente para dar mate', icon: '&frac12;'};
+    return {title: 'Empate', sub: 'Regra dos 50 lances', icon: '&frac12;'};
+  }
+  function inVariationNow(){ return !!state.main && state.ply - 1 >= state.varBase; }
+  let endTimer = null, endTimer2 = null;
+  function hideEndMsg(){
+    clearTimeout(endTimer); clearTimeout(endTimer2);
+    const el = $('#endmsg'); if (!el) return;
+    el.hidden = true; el.classList.remove('out');
+  }
+  function showEndMsg(end){
+    const el = $('#endmsg'); if (!el || !end) return;
+    clearTimeout(endTimer); clearTimeout(endTimer2);
+    const t = endTexts(end);
+    el.querySelector('.endico').innerHTML = t.icon;
+    el.querySelector('.endtitle').textContent = t.title;
+    el.querySelector('.endsub').textContent = t.sub;
+    el.querySelector('.endhint').textContent = inVariationNow()
+      ? 'Fim da variação: não há mais lances. Volte um lance (\u2190) ou use "Voltar à partida".'
+      : '';
+    el.classList.remove('out'); el.hidden = false;
+    const card = el.querySelector('.endcard'); card.style.animation = 'none'; void card.offsetWidth; card.style.animation = '';
+    endTimer = setTimeout(() => {
+      el.classList.add('out');
+      endTimer2 = setTimeout(() => { el.hidden = true; el.classList.remove('out'); }, 550);
+    }, 3300);
+  }
+  function endNote(end){
+    let t;
+    if (end.kind === 'mate') t = '<strong>Xeque-mate.</strong> ' + (end.winner === 'w' ? 'Brancas' : 'Pretas') + ' vencem; não há mais lances a jogar.';
+    else if (end.kind === 'stale') t = '<strong>Afogamento.</strong> O jogador da vez não tem nenhum lance legal e o rei não está em xeque, então a partida termina empatada.';
+    else if (end.kind === 'insuf') t = '<strong>Empate.</strong> Material insuficiente para dar mate.';
+    else t = '<strong>Empate</strong> pela regra dos 50 lances.';
+    if (inVariationNow()) t += ' Não dá para continuar a variação daqui: volte um lance (\u2190) para tentar outra continuação.';
+    return t;
+  }
+  // ------------------------------------------------------------ setas e casas desenhadas com o botao direito
+  const DRAW_COL = '#eb6150';
+  let draw = null, drawEnd = 0;
+  function hasDraw(){ return state.draw.sq.length > 0 || state.draw.ar.length > 0; }
+  function clearDraw(){ const had = hasDraw(); state.draw = {sq: [], ar: []}; return had; }
+  function sqFromEvent(e){
+    const r = $('#boardbox').getBoundingClientRect();
+    const x = e.clientX - r.left, y = e.clientY - r.top;
+    if (x < 0 || y < 0 || x >= r.width || y >= r.height) return null;
+    let c = Math.floor(x / r.width * 8), rr = Math.floor(y / r.height * 8);
+    if (state.flip){ c = 7 - c; rr = 7 - rr; }
+    return FILES[c] + (8 - rr);
+  }
+  function uArrowSvg(from, to, color){
+    const p1 = sqCenter(from), p2 = sqCenter(to);
+    const x1 = p1[0], y1 = p1[1], x2 = p2[0], y2 = p2[1];
+    const adx = Math.abs(x2 - x1), ady = Math.abs(y2 - y1);
+    const knight = (adx === 100 && ady === 200) || (adx === 200 && ady === 100);
+    const head = 36, hw = 28;
+    const pts = [[x1, y1]];
+    let ux, uy;
+    if (knight){
+      const c = adx === 200 ? [x2, y1] : [x1, y2];          // cavalo: anda 2 casas no eixo maior e 1 no menor (seta em L)
+      pts.push(c);
+      const dx = x2 - c[0], dy = y2 - c[1], len = Math.hypot(dx, dy);
+      ux = dx / len; uy = dy / len;
+    } else {
+      const dx = x2 - x1, dy = y2 - y1, len = Math.hypot(dx, dy) || 1;
+      ux = dx / len; uy = dy / len;
+    }
+    const bx = x2 - ux * head, by = y2 - uy * head, px = -uy, py = ux;
+    pts.push([bx, by]);
+    const f = v => v.toFixed(1);
+    return '<polyline points="' + pts.map(p => f(p[0]) + ',' + f(p[1])).join(' ') + '" fill="none" stroke="' + color + '" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>' +
+           '<polygon points="' + f(x2 - ux * 4) + ',' + f(y2 - uy * 4) + ' ' + f(bx + px * hw) + ',' + f(by + py * hw) + ' ' + f(bx - px * hw) + ',' + f(by - py * hw) + '" fill="' + color + '"/>';
+  }
+  function renderUserDraw(){
+    const el = $('#uarrows'); if (!el) return;
+    let s = '';
+    if (state.draw.ar.length) s += '<g opacity=".85">' + state.draw.ar.map(a => uArrowSvg(a.from, a.to, DRAW_COL)).join('') + '</g>';
+    if (draw && draw.to){
+      if (draw.to !== draw.from) s += '<g opacity=".5">' + uArrowSvg(draw.from, draw.to, DRAW_COL) + '</g>';
+      else { const c = sqCenter(draw.from); s += '<rect x="' + (c[0] - 50) + '" y="' + (c[1] - 50) + '" width="100" height="100" fill="' + DRAW_COL + '" opacity=".45"/>'; }
+    }
+    el.innerHTML = s;
+  }
+  function toggleDraw(from, to){
+    if (from === to){
+      const i = state.draw.sq.indexOf(from);
+      if (i >= 0) state.draw.sq.splice(i, 1); else state.draw.sq.push(from);
+      return;
+    }
+    const i = state.draw.ar.findIndex(a => a.from === from && a.to === to);
+    if (i >= 0) state.draw.ar.splice(i, 1); else state.draw.ar.push({from: from, to: to});
+  }
+  function offDrawListeners(){
+    document.removeEventListener('pointermove', onDrawMove);
+    document.removeEventListener('pointerup', onDrawUp);
+    document.removeEventListener('pointercancel', onDrawCancel);
+  }
+  function onDrawMove(e){ if (!draw) return; draw.to = sqFromEvent(e); renderUserDraw(); }
+  function onDrawCancel(){ draw = null; offDrawListeners(); renderUserDraw(); }
+  function onDrawUp(e){
+    if (e.button !== 2) return;
+    const d = draw; draw = null; offDrawListeners(); drawEnd = Date.now();
+    const to = sqFromEvent(e);
+    if (d && to){ toggleDraw(d.from, to); renderBoard(); } else renderUserDraw();
+  }
+  function startDraw(e){
+    if (drag || !state.fens.length) return;
+    const sq = sqFromEvent(e); if (!sq) return;
+    e.preventDefault();
+    draw = {from: sq, to: sq};
+    renderUserDraw();
+    document.addEventListener('pointermove', onDrawMove);
+    document.addEventListener('pointerup', onDrawUp);
+    document.addEventListener('pointercancel', onDrawCancel);
+  }
+  $('#board').addEventListener('pointerdown', e => {
+    if (e.button === 2){ startDraw(e); return; }
+    if (e.button !== 0 || !state.fens.length) return;
+    if (hasDraw()){ clearDraw(); renderBoard(); }              // clique esquerdo apaga o que foi desenhado
+    const en = endInfo(state.fens[state.ply]);
+    if (en) showEndMsg(en);                                     // posicao final: clicar mostra o aviso de novo
+  });
+  document.addEventListener('contextmenu', e => {
+    if (draw || Date.now() - drawEnd < 600 || (e.target.closest && e.target.closest('#boardbox'))) e.preventDefault();
+  });
+  function renderBoard(){
   const rows = parseFen(state.fens[state.ply]);
   const last = state.ply > 0 ? state.moves[state.ply - 1] : null;
   const inf = state.ply > 0 ? moveInfo(state.ply - 1) : null;
   const flip = state.flip, marks = state.showMarks;
+    const fenNow = state.fens[state.ply], end = endInfo(fenNow);
+    const kW = kingSq(rows, 'w'), kB = kingSq(rows, 'b');
+    const endKey = end ? (state.gameId + '|' + state.ply + '|' + fenNow) : '';
+    const fresh = !!end && endKey !== state.endKey;
+    state.endKey = endKey;
+    const chkSq = (!end && last && /\+/.test(last.san)) ? (fenNow.split(' ')[1] === 'w' ? kW : kB) : null;
+    const loserK = end && end.kind === 'mate' ? (end.loser === 'w' ? kW : kB) : null;
   let html = '';
   for (let r = 0; r < 8; r++){
     for (let f = 0; f < 8; f++){
@@ -789,13 +1079,19 @@ function renderBoard(){
         if (marks && inf && HL[inf.cls]) style = ' style="--hlc:' + HL[inf.cls] + '"';
       }
       if (state.sel === name) cl += ' sel';
+        if (chkSq && name === chkSq) cl += ' chk';
+        if (loserK && name === loserK) cl += ' mated' + (fresh ? ' anim' : '');
+        else if (end && end.kind !== 'mate' && (name === kW || name === kB)) cl += ' drawk' + (fresh ? ' anim' : '');
       if (state.legal.indexOf(name) >= 0) cl += ch ? ' lm-cap' : ' lm-dot';
       let inner = '';
+        if (state.draw.sq.indexOf(name) >= 0) inner += '<span class="rmark"></span>';
       if (ch){
         const isW = ch === ch.toUpperCase();
         inner += '<span class="pc ' + (isW ? 'w' : 'b') + '">' + GLYPH[ch.toLowerCase()] + '\uFE0E</span>';
       }
-      if (marks && inf && last && last.to === name && BADGE[inf.cls])
+      const eb = endBadge(name, end, kW, kB, fresh);
+        if (eb) inner += eb;
+        else if (marks && inf && last && last.to === name && BADGE[inf.cls])
         inner += '<span class="badge ' + inf.cls + '" style="background:' + CLS[inf.cls].color + '">' + symHtml(inf.cls) + '</span>';
       if (f === 0) inner += '<span class="co r">' + (8 - row) + '</span>';
       if (r === 7) inner += '<span class="co f">' + FILES[col] + '</span>';
@@ -803,7 +1099,9 @@ function renderBoard(){
     }
   }
   $('#board').innerHTML = html;
-  renderArrows();
+    renderArrows();
+    renderUserDraw();
+    if (fresh) showEndMsg(end); else if (!end) hideEndMsg();
 }
 function sqCenter(name){
   const col = FILES.indexOf(name[0]), row = 8 - parseInt(name[1], 10);
@@ -898,6 +1196,7 @@ function renderComment(){
   const box = $('#comment');
   if (!state.fens.length) return;
   const p = state.ply, e = state.evals[p];
+    { const i0 = p > 0 ? moveInfo(p - 1) : null; box.style.setProperty('--cc', i0 ? CLS[i0.cls].color : 'var(--line2)'); }
   if (p === 0){
     box.innerHTML = '<div class="big">Posição inicial</div><div class="muted">Avaliação: ' + fmtEval(e) + '</div>';
     return;
@@ -938,9 +1237,11 @@ function renderComment(){
     const busy = state.pending.size > 0;
     html += '<div class="muted note">' + (busy ? 'Avaliando este lance...' : 'Aguardando análise deste lance...') + '</div>';
   }
-  box.innerHTML = html;
-}
-function renderGraph(){
+  const en = endInfo(state.fens[p]);
+    if (en) html += '<div class="note endnote">' + endNote(en) + '</div>';
+    box.innerHTML = html;
+  }
+  function renderGraph(){
   const cv = $('#graph');
   const dpr = window.devicePixelRatio || 1;
   const W = cv.clientWidth, H = cv.clientHeight;
@@ -948,7 +1249,7 @@ function renderGraph(){
   cv.width = W * dpr; cv.height = H * dpr;
   const g = cv.getContext('2d');
   g.scale(dpr, dpr);
-  g.fillStyle = '#403d39'; g.fillRect(0, 0, W, H);
+  g.fillStyle = '#2b2a27'; g.fillRect(0, 0, W, H);
   const N = state.fens.length - 1;
   if (N < 1) return;
   const X = i => (i / N) * W;
@@ -959,9 +1260,9 @@ function renderGraph(){
     g.beginPath(); g.moveTo(pts[0][0], H);
     pts.forEach(p => g.lineTo(p[0], p[1]));
     g.lineTo(pts[pts.length - 1][0], H); g.closePath();
-    g.fillStyle = '#e9e9e9'; g.fill();
+    g.fillStyle = '#e4e4df'; g.fill();
     g.beginPath(); pts.forEach((p, k) => k ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1]));
-    g.strokeStyle = '#bdbdbd'; g.lineWidth = 1; g.stroke();
+    g.strokeStyle = '#b4b4ae'; g.lineWidth = 1; g.stroke();
   }
   g.strokeStyle = 'rgba(0,0,0,.35)'; g.setLineDash([4, 4]); g.beginPath(); g.moveTo(0, H/2); g.lineTo(W, H/2); g.stroke(); g.setLineDash([]);
   const colors = {inaccuracy:'#f2c230', mistake:'#e8872a', miss:'#ff7769', blunder:'#d23a35'};
@@ -998,16 +1299,72 @@ function renderAll(){
 function esc(s){ return String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
 
 // ------------------------------------------------------------ navegação
-function clearSel(){ state.sel = null; state.legal = []; }
-function goto(p){
-  p = Math.max(0, Math.min(state.fens.length - 1, p));
-  state.ply = p; state.showHint = false; clearSel(); hidePromo(); renderAll();
-}
+// ------------------------------------------------------------ sons (sintetizados no navegador, sem arquivos)
+  const snd = {ctx: null, on: true, last: 0, noise: null};
+  try{ snd.on = localStorage.getItem('snd') !== '0'; }catch(e){}
+  function sndCtx(){
+    if (!snd.ctx){
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      try{ snd.ctx = new AC(); }catch(e){ return null; }
+    }
+    try{ if (snd.ctx.state === 'suspended') snd.ctx.resume(); }catch(e){}
+    return snd.ctx;
+  }
+  function sndNoise(ctx){
+    if (snd.noise && snd.noise.sampleRate === ctx.sampleRate) return snd.noise;
+    const len = Math.floor(ctx.sampleRate * 0.12), buf = ctx.createBuffer(1, len, ctx.sampleRate), d = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+    snd.noise = buf; return buf;
+  }
+  function sndEnv(g, t, peak, dur){
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(peak, t + 0.003);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  }
+  function sndTone(ctx, out, type, f0, f1, t, peak, dur){
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = type; o.frequency.setValueAtTime(f0, t);
+    if (f1 && f1 !== f0) o.frequency.exponentialRampToValueAtTime(f1, t + dur);
+    sndEnv(g, t, peak, dur); o.connect(g); g.connect(out); o.start(t); o.stop(t + dur + 0.02);
+  }
+  function sndTap(ctx, out, t, freq, q, peak, dur){
+    const src = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();
+    src.buffer = sndNoise(ctx); f.type = 'bandpass'; f.frequency.value = freq; f.Q.value = q;
+    sndEnv(g, t, peak, dur); src.connect(f); f.connect(g); g.connect(out); src.start(t); src.stop(t + dur + 0.02);
+  }
+  function playSound(kind){            // 'move' = lance normal | 'check' = xeque / xeque-mate
+    if (!snd.on) return;
+    const now = Date.now(); if (now - snd.last < 30) return; snd.last = now;
+    const ctx = sndCtx(); if (!ctx) return;
+    const t = ctx.currentTime + 0.005, out = ctx.createGain();
+    out.gain.value = 0.9; out.connect(ctx.destination);
+    if (kind === 'check'){
+      sndTap(ctx, out, t, 2600, 1.4, 0.75, 0.06);                 // estalo mais seco e agudo
+      sndTone(ctx, out, 'sine', 1180, 1000, t, 0.30, 0.16);       // dois "pings" curtos
+      sndTone(ctx, out, 'sine', 1570, 1400, t + 0.075, 0.26, 0.20);
+      sndTone(ctx, out, 'triangle', 180, 90, t, 0.45, 0.09);      // corpo grave
+    } else {
+      sndTap(ctx, out, t, 1700, 1.1, 0.8, 0.045);                 // "toc" de madeira
+      sndTone(ctx, out, 'sine', 230, 110, t, 0.6, 0.085);
+    }
+  }
+  ['pointerdown', 'keydown'].forEach(ev => document.addEventListener(ev, function unlock(){
+    document.removeEventListener(ev, unlock); if (snd.on) sndCtx();
+  }, {passive: true}));
+  function clearSel(){ state.sel = null; state.legal = []; }
+function goto(p, silent){
+    p = Math.max(0, Math.min(state.fens.length - 1, p));
+    const moved = p !== state.ply;
+      if (moved) clearDraw();
+    state.ply = p; state.showHint = false; clearSel(); hidePromo(); renderAll();
+    if (moved && !silent) playSound(p > 0 && /[+#]/.test(state.moves[p - 1].san) ? 'check' : 'move');
+  }
 function exitVariation(){
   if (!state.main) return;
   const m = state.main, base = state.varBase;
   state.fens = m.fens; state.moves = m.moves; state.evals = m.evals; state.main = null;
-  state.ply = Math.min(base, state.fens.length - 1); state.showHint = false; clearSel(); hidePromo();
+  state.ply = Math.min(base, state.fens.length - 1); state.showHint = false; clearSel(); hidePromo(); clearDraw();
   renderAll();
 }
 $('#bStart').onclick = () => goto(0);
@@ -1019,8 +1376,8 @@ $('#bHint').onclick = () => { state.showHint = !state.showHint; renderAll(); };
 $('#bBest').onclick = () => {
   if (!bestAltAvailable()) return;
   const uci = state.evals[state.ply - 1].best;
-  goto(state.ply - 1);
-  playMove(uci.slice(0,2), uci.slice(2,4), uci.length > 4 ? uci[4] : undefined);
+  goto(state.ply - 1, true);
+    playMove(uci.slice(0,2), uci.slice(2,4), uci.length > 4 ? uci[4] : undefined);
 };
 $('#bExitVar').onclick = exitVariation;
 $('#chkMarks').onchange = e => { state.showMarks = e.target.checked; renderAll(); };
@@ -1041,7 +1398,7 @@ document.addEventListener('keydown', e => {
   else if (e.key === 'f' || e.key === 'F'){ state.flip = !state.flip; renderAll(); }
   else if (e.key === 'b' || e.key === 'B'){ $('#bBest').click(); }
   else if (e.key === 'h' || e.key === 'H'){ $('#bHint').click(); }
-  else if (e.key === 'Escape'){ hidePromo(); if (state.sel){ clearSel(); renderBoard(); } else exitVariation(); }
+  else if (e.key === 'Escape'){ hidePromo(); if (hasDraw()){ clearDraw(); renderBoard(); } else if (state.sel){ clearSel(); renderBoard(); } else exitVariation(); }
 });
 
 // ------------------------------------------------------------ jogar lances no tabuleiro (variações)
@@ -1065,8 +1422,9 @@ function playMove(from, to, promo){
   state.fens = state.fens.slice(0, p + 1).concat([c.fen()]);
   state.moves = state.moves.slice(0, p).concat([mv]);
   state.evals = state.evals.slice(0, p + 1).concat([null]);
-  state.ply = p + 1; state.showHint = false; clearSel(); hidePromo();
-  fillLineEvals();
+  state.ply = p + 1; state.showHint = false; clearSel(); hidePromo(); clearDraw();
+    playSound(/[+#]/.test(mv.san) ? 'check' : 'move');
+    fillLineEvals();
   renderAll();
   requestEval(state.fens[p]);
   requestEval(state.fens[p + 1]);
@@ -1164,9 +1522,10 @@ async function loadGame(pgn, opts){
   state.main = null; state.varBase = 0;
   state.fens = fens; state.moves = moves; state.headers = h;
   state.pgn = pgn; state.me = detectMe(h, opts); state.hid = histIdOf(moves, h); state.saved = false;
+    state.spent = +opts.took || 0; state.engLabel = opts.engLabel || '';
   state.evals = new Array(fens.length).fill(null);
   state.cache.clear(); state.pending.clear();
-  state.ply = 0; state.showHint = false; clearSel(); hidePromo();
+  state.ply = 0; state.showHint = false; clearSel(); hidePromo(); clearDraw(); hideEndMsg(); state.endKey = '';
   state.flip = state.me === 'b';
   state.key = hash(moves.map(m => m.from + m.to + (m.promotion || '')).join(''));
   const hv = opts.evals && opts.evals.length === fens.length ? opts.evals : null;
@@ -1213,14 +1572,14 @@ function updateProgress(){
     eta = ' · faltam ~' + (left >= 60 ? Math.round(left / 60) + ' min' : left + ' s');
   }
   $('#progTxt').textContent = state.analyzing ? ('Analisando posição ' + (done + 1) + ' de ' + total + ' (profundidade ' + state.depth + ')' + eta + '...')
-    : complete ? 'Análise completa (profundidade ' + state.depth + ')' + savedNote() + '.'
+    : complete ? 'Análise completa (profundidade ' + state.depth + ')' + tookNote() + savedNote() + '.'
     : done ? 'Análise interrompida: ' + done + ' de ' + total + ' posições.' : 'Ainda não analisada.';
   $('#bStop').hidden = !state.analyzing;
   $('#bAnalyze').hidden = state.analyzing;
   $('#bAnalyze').textContent = complete ? 'Reanalisar' : done ? 'Continuar' : 'Analisar';
 }
 function stopAnalysis(){
-  if (state.analyzing){ runSeq++; state.analyzing = false; engine.stop('main'); }
+  if (state.analyzing){ state.spent += Date.now() - state.runT0; runSeq++; state.analyzing = false; engine.stop('main'); }
 }
 $('#bStop').onclick = () => { stopAnalysis(); updateProgress(); };
 $('#bAnalyze').onclick = () => {
@@ -1230,7 +1589,7 @@ $('#bAnalyze').onclick = () => {
     exitVariation();
     state.cache.clear(); state.pending.clear();
     state.evals = new Array(state.fens.length).fill(null);
-    state.depth = d; state.saved = false;
+    state.depth = d; state.saved = false; state.spent = 0; state.engLabel = ''; state.forceSave = true;
     renderAll();
   }
   runAnalysis();
@@ -1238,7 +1597,7 @@ $('#bAnalyze').onclick = () => {
 async function runAnalysis(){
   if (state.analyzing) return;
   const my = ++runSeq, myGame = state.gameId;
-  state.analyzing = true;
+    state.analyzing = true; state.runT0 = Date.now();
   state.depth = +$('#depth').value;
   updateProgress();
   try{
@@ -1264,15 +1623,16 @@ async function runAnalysis(){
     const now = Date.now();
     if (now - lastPaint > 400){ renderAll(); lastPaint = now; }
   }
-  state.analyzing = false;
-  if (me.every(Boolean)) writeCache();
-  renderAll(); updateProgress();
-  if (me.every(Boolean)) saveHistory();
+  state.spent += Date.now() - state.runT0; state.analyzing = false;
+    if (me.every(Boolean)){ state.engLabel = engLabel(); writeCache(); }
+    renderAll(); updateProgress();
+    if (me.every(Boolean)) saveHistory();
 }
 
 // ------------------------------------------------------------ fontes de partidas
 $$('.tabs button').forEach(b => b.onclick = () => {
-  $$('.tabs button').forEach(x => x.classList.toggle('on', x === b));
+  setCollapsed(false);
+    $$('.tabs button').forEach(x => x.classList.toggle('on', x === b));
   ['cc','pgn','file','hist'].forEach(t => $('#tab-' + t).hidden = (t !== b.dataset.tab));
   if (b.dataset.tab === 'hist') renderHistory();
 });
@@ -1331,6 +1691,7 @@ function fmtControl(tc){
   if (!tc) return '';
   if (tc.indexOf('/') >= 0) return (parseInt(tc.split('/')[1], 10) / 86400) + ' dia(s)/lance';
   const [b, inc] = tc.split('+'); const min = parseInt(b, 10) / 60;
+    if (!isFinite(min)) return '';
   return (Number.isInteger(min) ? min : min.toFixed(1)) + (inc ? '+' + inc : '') + ' min';
 }
 $('#ccGo').onclick = async () => {
@@ -1379,7 +1740,7 @@ $('#ccGo').onclick = async () => {
 $('#ccUser').addEventListener('keydown', e => { if (e.key === 'Enter') $('#ccGo').click(); });
 $('#ccUser').value = localStorage.getItem('cc:user') || '';
 $('#engReload').onclick = () => startEngine();
-try{ $('#thr').value = localStorage.getItem('thr') || ''; }catch(e){}
+
 $('#thr').addEventListener('change', async () => {
   const v = $('#thr').value;
   try{ localStorage.setItem('thr', v); }catch(e){}
@@ -1402,7 +1763,7 @@ $('#depth').addEventListener('change', () => {
   exitVariation();
   const d = +$('#depth').value;
   const cached = readCache(state.key, d);
-  state.depth = d;
+    state.depth = d; state.spent = 0; state.engLabel = '';
   state.cache.clear(); state.pending.clear();
   state.evals = cached || new Array(state.fens.length).fill(null);
   seedCache(state);
@@ -1502,7 +1863,20 @@ function trimEval(e){
   if (e.term) o.term = e.term;
   return o;
 }
-function savedNote(){ return state.saved ? (hist.ok ? ' · salva no histórico' : ' · no histórico só nesta sessão') : ''; }
+function fmtDur(ms){
+    const sec = Math.max(1, Math.round(ms / 1000));
+    if (sec < 60) return sec + ' s';
+    const m = Math.floor(sec / 60), r = sec % 60;
+    return m + ' min' + (r ? ' ' + r + ' s' : '');
+  }
+  function engLabel(){
+    if (!engine.w) return '';
+    if (engine.legacy) return 'Stockfish 10 (reserva)';
+    const n = engine.threads || 1;
+    return (engine.name || 'Stockfish 19 Lite') + (engine.multi ? '' : ' (single)') + ', ' + n + (n === 1 ? ' núcleo' : ' núcleos');
+  }
+  function tookNote(){ return state.spent > 0 ? ' em ' + fmtDur(state.spent) + (state.engLabel ? ' com ' + state.engLabel : '') : ''; }
+  function savedNote(){ return state.saved ? (hist.ok ? ' · salva no histórico' : ' · no histórico só nesta sessão') : ''; }
 async function saveHistory(){
   const L = ML();
   if (!state.pgn || !L.evals.length || !L.evals.every(Boolean)) return;
@@ -1513,7 +1887,7 @@ async function saveHistory(){
   const eng = engine.legacy ? 'sf10' : 'sf19';
   const ex = hist.recs.get(state.hid);
   const probe = {engine: eng, depth: state.depth};
-  if (ex && engRank(ex) >= engRank(probe)){
+  if (ex && (state.forceSave ? engRank(ex) > engRank(probe) : engRank(ex) >= engRank(probe))){
     if (!ex.me && state.me){ ex.me = state.me; await histPutMany([ex]); }
     state.saved = true; updateProgress(); renderHistory(); return;
   }
@@ -1524,9 +1898,10 @@ async function saveHistory(){
   const rec = {
     id: state.hid, savedAt: now, ts: g.ts, hasTime: g.time, pgn: state.pgn, h: hh, me: state.me,
     depth: state.depth, engine: eng, engineName: engine.name || '', n: L.moves.length,
-    acc: acc ? {w: acc.w, b: acc.b} : null, evals: evals, ver: 5
+    acc: acc ? {w: acc.w, b: acc.b} : null, evals: evals, took: Math.round(state.spent) || 0, engLabel: state.engLabel || '', ver: 6
   };
   const ok = await histPutMany([rec]);
+    state.forceSave = false;
   if (gid !== state.gameId) { renderHistory(); return; }
   state.saved = ok || !hist.db; updateProgress(); renderHistory();
   if (!ok && hist.db) hmsg('Não consegui gravar no armazenamento do navegador (cheio ou bloqueado). Use Exportar para guardar uma cópia.', true);
@@ -1570,7 +1945,7 @@ function renderHistory(){
       label = (h.White || '?') + ' x ' + (h.Black || '?');
       if (r.acc) accTag = 'Precisão ' + pc(r.acc.w) + ' / ' + pc(r.acc.b);
     }
-    const tags = [accTag, 'prof. ' + r.depth + (r.engine === 'sf10' ? ' (SF10)' : ''), r.n + ' lances', fmtControl(h.TimeControl)].filter(Boolean);
+    const tags = [accTag, 'prof. ' + r.depth + (r.engine === 'sf10' ? ' (SF10)' : ''), r.n + ' lances', fmtControl(h.TimeControl), r.took ? 'análise ' + fmtDur(r.took) : ''].filter(Boolean);
     let date = '';
     if (r.hasTime){ const d = new Date(r.ts); date = d.toLocaleDateString('pt-BR') + ' ' + d.toLocaleTimeString('pt-BR', {hour: '2-digit', minute: '2-digit'}); }
     else if (h.Date && h.Date !== '????.??.??') date = h.Date.split('.').reverse().join('/');
@@ -1585,7 +1960,7 @@ async function openHistory(id){
   const r = hist.recs.get(id); if (!r) return;
   try{
     msg('Carregando partida...');
-    await loadGame(r.pgn, {me: r.me, evals: r.evals, depth: r.depth});
+    await loadGame(r.pgn, {me: r.me, evals: r.evals, depth: r.depth, took: r.took, engLabel: r.engLabel});
     msg('');
   }catch(e){ msg(e.message, true); }
 }
@@ -1648,7 +2023,9 @@ function cleanRec(r){
     id: r.id.slice(0, 80), savedAt: +r.savedAt || now, ts: +r.ts || +r.savedAt || now, hasTime: !!r.hasTime, pgn: r.pgn, h: h,
     me: (r.me === 'w' || r.me === 'b') ? r.me : null, depth: depth, engine: r.engine === 'sf10' ? 'sf10' : 'sf19',
     engineName: typeof r.engineName === 'string' ? r.engineName.slice(0, 60) : '', n: +r.n || (evals.length - 1),
-    acc: acc, evals: evals, ver: +r.ver || 1
+    acc: acc, evals: evals, ver: +r.ver || 1,
+      took: (typeof r.took === 'number' && isFinite(r.took) && r.took >= 0) ? r.took : 0,
+      engLabel: typeof r.engLabel === 'string' ? r.engLabel.slice(0, 80) : ''
   };
 }
 $('#hFile').onchange = async e => {
@@ -1680,10 +2057,40 @@ $('#hFile').onchange = async e => {
   hmsg('Importação concluída: ' + parts.join(', ') + '.' + warn, !!warn && !!hist.db);
 };
 
-histLoad();
+// ------------------------------------------------------------ menu superior minimizavel
+  function setCollapsed(c, keep){
+    $('#source').classList.toggle('collapsed', !!c);
+    const b = $('#btnCollapse');
+    b.setAttribute('aria-expanded', String(!c));
+    b.title = c ? 'Mostrar o menu' : 'Minimizar o menu';
+    b.setAttribute('aria-label', b.title);
+    if (!keep){ try{ localStorage.setItem('menu:min', c ? '1' : '0'); }catch(e){} }
+  }
+  $('#btnCollapse').onclick = () => setCollapsed(!$('#source').classList.contains('collapsed'));
+  try{ if (localStorage.getItem('menu:min') === '1') setCollapsed(true, true); }catch(e){}
 
-startEngine();
-loadBook();
+  // ------------------------------------------------------------ motor (multi-thread ou single) e sons
+  function engMode(){ return $('#eng').value === 'single' ? 'single' : ''; }
+  try{ $('#eng').value = localStorage.getItem('eng') === 'single' ? 'single' : ''; }catch(e){}
+  try{ const tv = localStorage.getItem('thr'); $('#thr').value = ['1', '2', '4', '8'].indexOf(tv) >= 0 ? tv : '1'; }catch(e){ $('#thr').value = '1'; }
+  function syncThrUi(){ $('#thr').disabled = engMode() === 'single'; }
+  syncThrUi();
+  $('#eng').addEventListener('change', () => {
+    try{ localStorage.setItem('eng', engMode()); }catch(e){}
+    syncThrUi(); stopAnalysis();
+    if (state.fens.length) updateProgress();
+    COI.p = null; startEngine();
+  });
+  $('#chkSnd').checked = snd.on;
+  $('#chkSnd').onchange = e => {
+    snd.on = e.target.checked;
+    try{ localStorage.setItem('snd', snd.on ? '1' : '0'); }catch(err){}
+    if (snd.on) playSound('move');
+  };
+
+  histLoad();
+  startEngine();
+  loadBook();
 </script>
 </body>
 </html>
