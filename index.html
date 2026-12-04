@@ -8,7 +8,9 @@
   :root{
     --bg:#1f1e1b; --panel:#2a2926; --panel2:#33322e; --line:#45433e; --txt:#ecebe8; --mut:#a9a69f;
     --accent:#7fa650; --light:#ebecd0; --dark:#739552;
-    --c-best:#7fb83b; --c-excellent:#96bc4b; --c-good:#a8c98a; --c-inaccuracy:#f2c230; --c-mistake:#e8872a; --c-blunder:#d23a35;
+    --c-book:#a88865; --c-best:#7fb83b; --c-excellent:#96bc4b; --c-good:#a8c98a;
+    --c-inaccuracy:#f2c230; --c-mistake:#e8872a; --c-miss:#ff7769; --c-blunder:#d23a35;
+    --bw:clamp(340px, calc(100vh - 215px), 900px);
   }
   *{box-sizing:border-box}
   html,body{margin:0;background:var(--bg);color:var(--txt);font:15px/1.45 "Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif}
@@ -17,7 +19,7 @@
   #engStatus{margin-left:auto;font-size:13px;color:var(--mut);display:flex;align-items:center;gap:8px}
   .dot{width:9px;height:9px;border-radius:50%;background:#777;display:inline-block}
   .dot.ok{background:var(--c-best)} .dot.err{background:var(--c-blunder)} .dot.wait{background:var(--c-inaccuracy)}
-  main{max-width:1280px;margin:0 auto;padding:18px 20px 40px}
+  main{width:100%;padding:14px 18px 40px}
   .card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
   button,select,input,textarea{font:inherit;color:var(--txt)}
   button{background:var(--panel2);border:1px solid var(--line);border-radius:7px;padding:7px 13px;cursor:pointer}
@@ -39,41 +41,64 @@
   .gitem .res{font-weight:600;min-width:70px}
   .res.w{color:var(--c-best)} .res.l{color:var(--c-blunder)} .res.d{color:var(--mut)}
   .gitem .grow{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .gitem .cached{font-size:12px;color:var(--c-best)}
 
-  #viewer{display:grid;grid-template-columns:minmax(320px,640px) minmax(320px,1fr);gap:18px;margin-top:18px;align-items:start}
-  @media (max-width:900px){#viewer{grid-template-columns:1fr}}
-  .pbox{display:flex;align-items:center;gap:10px;padding:6px 4px}
+  /* ---------- layout: tabuleiro | analise | lista de lances ---------- */
+  #viewer{display:grid;grid-template-columns:calc(var(--bw) + 30px) minmax(300px,1fr) minmax(250px,340px);gap:16px;margin-top:16px;align-items:start}
+  @media (max-width:1180px){
+    #viewer{grid-template-columns:calc(var(--bw) + 30px) minmax(260px,1fr)}
+    #movescol{grid-column:1 / -1}
+    #movescol .card{position:static}
+    #moves{max-height:300px}
+  }
+  @media (max-width:780px){
+    :root{--bw:calc(100vw - 76px)}
+    #viewer{grid-template-columns:1fr}
+  }
+  .pbox{display:flex;align-items:center;gap:10px;padding:6px 4px;width:calc(var(--bw) + 30px)}
   .pbox .sw{width:14px;height:14px;border-radius:3px;border:1px solid #888}
   .pbox .nm{font-weight:600}
   .pbox .elo{color:var(--mut);font-size:13px}
   .pbox .acc{margin-left:auto;background:#191816;border-radius:6px;padding:2px 9px;font-size:13px}
-  .boardwrap{display:flex;gap:8px}
-  #evalbar{width:22px;border-radius:5px;overflow:hidden;position:relative;background:#403d39;display:flex;flex-direction:column;justify-content:flex-end;flex:none}
+  .boardwrap{display:flex;gap:8px;width:calc(var(--bw) + 30px)}
+  #evalbar{width:22px;height:var(--bw);border-radius:5px;overflow:hidden;position:relative;background:#403d39;display:flex;flex-direction:column;justify-content:flex-end;flex:none}
   #evalbar.flip{justify-content:flex-start}
   #evalfill{background:#f0f0f0;height:50%;transition:height .25s}
   #evaltxt{position:absolute;left:0;right:0;text-align:center;font-size:10.5px;font-weight:700;bottom:3px;color:#222}
   #evalbar.flip #evaltxt{bottom:auto;top:3px;color:#222}
   #evalbar.neg #evaltxt{bottom:auto;top:3px;color:#ddd}
   #evalbar.neg.flip #evaltxt{top:auto;bottom:3px}
-  #boardbox{position:relative;flex:1;aspect-ratio:1;border-radius:4px;overflow:hidden;user-select:none}
+  #boardbox{position:relative;width:var(--bw);height:var(--bw);flex:none;border-radius:4px;overflow:hidden;user-select:none;container-type:inline-size}
   #board{position:absolute;inset:0;display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(8,1fr)}
   .sq{position:relative;display:flex;align-items:center;justify-content:center}
   .sq.l{background:var(--light)} .sq.d{background:var(--dark)}
-  .sq.hl::after{content:"";position:absolute;inset:0;background:rgba(255,235,59,.45)}
-  .sq .pc{position:relative;z-index:2;font-size:min(6.2vw,52px);line-height:1;font-family:"Segoe UI Symbol","DejaVu Sans","Noto Sans Symbols2",sans-serif}
-  #boardbox .pc{font-size:clamp(22px,5.6cqw,64px)}
-  #boardbox{container-type:inline-size}
-  .pc.w{color:#fff;text-shadow:0 0 1px #000,0 0 1px #000,0 0 2px #000,1px 1px 0 #000,-1px -1px 0 #000,1px -1px 0 #000,-1px 1px 0 #000}
-  .pc.b{color:#1b1b1b;text-shadow:0 0 1px #888}
-  .co{position:absolute;font-size:clamp(8px,1.9cqw,13px);font-weight:700;z-index:1;opacity:.85}
+  .sq.hl::after{content:"";position:absolute;inset:0;background:var(--hlc, rgba(255,235,59,.45))}
+  .sq.sel{box-shadow:inset 0 0 0 .55cqw rgba(255,235,59,.95)}
+  .sq.dot::before{content:"";position:absolute;width:30%;height:30%;border-radius:50%;background:rgba(0,0,0,.24);z-index:3;pointer-events:none}
+  .sq.cap::before{content:"";position:absolute;inset:4%;border-radius:50%;border:.8cqw solid rgba(0,0,0,.24);z-index:3;pointer-events:none}
+  .sq .pc{position:relative;z-index:2;font-size:10.6cqw;line-height:1;font-family:"Segoe UI Symbol","DejaVu Sans","Noto Sans Symbols2",sans-serif;cursor:grab}
+  .pc.w{color:#fff;text-shadow:0 0 .015em #000,.024em .024em 0 #000,-.024em -.024em 0 #000,.024em -.024em 0 #000,-.024em .024em 0 #000,0 .03em 0 #000,0 -.03em 0 #000,.03em 0 0 #000,-.03em 0 0 #000}
+  .pc.b{color:#1b1b1b;text-shadow:0 0 .02em #8a8a8a}
+  .co{position:absolute;font-size:clamp(8px,1.9cqw,14px);font-weight:700;z-index:1;opacity:.85;pointer-events:none}
   .sq.l .co{color:var(--dark)} .sq.d .co{color:var(--light)}
   .co.f{right:3px;bottom:1px} .co.r{left:3px;top:1px}
+  .badge{position:absolute;right:3%;top:3%;width:38%;height:38%;border-radius:50%;z-index:4;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:3.1cqw;color:#fff;line-height:1;box-shadow:0 1px 3px rgba(0,0,0,.5);pointer-events:none}
+  .badge svg{width:62%;height:62%}
+  .badge.inaccuracy{color:#3a2d00}
   #arrows{position:absolute;inset:0;z-index:5;pointer-events:none;width:100%;height:100%}
-  .controls{display:flex;gap:6px;justify-content:center;margin-top:10px;flex-wrap:wrap}
-  .controls button{min-width:46px}
+  #promo{position:absolute;z-index:9;width:12.5%;background:#f4f4f0;border-radius:6px;box-shadow:0 4px 14px rgba(0,0,0,.55);overflow:hidden}
+  #promo button{display:block;width:100%;aspect-ratio:1;border:0;border-radius:0;background:transparent;padding:0;font-size:8.4cqw;line-height:1;font-family:"Segoe UI Symbol","DejaVu Sans",sans-serif}
+  #promo button:hover{background:#cfe3b4}
+  #promo button.w{color:#fff;text-shadow:0 0 2px #000,1px 1px 0 #000,-1px -1px 0 #000,1px -1px 0 #000,-1px 1px 0 #000}
+  #promo button.b{color:#1b1b1b}
+  .ghost{position:fixed;z-index:1000;pointer-events:none;display:flex;align-items:center;justify-content:center;line-height:1;font-family:"Segoe UI Symbol","DejaVu Sans",sans-serif}
+  .ghost.w{color:#fff;text-shadow:0 0 .015em #000,.024em .024em 0 #000,-.024em -.024em 0 #000,.024em -.024em 0 #000,-.024em .024em 0 #000}
+  .ghost.b{color:#1b1b1b}
+  .controls{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap;width:calc(var(--bw) + 30px)}
+  .controls button{min-width:44px}
+  .controls .sp{flex:1}
+  .marks{display:flex;align-items:center;gap:6px;margin-top:8px;cursor:pointer}
 
-  .panel{display:flex;flex-direction:column;gap:14px}
+  .panel{display:flex;flex-direction:column;gap:14px;min-width:0}
   .sumtbl{width:100%;border-collapse:collapse;font-size:14px}
   .sumtbl th,.sumtbl td{padding:4px 6px;text-align:center}
   .sumtbl th:first-child,.sumtbl td:first-child{text-align:left}
@@ -82,19 +107,26 @@
   #graph{width:100%;height:110px;display:block;border-radius:6px;cursor:pointer;background:#403d39}
   .prog{height:6px;background:#191816;border-radius:4px;overflow:hidden;margin-top:6px}
   .prog>div{height:100%;width:0;background:var(--accent);transition:width .2s}
-  #comment{min-height:84px}
+  #comment{min-height:96px}
   #comment .big{font-size:17px;font-weight:600}
   #comment .pv{font-family:Consolas,monospace;font-size:13px;color:var(--mut);margin-top:4px}
-  #moves{max-height:340px;overflow:auto;display:grid;grid-template-columns:42px 1fr 1fr;gap:2px 4px;font-size:14px}
+  #comment .note{margin-top:6px}
+  #varbar{display:flex;align-items:center;gap:10px;background:#34301f;border:1px solid #6d5f2a;border-radius:10px;padding:9px 14px}
+  #varbar .grow{flex:1}
+  #movescol .card{position:sticky;top:10px;padding:10px}
+  #moves{position:relative;max-height:calc(100vh - 110px);overflow:auto;display:grid;grid-template-columns:38px 1fr 1fr;gap:2px 4px;font-size:14px;align-content:start}
   #moves .n{color:var(--mut);padding:4px 2px;text-align:right}
-  #moves button.mv{background:transparent;border:1px solid transparent;text-align:left;padding:3px 8px;border-radius:5px;display:flex;justify-content:space-between;gap:6px}
+  #moves button.mv{background:transparent;border:1px solid transparent;text-align:left;padding:3px 8px;border-radius:5px;display:flex;justify-content:space-between;align-items:center;gap:6px}
   #moves button.mv:hover{background:#3d3b36}
   #moves button.mv.cur{background:#4a4943;border-color:#6a685f}
-  #moves .sym{font-weight:700}
-  .cls-best{color:var(--c-best)} .cls-excellent{color:var(--c-excellent)} .cls-good{color:var(--c-good)}
-  .cls-inaccuracy{color:var(--c-inaccuracy)} .cls-mistake{color:var(--c-mistake)} .cls-blunder{color:var(--c-blunder)}
+  #moves button.mv.var{border-left:2px solid #d9b83c}
+  #moves button.mv.var .san{font-style:italic}
+  #moves .sym{font-weight:700;display:inline-flex;align-items:center}
+  #moves .sym svg{width:14px;height:14px}
+  .cls-book{color:var(--c-book)} .cls-best{color:var(--c-best)} .cls-excellent{color:var(--c-excellent)} .cls-good{color:var(--c-good)}
+  .cls-inaccuracy{color:var(--c-inaccuracy)} .cls-mistake{color:var(--c-mistake)} .cls-miss{color:var(--c-miss)} .cls-blunder{color:var(--c-blunder)}
   details summary{cursor:pointer;color:var(--mut)}
-  hidden,[hidden]{display:none!important}
+  [hidden]{display:none!important}
 </style>
 </head>
 <body>
@@ -152,20 +184,24 @@
         <input type="text" id="engUrl" size="60" placeholder="URL de outro stockfish.js (opcional)">
         <button id="engReload">Recarregar motor</button>
       </div>
+      <div class="row" style="margin-top:8px">
+        <button id="btnCopy">Copiar dados da análise</button>
+        <span class="muted" id="copyMsg">Copia os números de cada lance, útil para calibrar a precisão.</span>
+      </div>
     </details>
-
     <div id="srcMsg" class="muted" style="margin-top:10px"></div>
     <div id="gameList"></div>
   </section>
 
   <section id="viewer" hidden>
-    <div>
+    <div id="boardcol">
       <div class="pbox" id="pTop"><span class="sw"></span><span class="nm"></span><span class="elo"></span><span class="acc" hidden></span></div>
       <div class="boardwrap">
         <div id="evalbar"><div id="evalfill"></div><div id="evaltxt">0.0</div></div>
         <div id="boardbox">
           <div id="board"></div>
           <svg id="arrows" viewBox="0 0 800 800"></svg>
+          <div id="promo" hidden></div>
         </div>
       </div>
       <div class="pbox" id="pBot"><span class="sw"></span><span class="nm"></span><span class="elo"></span><span class="acc" hidden></span></div>
@@ -175,11 +211,14 @@
         <button id="bNext" title="Próximo (seta direita)">&gt;</button>
         <button id="bEnd" title="Fim (End)">&gt;|</button>
         <button id="bFlip" title="Girar tabuleiro (F)">Girar</button>
-        <button id="bBest" title="Mostrar o melhor lance (B)">Melhor lance</button>
+        <span class="sp"></span>
+        <button id="bHint" title="Mostrar o melhor lance para esta posição (H)">Dica</button>
+        <button id="bBest" title="Jogar o melhor lance no lugar do que foi jogado (B)">Ver melhor lance</button>
       </div>
+      <label class="marks muted"><input type="checkbox" id="chkMarks" checked> Setas e marcações nas peças</label>
     </div>
 
-    <div class="panel">
+    <div class="panel" id="anacol">
       <div class="card">
         <div class="row">
           <strong id="gTitle">Partida</strong>
@@ -192,16 +231,19 @@
         <div class="prog"><div id="progBar"></div></div>
         <div class="muted" id="progTxt" style="margin-top:4px"></div>
       </div>
-
+      <div id="varbar" hidden>
+        <span class="grow" id="varTxt"></span>
+        <button id="bExitVar">Voltar à partida</button>
+      </div>
       <div class="card" id="comment"></div>
-
       <div class="card"><canvas id="graph"></canvas></div>
-
       <div class="card">
         <table class="sumtbl" id="sumtbl"></table>
-        <div class="muted" style="margin-top:6px">Classificação pelos mesmos limites de pontos esperados do Chess.com (2 / 5 / 10 / 20 pontos de chance de vitória). A conversão avaliação para chance usa a curva aberta do Lichess e não considera o seu rating, então a precisão é estimada e não idêntica à do Chess.com.</div>
+        <div class="muted" style="margin-top:6px">Classificação pelos limites de pontos esperados do Chess.com (2 / 5 / 10 / 20 pontos de chance de vitória). Livro vem das aberturas do Lichess; chance perdida e precisão são aproximações minhas, então os números não batem exatamente com os do Chess.com.</div>
       </div>
+    </div>
 
+    <div id="movescol">
       <div class="card"><div id="moves"></div></div>
     </div>
   </section>
@@ -210,24 +252,23 @@
 <script>
 // ============================================================ PURE
 const CLS = {
-  best:       {label:'Melhor',      sym:'\u2713', color:'var(--c-best)'},
-  excellent:  {label:'Excelente',   sym:'',       color:'var(--c-excellent)'},
-  good:       {label:'Bom',         sym:'',       color:'var(--c-good)'},
-  inaccuracy: {label:'Imprecisão',  sym:'?!',     color:'var(--c-inaccuracy)'},
-  mistake:    {label:'Erro',        sym:'?',      color:'var(--c-mistake)'},
-  blunder:    {label:'Erro grave',  sym:'??',     color:'var(--c-blunder)'}
+  book:       {label:'Livro',          sym:'',       color:'var(--c-book)'},
+  best:       {label:'Melhor',         sym:'\u2713', color:'var(--c-best)'},
+  excellent:  {label:'Ótimo',          sym:'',       color:'var(--c-excellent)'},
+  good:       {label:'Bom',            sym:'',       color:'var(--c-good)'},
+  inaccuracy: {label:'Imprecisão',     sym:'?!',     color:'var(--c-inaccuracy)'},
+  mistake:    {label:'Erro',           sym:'?',      color:'var(--c-mistake)'},
+  miss:       {label:'Chance perdida', sym:'\u2715', color:'var(--c-miss)'},
+  blunder:    {label:'Erro grave',     sym:'??',     color:'var(--c-blunder)'}
 };
-const CLS_ORDER = ['best','excellent','good','inaccuracy','mistake','blunder'];
+const CLS_ORDER = ['book','best','excellent','good','inaccuracy','mistake','miss','blunder'];
+const MISS = {oppLoss:10, before:65, after:60};   // chance perdida: adversario errou (>=10 pts), voce tinha >=65% e caiu para <=60%
 
 function winPct(cp){               // cp do ponto de vista das brancas -> % de vitória das brancas
   cp = Math.max(-1000, Math.min(1000, cp));
   return 50 + 50 * (2 / (1 + Math.exp(-0.00368208 * cp)) - 1);
 }
 function winFor(cpWhite, color){ const w = winPct(cpWhite); return color === 'w' ? w : 100 - w; }
-function moveAccuracy(loss){
-  const a = 103.1668 * Math.exp(-0.04354 * loss) - 3.1669;
-  return Math.max(0, Math.min(100, a));
-}
 function classify(loss, isBest){
   if (isBest) return 'best';
   if (loss <= 2) return 'excellent';
@@ -244,17 +285,83 @@ function fmtEval(e){
   return (v > 0 ? '+' : '') + v.toFixed(1);
 }
 function hash(str){ let h = 5381; for (let i = 0; i < str.length; i++) h = ((h << 5) + h + str.charCodeAt(i)) | 0; return (h >>> 0).toString(36); }
+function fkey(fen){ return fen.split(' ').slice(0, 4).join(' '); }
+function normSan(s){ return String(s).replace(/[+#!?]/g, ''); }
+
+// dados de um lance (i vai da posicao i para i+1); L = {fens, moves, evals}
+function rawMove(L, i){
+  const a = L.evals[i], b = L.evals[i + 1], m = L.moves[i];
+  if (!a || !b || !m) return null;
+  const before = winFor(a.cp, m.color), after = winFor(b.cp, m.color);
+  const loss = Math.max(0, before - after);
+  const uci = m.from + m.to + (m.promotion || '');
+  const isBest = (!!a.best && a.best === uci) || b.term === 'mate';
+  return {loss, before, after, isBest};
+}
+function moveInfoOf(L, i, bookN){
+  const r = rawMove(L, i);
+  if (!r) return null;
+  let cls = classify(r.loss, r.isBest);
+  if (i < bookN) cls = 'book';
+  else if (cls === 'mistake' || cls === 'blunder'){
+    const p = i > 0 ? rawMove(L, i - 1) : null;
+    if (p && p.loss >= MISS.oppLoss && r.before >= MISS.before && r.after <= MISS.after) cls = 'miss';
+  }
+  return {loss: r.loss, before: r.before, after: r.after, cls: cls, isBest: r.isBest};
+}
+// precisao: mesmo metodo do Lichess (media ponderada pela volatilidade + media harmonica)
+function gameAccuracy(L){
+  let n = L.evals.findIndex(e => !e);
+  if (n < 0) n = L.evals.length;
+  if (n < 2) return null;
+  const wp = [];
+  for (let i = 0; i < n; i++) wp.push(winPct(L.evals[i].cp));
+  const ws = Math.max(2, Math.min(8, Math.floor((n - 1) / 10)));
+  const windows = [];
+  for (let k = 0; k < ws - 2; k++) windows.push(wp.slice(0, ws));
+  if (wp.length <= ws) windows.push(wp.slice());
+  else for (let s = 0; s + ws <= wp.length; s++) windows.push(wp.slice(s, s + ws));
+  const weights = windows.map(w => {
+    const mu = w.reduce((a, b) => a + b, 0) / w.length;
+    const v = w.reduce((a, b) => a + (b - mu) * (b - mu), 0) / w.length;
+    return Math.max(0.5, Math.min(12, Math.sqrt(v)));
+  });
+  const acc = {w: [], b: []};
+  for (let i = 0; i < n - 1; i++){
+    const m = L.moves[i]; if (!m) continue;
+    const bef = m.color === 'w' ? wp[i] : 100 - wp[i];
+    const aft = m.color === 'w' ? wp[i + 1] : 100 - wp[i + 1];
+    const a = aft >= bef ? 100 : Math.max(0, Math.min(100, 103.1668100711649 * Math.exp(-0.04354415386753951 * (bef - aft)) - 3.166924740191411 + 1));
+    acc[m.color].push({a: a, w: weights[i] !== undefined ? weights[i] : 1});
+  }
+  const fin = list => {
+    if (!list.length) return null;
+    let sw = 0, sa = 0, inv = 0;
+    list.forEach(x => { sw += x.w; sa += x.a * x.w; inv += 1 / Math.max(x.a, 1); });
+    return (sa / sw + list.length / inv) / 2;
+  };
+  return {w: fin(acc.w), b: fin(acc.b)};
+}
 // ============================================================ /PURE
 
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const GLYPH = {k:'\u265A',q:'\u265B',r:'\u265C',b:'\u265D',n:'\u265E',p:'\u265F'};
 const FILES = 'abcdefgh';
+const HL = {book:'rgba(168,136,101,.65)', inaccuracy:'rgba(242,194,48,.6)', mistake:'rgba(232,135,42,.62)', miss:'rgba(255,119,105,.6)', blunder:'rgba(210,58,53,.6)'};
+const BADGE = {book:1, best:1, inaccuracy:1, mistake:1, miss:1, blunder:1};
+const ARROW_CLS = ['inaccuracy','mistake','miss','blunder'];
+const BOOK_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"><path d="M2.5 5.5c3.2-1.6 6.5-1.4 9.5.8 3-2.2 6.3-2.4 9.5-.8V19c-3.2-1.6-6.5-1.4-9.5.8-3-2.2-6.3-2.4-9.5-.8z"/><path d="M12 6.3v13.5"/></svg>';
+function symHtml(k){ return k === 'book' ? BOOK_SVG : CLS[k].sym; }
 
 const state = {
-  fens:[], moves:[], evals:[], headers:{}, ply:0, flip:false, showBest:false,
-  analyzing:false, cancel:false, depth:22, key:'', user:'', gameId:0
+  fens:[], moves:[], evals:[], headers:{}, ply:0, flip:false,
+  main:null, varBase:0, cache:new Map(), pending:new Set(),
+  sel:null, legal:[], showHint:false, showMarks:true,
+  analyzing:false, depth:22, key:'', gameId:0, t0:0, doneNow:0
 };
+let runSeq = 0;
+function ML(){ return state.main || state; }     // linha principal da partida (mesmo durante uma variação)
 
 // ------------------------------------------------------------ carregamento de bibliotecas
 function loadScript(url){
@@ -269,7 +376,7 @@ const CHESSJS_URLS = [
   'https://cdn.jsdelivr.net/npm/chess.js@0.10.3/chess.js',
   'https://unpkg.com/chess.js@0.10.3/chess.js'
 ];
-const LOCAL_ENGINES = ['stockfish-19-lite-single.js'];   // Stockfish 19 Lite: arquivo ao lado deste HTML (o .wasm de mesmo nome tambem)
+const LOCAL_ENGINES = ['stockfish-19-lite-single.js'];   // Stockfish 19 Lite: arquivo ao lado deste HTML (o .wasm de mesmo nome também)
 const ENGINE_URLS = [
   'https://cdnjs.cloudflare.com/ajax/libs/stockfish.js/10.0.2/stockfish.js',
   'https://cdn.jsdelivr.net/npm/stockfish.js@10.0.2/stockfish.js',
@@ -283,19 +390,76 @@ let chessReady = (async () => {
 })();
 chessReady.catch(() => {});
 
+// ------------------------------------------------------------ livro de aberturas (dados do Lichess, domínio público)
+const book = {set: null, names: new Map(), v: 0};
+const bkMemo = new WeakMap();
+function buildBook(txt){
+  const set = new Set(), names = new Map();
+  txt.split('\n').forEach(line => {
+    const c = line.replace(/\r/g, '').split('\t');
+    if (c.length < 3 || c[0] === 'eco') return;
+    const toks = c[2].replace(/\d+\.+/g, ' ').split(/\s+/).filter(Boolean).map(normSan);
+    if (!toks.length) return;
+    let key = '';
+    toks.forEach((t, k) => { key += (k ? ' ' : '') + t; set.add(key); });
+    names.set(key, c[1]);
+  });
+  if (set.size > 100){ book.set = set; book.names = names; book.v++; return true; }
+  return false;
+}
+async function loadBook(){
+  try{
+    const c = localStorage.getItem('book:v1');
+    if (c && buildBook(c)){ afterBook(); return; }
+  }catch(e){}
+  const bases = ['https://raw.githubusercontent.com/lichess-org/chess-openings/master/', 'https://cdn.jsdelivr.net/gh/lichess-org/chess-openings@master/'];
+  for (const base of bases){
+    try{
+      const parts = await Promise.all(['a','b','c','d','e'].map(l => fetch(base + l + '.tsv').then(r => { if (!r.ok) throw new Error('http'); return r.text(); })));
+      const txt = parts.join('\n');
+      if (buildBook(txt)){
+        try{ localStorage.setItem('book:v1', txt.split('\n').map(l => l.split('\t').slice(0, 3).join('\t')).join('\n')); }catch(e){}
+        afterBook(); return;
+      }
+    }catch(e){}
+  }
+}
+function afterBook(){ if (state.fens.length) renderAll(); }
+function bookN(L){
+  if (!book.set) return 0;
+  const m = bkMemo.get(L.moves);
+  if (m && m.v === book.v) return m.n;
+  let key = '', n = 0;
+  for (const x of L.moves){
+    key += (key ? ' ' : '') + normSan(x.san);
+    if (book.set.has(key)) n++; else break;
+  }
+  bkMemo.set(L.moves, {v: book.v, n: n});
+  return n;
+}
+function openingName(L, p){
+  if (!book.set) return '';
+  const lim = Math.min(p, bookN(L));
+  let key = '', best = '';
+  for (let k = 0; k < lim; k++){
+    key += (k ? ' ' : '') + normSan(L.moves[k].san);
+    const nm = book.names.get(key); if (nm) best = nm;
+  }
+  return best;
+}
+
 // ------------------------------------------------------------ motor
 class Engine{
-  constructor(){ this.w = null; this.handler = null; this.url = ''; }
+  constructor(){ this.w = null; this.handler = null; this.url = ''; this.chain = Promise.resolve(); this.cur = null; this.stopped = false; }
   async init(extraUrl){
     const tries = [];
     if (extraUrl) tries.push({url: extraUrl, direct: false, legacy: false});
     LOCAL_ENGINES.forEach(u => tries.push({url: u, direct: true, legacy: false}));
     ENGINE_URLS.forEach(u => tries.push({url: u, direct: false, legacy: true}));
-    this.localErr = null;
     let lastErr = null;
     for (const t of tries){
       try { await this._start(t.url, t.direct); this.url = t.url; this.legacy = t.legacy; return t; }
-      catch(e){ lastErr = e; if (!t.legacy && !this.localErr) this.localErr = e; }
+      catch(e){ lastErr = e; }
     }
     throw new Error('Não consegui iniciar nenhum motor (' + (lastErr && lastErr.message || 'erro desconhecido') + ').');
   }
@@ -334,11 +498,22 @@ class Engine{
     });
   }
   _line(line){ if (this.handler) this.handler(line); }
-  newGame(){ this.w.postMessage('ucinewgame'); }
-  stop(){ if (this.w) this.w.postMessage('stop'); }
-  search(fen, depth){
+  _enqueue(fn){ const p = this.chain.then(fn); this.chain = p.catch(() => {}); return p; }
+  newGame(){
+    return this._enqueue(() => new Promise(res => {
+      this.handler = l => { if (l.indexOf('readyok') === 0){ this.handler = null; res(); } };
+      this.w.postMessage('ucinewgame');
+      this.w.postMessage('isready');
+    }));
+  }
+  stop(owner){
+    if (this.w && this.cur && (!owner || owner === this.cur)){ this.stopped = true; this.w.postMessage('stop'); }
+  }
+  search(fen, depth, owner){ return this._enqueue(() => this._search(fen, depth, owner || 'main')); }
+  _search(fen, depth, owner){
     return new Promise(resolve => {
       let last = null;
+      this.cur = owner; this.stopped = false;
       this.handler = line => {
         if (line.indexOf('info') === 0 && line.indexOf(' score ') > 0 && line.indexOf('bound') < 0){
           const sm = / score (cp|mate) (-?\d+)/.exec(line);
@@ -346,9 +521,9 @@ class Engine{
           const pm = / pv (.+)$/.exec(line);
           if (sm) last = {type: sm[1], v: parseInt(sm[2], 10), depth: dm ? +dm[1] : 0, pv: pm ? pm[1].trim().split(' ') : []};
         } else if (line.indexOf('bestmove') === 0){
-          this.handler = null;
+          this.handler = null; this.cur = null;
           const best = line.split(' ')[1];
-          resolve({score:last, best: (best && best !== '(none)') ? best : null});
+          resolve({score: last, best: (best && best !== '(none)') ? best : null, stopped: this.stopped});
         }
       };
       this.w.postMessage('position fen ' + fen);
@@ -376,12 +551,13 @@ function startEngine(){
 function setEng(kind, txt){ $('#engDot').className = 'dot ' + kind; $('#engTxt').textContent = txt; }
 
 // ------------------------------------------------------------ utilidades de xadrez
-async function evalPosition(fen, depth){
+async function evalPosition(fen, depth, owner){
   const c = new Chess(fen);
   const turn = c.turn();
   if (c.in_checkmate()) return {cp: turn === 'w' ? -1000 : 1000, mate: 0, term: 'mate', best: null, pv: []};
   if (c.game_over()) return {cp: 0, mate: null, term: 'draw', best: null, pv: []};
-  const r = await engine.search(fen, depth);
+  const r = await engine.search(fen, depth, owner);
+  if (r.stopped) return null;
   const sign = turn === 'w' ? 1 : -1;
   const s = r.score;
   if (!s) return {cp: 0, mate: null, best: r.best, pv: []};
@@ -417,44 +593,54 @@ function pvToSan(fen, pv, n){
     return out.join(' ');
   }catch(e){ return ''; }
 }
-
-// info de cada lance (indice i = lance i, vai da posicao i para i+1)
-function moveInfo(i){
-  const a = state.evals[i], b = state.evals[i + 1], m = state.moves[i];
-  if (!a || !b || !m) return null;
-  const before = winFor(a.cp, m.color);
-  const after = winFor(b.cp, m.color);
-  const loss = Math.max(0, before - after);
-  const uci = m.from + m.to + (m.promotion || '');
-  const isBest = (!!a.best && a.best === uci) || b.term === 'mate';
-  return {loss, cls: classify(loss, isBest), acc: moveAccuracy(loss), isBest};
-}
+function moveInfo(i){ return moveInfoOf(state, i, bookN(state)); }
 function summary(){
-  const res = {w:{n:0, acc:0, cls:{}}, b:{n:0, acc:0, cls:{}}};
+  const L = ML(), bn = bookN(L);
+  const res = {w:{n:0, cls:{}}, b:{n:0, cls:{}}};
   CLS_ORDER.forEach(k => { res.w.cls[k] = 0; res.b.cls[k] = 0; });
-  state.moves.forEach((m, i) => {
-    const inf = moveInfo(i); if (!inf) return;
-    const s = res[m.color]; s.n++; s.acc += inf.acc; s.cls[inf.cls]++;
+  L.moves.forEach((m, i) => {
+    const inf = moveInfoOf(L, i, bn); if (!inf) return;
+    const s = res[m.color]; s.n++; s.cls[inf.cls]++;
   });
-  ['w','b'].forEach(c => { res[c].avg = res[c].n ? res[c].acc / res[c].n : null; });
+  const g = gameAccuracy(L);
+  res.w.avg = g ? g.w : null; res.b.avg = g ? g.b : null;
   return res;
 }
 
-// ------------------------------------------------------------ renderizacao
-function currentViewIndex(){ return (state.showBest && canShowBest()) ? state.ply - 1 : state.ply; }
-function canShowBest(){
-  if (state.ply < 1) return false;
-  const inf = moveInfo(state.ply - 1), a = state.evals[state.ply - 1];
-  return !!(inf && !inf.isBest && a && a.best);
+// ------------------------------------------------------------ cache de avaliações (por posição)
+function seedCache(L){ L.evals.forEach((e, i) => { if (e) state.cache.set(fkey(L.fens[i]), e); }); }
+function fillLineEvals(){
+  for (let i = 0; i < state.fens.length; i++){
+    if (!state.evals[i]){ const e = state.cache.get(fkey(state.fens[i])); if (e) state.evals[i] = e; }
+  }
 }
-function renderBoard(){
-  const idx = currentViewIndex();
-  const fen = state.fens[idx];
-  const rows = fen.split(' ')[0].split('/').map(r => {
+async function requestEval(fen){
+  const key = fkey(fen);
+  if (state.cache.has(key) || state.pending.has(key)) return;
+  const depth = state.depth, gid = state.gameId;
+  state.pending.add(key);
+  renderComment();
+  try{ await engineReady; }catch(e){ state.pending.delete(key); return; }
+  let ev = null;
+  try{ ev = await evalPosition(fen, depth, 'explore'); }catch(e){}
+  state.pending.delete(key);
+  if (!ev || gid !== state.gameId || depth !== state.depth){ renderComment(); return; }
+  state.cache.set(key, ev);
+  fillLineEvals();
+  renderAll();
+}
+
+// ------------------------------------------------------------ renderizacao
+function parseFen(fen){
+  return fen.split(' ')[0].split('/').map(r => {
     const a = []; for (const ch of r){ if (/\d/.test(ch)) for (let k = 0; k < +ch; k++) a.push(''); else a.push(ch); } return a;
   });
-  const last = idx > 0 ? state.moves[idx - 1] : null;
-  const flip = state.flip;
+}
+function renderBoard(){
+  const rows = parseFen(state.fens[state.ply]);
+  const last = state.ply > 0 ? state.moves[state.ply - 1] : null;
+  const inf = state.ply > 0 ? moveInfo(state.ply - 1) : null;
+  const flip = state.flip, marks = state.showMarks;
   let html = '';
   for (let r = 0; r < 8; r++){
     for (let f = 0; f < 8; f++){
@@ -462,15 +648,23 @@ function renderBoard(){
       const name = FILES[col] + (8 - row);
       const ch = rows[row][col];
       const light = (row + col) % 2 === 0;
-      const hl = last && (last.from === name || last.to === name);
+      let cl = 'sq ' + (light ? 'l' : 'd'), style = '';
+      if (last && (last.from === name || last.to === name)){
+        cl += ' hl';
+        if (marks && inf && HL[inf.cls]) style = ' style="--hlc:' + HL[inf.cls] + '"';
+      }
+      if (state.sel === name) cl += ' sel';
+      if (state.legal.indexOf(name) >= 0) cl += ch ? ' cap' : ' dot';
       let inner = '';
       if (ch){
         const isW = ch === ch.toUpperCase();
         inner += '<span class="pc ' + (isW ? 'w' : 'b') + '">' + GLYPH[ch.toLowerCase()] + '\uFE0E</span>';
       }
+      if (marks && inf && last && last.to === name && BADGE[inf.cls])
+        inner += '<span class="badge ' + inf.cls + '" style="background:' + CLS[inf.cls].color + '">' + symHtml(inf.cls) + '</span>';
       if (f === 0) inner += '<span class="co r">' + (8 - row) + '</span>';
       if (r === 7) inner += '<span class="co f">' + FILES[col] + '</span>';
-      html += '<div class="sq ' + (light ? 'l' : 'd') + (hl ? ' hl' : '') + '">' + inner + '</div>';
+      html += '<div class="' + cl + '" data-sq="' + name + '"' + style + '>' + inner + '</div>';
     }
   }
   $('#board').innerHTML = html;
@@ -493,10 +687,13 @@ function arrowSvg(from, to, color){
 }
 function renderArrows(){
   let svg = '';
-  if (state.showBest && canShowBest()){
-    const m = state.moves[state.ply - 1], a = state.evals[state.ply - 1];
-    svg += arrowSvg(m.from, m.to, '#e8872a');
-    svg += arrowSvg(a.best.slice(0,2), a.best.slice(2,4), '#3fa34d');
+  if (state.showMarks && state.ply > 0){
+    const inf = moveInfo(state.ply - 1), a = state.evals[state.ply - 1];
+    if (inf && ARROW_CLS.indexOf(inf.cls) >= 0 && a && a.best) svg += arrowSvg(a.best.slice(0,2), a.best.slice(2,4), '#7fb83b');
+  }
+  if (state.showHint){
+    const e = state.evals[state.ply];
+    if (e && e.best) svg += arrowSvg(e.best.slice(0,2), e.best.slice(2,4), '#4da3ff');
   }
   $('#arrows').innerHTML = svg;
 }
@@ -539,9 +736,10 @@ function renderMoves(){
   let i = 0;
   const cell = k => {
     const m = state.moves[k]; const inf = moveInfo(k);
-    const sym = inf ? CLS[inf.cls].sym : '';
-    const cls = inf ? ' cls-' + inf.cls : '';
-    return '<button class="mv' + (state.ply === k + 1 ? ' cur' : '') + '" data-ply="' + (k + 1) + '"><span class="' + cls.trim() + '">' + esc(m.san) + '</span><span class="sym' + cls + '">' + sym + '</span></button>';
+    const sym = inf ? symHtml(inf.cls) : '';
+    const cls = inf ? 'cls-' + inf.cls : '';
+    const isVar = state.main && k >= state.varBase;
+    return '<button class="mv' + (state.ply === k + 1 ? ' cur' : '') + (isVar ? ' var' : '') + '" data-ply="' + (k + 1) + '"><span class="san ' + cls + '">' + esc(m.san) + '</span><span class="sym ' + cls + '">' + sym + '</span></button>';
   };
   if (state.moves.length && state.moves[0].color === 'b'){
     parts.push('<div class="n">' + num + '.</div><div></div>' + cell(0));
@@ -557,12 +755,13 @@ function renderMoves(){
   box.scrollTop = keep;
   const cur = box.querySelector('.cur');
   if (cur){
-    const top = cur.offsetTop - box.offsetTop;
+    const top = cur.offsetTop;
     if (top < box.scrollTop || top + cur.offsetHeight > box.scrollTop + box.clientHeight) box.scrollTop = top - box.clientHeight / 2;
   }
 }
 function renderComment(){
   const box = $('#comment');
+  if (!state.fens.length) return;
   const p = state.ply, e = state.evals[p];
   if (p === 0){
     box.innerHTML = '<div class="big">Posição inicial</div><div class="muted">Avaliação: ' + fmtEval(e) + '</div>';
@@ -570,21 +769,31 @@ function renderComment(){
   }
   const m = state.moves[p - 1], inf = moveInfo(p - 1);
   const numStr = Math.ceil(p / 2) + (m.color === 'w' ? '. ' : '... ');
-  let html = '<div class="big">' + numStr + esc(m.san);
+  const isVar = state.main && p - 1 >= state.varBase;
+  let html = '<div class="big">' + (isVar ? '<span class="muted">Variação · </span>' : '') + numStr + esc(m.san);
   if (inf) html += ' <span style="color:' + CLS[inf.cls].color + '">' + CLS[inf.cls].label + '</span>';
-  html += '</div><div class="muted">Avaliação depois do lance: ' + fmtEval(e) + '</div>';
-  if (inf && !inf.isBest){
+  html += '</div>';
+  const nm = openingName(state, p);
+  if (nm) html += '<div class="muted">' + esc(nm) + '</div>';
+  html += '<div class="muted">Avaliação depois do lance: ' + fmtEval(e) + '</div>';
+  if (inf){
     const a = state.evals[p - 1];
-    const bs = uciToSan(state.fens[p - 1], a.best);
-    html += '<div style="margin-top:6px">Melhor era <strong>' + esc(bs) + '</strong> (' + fmtEval(a) + ')';
-    if (inf.loss > 5) html += ' &middot; perdeu ' + inf.loss.toFixed(0) + ' pontos percentuais de chance';
-    html += '</div>';
-    const line = pvToSan(state.fens[p - 1], a.pv || [], 6);
-    if (line) html += '<div class="pv">' + esc(line) + '</div>';
-  } else if (inf){
-    html += '<div style="margin-top:6px">Foi o lance preferido do motor.</div>';
+    if (inf.cls === 'book'){
+      html += '<div class="note">Lance de livro: faz parte da teoria de abertura.</div>';
+    } else if (inf.isBest){
+      html += '<div class="note">Foi o lance preferido do motor.</div>';
+    } else {
+      if (inf.cls === 'miss') html += '<div class="note">O adversário errou no lance anterior e este lance deixou a vantagem escapar.</div>';
+      const bs = uciToSan(state.fens[p - 1], a.best);
+      html += '<div class="note">Melhor era <strong>' + esc(bs) + '</strong> (' + fmtEval(a) + ')';
+      if (inf.loss > 5) html += ' &middot; perdeu ' + inf.loss.toFixed(0) + ' pontos percentuais de chance';
+      html += '</div>';
+      const line = pvToSan(state.fens[p - 1], a.pv || [], 6);
+      if (line) html += '<div class="pv">' + esc(line) + '</div>';
+    }
   } else {
-    html += '<div class="muted" style="margin-top:6px">Aguardando análise deste lance...</div>';
+    const busy = state.pending.size > 0;
+    html += '<div class="muted note">' + (busy ? 'Avaliando este lance...' : 'Aguardando análise deste lance...') + '</div>';
   }
   box.innerHTML = html;
 }
@@ -601,7 +810,6 @@ function renderGraph(){
   if (N < 1) return;
   const X = i => (i / N) * W;
   const Y = e => H * (1 - winPct(e.cp) / 100);
-  // area branca
   const pts = [];
   for (let i = 0; i <= N; i++){ if (!state.evals[i]) break; pts.push([X(i), Y(state.evals[i])]); }
   if (pts.length){
@@ -612,10 +820,8 @@ function renderGraph(){
     g.beginPath(); pts.forEach((p, k) => k ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1]));
     g.strokeStyle = '#bdbdbd'; g.lineWidth = 1; g.stroke();
   }
-  // linha de 50%
   g.strokeStyle = 'rgba(0,0,0,.35)'; g.setLineDash([4, 4]); g.beginPath(); g.moveTo(0, H/2); g.lineTo(W, H/2); g.stroke(); g.setLineDash([]);
-  // marcas de erros
-  const colors = {inaccuracy:'#f2c230', mistake:'#e8872a', blunder:'#d23a35'};
+  const colors = {inaccuracy:'#f2c230', mistake:'#e8872a', miss:'#ff7769', blunder:'#d23a35'};
   state.moves.forEach((m, i) => {
     const inf = moveInfo(i);
     if (inf && colors[inf.cls] && state.evals[i + 1]){
@@ -623,28 +829,58 @@ function renderGraph(){
       g.beginPath(); g.arc(X(i + 1), Y(state.evals[i + 1]), inf.cls === 'inaccuracy' ? 2.5 : 3.5, 0, Math.PI * 2); g.fill();
     }
   });
-  // marcador atual
   g.strokeStyle = '#4da3ff'; g.lineWidth = 2; g.beginPath(); g.moveTo(X(state.ply), 0); g.lineTo(X(state.ply), H); g.stroke();
+}
+function bestAltAvailable(){
+  if (state.ply < 1) return false;
+  const inf = moveInfo(state.ply - 1), a = state.evals[state.ply - 1];
+  return !!(inf && !inf.isBest && inf.cls !== 'book' && a && a.best);
+}
+function renderVarBar(){
+  const bar = $('#varbar');
+  if (!state.main){ bar.hidden = true; return; }
+  bar.hidden = false;
+  const n = state.varBase + 1;
+  const lbl = Math.ceil(n / 2) + (state.moves[state.varBase] && state.moves[state.varBase].color === 'b' ? '...' : '.');
+  $('#varTxt').textContent = 'Você está numa variação, a partir do lance ' + lbl + ' Precisão e resumo continuam sendo os da partida real.';
 }
 function renderAll(){
   if (!state.fens.length) return;
-  renderBoard(); renderEvalBar(); renderPlayers(); renderSummary(); renderMoves(); renderComment(); renderGraph();
-  $('#bBest').disabled = !canShowBest();
-  $('#bBest').classList.toggle('primary', state.showBest && canShowBest());
+  renderBoard(); renderEvalBar(); renderPlayers(); renderSummary(); renderMoves(); renderComment(); renderGraph(); renderVarBar();
+  const e = state.evals[state.ply];
+  $('#bBest').disabled = !bestAltAvailable();
+  $('#bHint').disabled = !(e && e.best);
+  $('#bHint').classList.toggle('primary', state.showHint && !!(e && e.best));
 }
 function esc(s){ return String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
 
-// ------------------------------------------------------------ navegacao
+// ------------------------------------------------------------ navegação
+function clearSel(){ state.sel = null; state.legal = []; }
 function goto(p){
   p = Math.max(0, Math.min(state.fens.length - 1, p));
-  state.ply = p; state.showBest = false; renderAll();
+  state.ply = p; state.showHint = false; clearSel(); hidePromo(); renderAll();
+}
+function exitVariation(){
+  if (!state.main) return;
+  const m = state.main, base = state.varBase;
+  state.fens = m.fens; state.moves = m.moves; state.evals = m.evals; state.main = null;
+  state.ply = Math.min(base, state.fens.length - 1); state.showHint = false; clearSel(); hidePromo();
+  renderAll();
 }
 $('#bStart').onclick = () => goto(0);
 $('#bPrev').onclick = () => goto(state.ply - 1);
 $('#bNext').onclick = () => goto(state.ply + 1);
 $('#bEnd').onclick = () => goto(state.fens.length - 1);
 $('#bFlip').onclick = () => { state.flip = !state.flip; renderAll(); };
-$('#bBest').onclick = () => { if (canShowBest()){ state.showBest = !state.showBest; renderAll(); } };
+$('#bHint').onclick = () => { state.showHint = !state.showHint; renderAll(); };
+$('#bBest').onclick = () => {
+  if (!bestAltAvailable()) return;
+  const uci = state.evals[state.ply - 1].best;
+  goto(state.ply - 1);
+  playMove(uci.slice(0,2), uci.slice(2,4), uci.length > 4 ? uci[4] : undefined);
+};
+$('#bExitVar').onclick = exitVariation;
+$('#chkMarks').onchange = e => { state.showMarks = e.target.checked; renderAll(); };
 $('#moves').addEventListener('click', e => { const b = e.target.closest('button.mv'); if (b) goto(+b.dataset.ply); });
 $('#graph').addEventListener('click', e => {
   const r = e.target.getBoundingClientRect();
@@ -661,6 +897,108 @@ document.addEventListener('keydown', e => {
   else if (e.key === 'End'){ goto(state.fens.length - 1); e.preventDefault(); }
   else if (e.key === 'f' || e.key === 'F'){ state.flip = !state.flip; renderAll(); }
   else if (e.key === 'b' || e.key === 'B'){ $('#bBest').click(); }
+  else if (e.key === 'h' || e.key === 'H'){ $('#bHint').click(); }
+  else if (e.key === 'Escape'){ hidePromo(); if (state.sel){ clearSel(); renderBoard(); } else exitVariation(); }
+});
+
+// ------------------------------------------------------------ jogar lances no tabuleiro (variações)
+function sideToMove(){ return state.fens[state.ply].split(' ')[1]; }
+function pieceAtSq(name){ return parseFen(state.fens[state.ply])[8 - parseInt(name[1], 10)][FILES.indexOf(name[0])]; }
+function legalFrom(name){ try{ return new Chess(state.fens[state.ply]).moves({square: name, verbose: true}); }catch(e){ return []; } }
+function hidePromo(){ const el = $('#promo'); if (el) el.hidden = true; }
+function playMove(from, to, promo){
+  const p = state.ply;
+  const c = new Chess(state.fens[p]);
+  const mv = c.move({from: from, to: to, promotion: promo});
+  if (!mv) return;
+  const next = state.moves[p];
+  if (next && next.from === from && next.to === to && (next.promotion || '') === (promo || '')){ goto(p + 1); return; }
+  if (!state.main){
+    state.main = {fens: state.fens, moves: state.moves, evals: state.evals};
+    state.varBase = p;
+  } else if (p < state.varBase){
+    state.varBase = p;
+  }
+  state.fens = state.fens.slice(0, p + 1).concat([c.fen()]);
+  state.moves = state.moves.slice(0, p).concat([mv]);
+  state.evals = state.evals.slice(0, p + 1).concat([null]);
+  state.ply = p + 1; state.showHint = false; clearSel(); hidePromo();
+  fillLineEvals();
+  renderAll();
+  requestEval(state.fens[p]);
+  requestEval(state.fens[p + 1]);
+}
+function attemptMove(from, to){
+  const ms = legalFrom(from).filter(m => m.to === to);
+  if (!ms.length){ clearSel(); renderBoard(); return; }
+  if (ms.length > 1 || ms[0].promotion){ showPromo(from, to); return; }
+  playMove(from, to, undefined);
+}
+function showPromo(from, to){
+  const col = sideToMove();
+  const c = FILES.indexOf(to[0]), r = 8 - parseInt(to[1], 10);
+  const dc = state.flip ? 7 - c : c, dr = state.flip ? 7 - r : r;
+  const el = $('#promo');
+  el.innerHTML = ['q','r','b','n'].map(p => '<button data-p="' + p + '" class="' + col + '">' + GLYPH[p] + '\uFE0E</button>').join('');
+  el.style.left = (dc * 12.5) + '%';
+  el.style.top = ((dr < 4 ? dr : dr - 3) * 12.5) + '%';
+  el.dataset.from = from; el.dataset.to = to;
+  el.hidden = false;
+}
+$('#promo').addEventListener('click', e => {
+  const b = e.target.closest('button[data-p]'); if (!b) return;
+  const el = $('#promo'), from = el.dataset.from, to = el.dataset.to;
+  hidePromo();
+  playMove(from, to, b.dataset.p);
+});
+let drag = null;
+function startDrag(e, name, pc){
+  const sz = $('#boardbox').clientWidth / 8;
+  drag = {name: name, sx: e.clientX, sy: e.clientY, ghost: null, sz: sz};
+  const move = ev => {
+    if (!drag) return;
+    if (!drag.ghost){
+      if (Math.hypot(ev.clientX - drag.sx, ev.clientY - drag.sy) < 5) return;
+      const g = document.createElement('div');
+      g.className = 'ghost ' + (pc === pc.toUpperCase() ? 'w' : 'b');
+      g.textContent = GLYPH[pc.toLowerCase()] + '\uFE0E';
+      g.style.fontSize = (sz * 0.85) + 'px'; g.style.width = g.style.height = sz + 'px';
+      document.body.appendChild(g); drag.ghost = g;
+      const orig = $('#board').querySelector('[data-sq="' + name + '"] .pc'); if (orig) orig.style.opacity = '.25';
+    }
+    drag.ghost.style.left = (ev.clientX - sz / 2) + 'px';
+    drag.ghost.style.top = (ev.clientY - sz / 2) + 'px';
+  };
+  const up = ev => {
+    document.removeEventListener('pointermove', move);
+    document.removeEventListener('pointerup', up);
+    const d = drag; drag = null;
+    if (!d || !d.ghost) return;
+    d.ghost.remove();
+    const el = document.elementFromPoint(ev.clientX, ev.clientY);
+    const sq = el && el.closest ? el.closest('.sq') : null;
+    const to = sq && sq.dataset ? sq.dataset.sq : null;
+    if (to && to !== d.name && state.legal.indexOf(to) >= 0) attemptMove(d.name, to); else renderBoard();
+  };
+  document.addEventListener('pointermove', move);
+  document.addEventListener('pointerup', up);
+}
+$('#board').addEventListener('pointerdown', e => {
+  if (e.button !== 0 || !state.fens.length) return;
+  const sqEl = e.target.closest('.sq'); if (!sqEl) return;
+  hidePromo();
+  const name = sqEl.dataset.sq;
+  if (state.sel && state.legal.indexOf(name) >= 0){ attemptMove(state.sel, name); return; }
+  const pc = pieceAtSq(name);
+  if (pc && (pc === pc.toUpperCase() ? 'w' : 'b') === sideToMove()){
+    const mv = legalFrom(name);
+    if (!mv.length){ clearSel(); renderBoard(); return; }
+    state.sel = name; state.legal = mv.map(m => m.to);
+    renderBoard();
+    if (e.pointerType === 'mouse' || e.pointerType === 'pen') startDrag(e, name, pc);
+  } else {
+    clearSel(); renderBoard();
+  }
 });
 
 // ------------------------------------------------------------ carregar partida
@@ -680,15 +1018,17 @@ async function loadGame(pgn, opts){
   const fens = [r.fen()];
   for (const m of moves){ r.move({from: m.from, to: m.to, promotion: m.promotion}); fens.push(r.fen()); }
   state.gameId++;
+  state.main = null; state.varBase = 0;
   state.fens = fens; state.moves = moves; state.headers = h;
   state.evals = new Array(fens.length).fill(null);
-  state.ply = 0; state.showBest = false;
+  state.cache.clear(); state.pending.clear();
+  state.ply = 0; state.showHint = false; clearSel(); hidePromo();
   state.flip = !!opts.playsBlack;
   state.key = hash(moves.map(m => m.from + m.to + (m.promotion || '')).join(''));
   const depth = +$('#depth').value;
   state.depth = depth;
   const cached = readCache(state.key, depth);
-  if (cached) state.evals = cached;
+  if (cached){ state.evals = cached; seedCache(state); }
 
   $('#viewer').hidden = false;
   $('#gTitle').textContent = (h.White || 'Brancas') + ' x ' + (h.Black || 'Pretas');
@@ -708,13 +1048,14 @@ function readCache(key, depth){
   }catch(e){ return null; }
 }
 function writeCache(){
-  try{ localStorage.setItem(cacheKey(state.key, state.depth), JSON.stringify(state.evals)); }catch(e){}
+  try{ localStorage.setItem(cacheKey(state.key, state.depth), JSON.stringify(ML().evals)); }catch(e){}
 }
 
-// ------------------------------------------------------------ analise
+// ------------------------------------------------------------ análise da partida
 function updateProgress(){
-  const total = state.fens.length;
-  const done = state.evals.filter(Boolean).length;
+  const L = ML();
+  const total = L.fens.length;
+  const done = L.evals.filter(Boolean).length;
   $('#progBar').style.width = (total ? done / total * 100 : 0) + '%';
   const complete = done === total;
   let eta = '';
@@ -730,20 +1071,25 @@ function updateProgress(){
   $('#bAnalyze').textContent = complete ? 'Reanalisar' : done ? 'Continuar' : 'Analisar';
 }
 function stopAnalysis(){
-  if (state.analyzing){ state.cancel = true; engine.stop(); }
+  if (state.analyzing){ runSeq++; state.analyzing = false; engine.stop('main'); }
 }
-$('#bStop').onclick = stopAnalysis;
+$('#bStop').onclick = () => { stopAnalysis(); updateProgress(); };
 $('#bAnalyze').onclick = () => {
   const d = +$('#depth').value;
-  const total = state.fens.length;
-  const complete = state.evals.every(Boolean);
-  if (d !== state.depth || complete){ state.evals = new Array(total).fill(null); state.depth = d; }
+  const complete = ML().evals.every(Boolean);
+  if (d !== state.depth || complete){
+    exitVariation();
+    state.cache.clear(); state.pending.clear();
+    state.evals = new Array(state.fens.length).fill(null);
+    state.depth = d;
+    renderAll();
+  }
   runAnalysis();
 };
 async function runAnalysis(){
   if (state.analyzing) return;
-  const myGame = state.gameId;
-  state.analyzing = true; state.cancel = false;
+  const my = ++runSeq, myGame = state.gameId;
+  state.analyzing = true;
   state.depth = +$('#depth').value;
   updateProgress();
   try{
@@ -752,24 +1098,26 @@ async function runAnalysis(){
     state.analyzing = false; updateProgress();
     $('#progTxt').textContent = 'O motor não carregou: ' + e.message; return;
   }
-  engine.newGame();
+  await engine.newGame();
+  if (my !== runSeq) return;
+  const mf = ML().fens, me = ML().evals;
   state.t0 = Date.now(); state.doneNow = 0;
   let lastPaint = 0;
-  for (let i = 0; i < state.fens.length; i++){
-    if (state.cancel || myGame !== state.gameId) break;
-    if (state.evals[i]) continue;
-    const ev = await evalPosition(state.fens[i], state.depth);
-    if (state.cancel || myGame !== state.gameId) break;
-    state.evals[i] = ev; state.doneNow++;
+  for (let i = 0; i < mf.length; i++){
+    if (my !== runSeq || myGame !== state.gameId) return;
+    if (me[i]) continue;
+    const ev = await evalPosition(mf[i], state.depth, 'main');
+    if (my !== runSeq || myGame !== state.gameId || !ev) return;
+    me[i] = ev; state.doneNow++;
+    state.cache.set(fkey(mf[i]), ev);
+    if (state.main) fillLineEvals();
     updateProgress();
     const now = Date.now();
     if (now - lastPaint > 400){ renderAll(); lastPaint = now; }
   }
-  if (myGame === state.gameId){
-    state.analyzing = false;
-    if (state.evals.every(Boolean)) writeCache();
-    renderAll(); updateProgress();
-  }
+  state.analyzing = false;
+  if (me.every(Boolean)) writeCache();
+  renderAll(); updateProgress();
 }
 
 // ------------------------------------------------------------ fontes de partidas
@@ -797,8 +1145,6 @@ function renderGameList(items){
   items.forEach(g => {
     const b = document.createElement('button');
     b.className = 'gitem';
-    const mv = g.pgn.replace(/\[[^\]]*\]/g, '').replace(/\{[^}]*\}/g, '');
-    let cachedTag = '';
     b.innerHTML = '<span class="res ' + (g.outcome || '') + '">' + esc(g.outcomeLabel || g.result || '') + '</span>' +
       '<span class="grow">' + esc(g.label) + '</span>' +
       (g.tags || []).map(t => '<span class="tag">' + esc(t) + '</span>').join('') +
@@ -884,14 +1230,37 @@ $('#ccUser').value = localStorage.getItem('cc:user') || '';
 $('#engReload').onclick = () => startEngine();
 $('#depth').addEventListener('change', () => {
   if (!state.fens.length || state.analyzing) return;
+  exitVariation();
   const d = +$('#depth').value;
   const cached = readCache(state.key, d);
   state.depth = d;
+  state.cache.clear(); state.pending.clear();
   state.evals = cached || new Array(state.fens.length).fill(null);
+  seedCache(state);
   renderAll(); updateProgress();
 });
+$('#btnCopy').onclick = async () => {
+  const L = ML();
+  if (!L.fens.length) return;
+  const bn = bookN(L), h = state.headers;
+  const S = summary();
+  const rows = ['n\tcor\tlance\tcp_antes\tcp_depois\tperda_pct\tclasse'];
+  L.moves.forEach((m, i) => {
+    const inf = moveInfoOf(L, i, bn); if (!inf) return;
+    rows.push([Math.floor(i / 2) + 1, m.color, m.san, L.evals[i].cp, L.evals[i + 1].cp, inf.loss.toFixed(2), inf.cls].join('\t'));
+  });
+  const head = [
+    'Partida: ' + (h.White || '?') + ' x ' + (h.Black || '?') + ' | ' + (h.Date || ''),
+    'Motor: ' + (engine.name || '?') + ' | profundidade ' + state.depth,
+    'Precisao deste analisador: brancas ' + (S.w.avg === null ? '-' : S.w.avg.toFixed(1)) + ', pretas ' + (S.b.avg === null ? '-' : S.b.avg.toFixed(1))
+  ];
+  const txt = head.concat(rows).join('\n');
+  try{ await navigator.clipboard.writeText(txt); $('#copyMsg').textContent = 'Copiado. Cole na conversa junto com a precisão que o Chess.com mostrou.'; }
+  catch(e){ $('#pgnText').value = txt; $('#copyMsg').textContent = 'Não consegui copiar; o texto foi colocado na caixa da aba "Colar PGN".'; }
+};
 
 startEngine();
+loadBook();
 </script>
 </body>
 </html>
