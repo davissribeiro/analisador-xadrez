@@ -1,0 +1,27 @@
+plugins { id 'com.android.application' }
+android {
+    namespace 'br.davi.xadrez'
+    compileSdk 34
+    defaultConfig {
+        applicationId 'br.davi.xadrez'
+        minSdk 24
+        targetSdk 34
+        versionCode 1
+        versionName '0.1'
+    }
+    // Chave fixa: permite instalar versoes novas por cima, sem desinstalar (e sem perder o historico do app).
+    signingConfigs {
+        debug {
+            storeFile file('xadrez.keystore')
+            storePassword 'xadrez123'
+            keyAlias 'xadrez'
+            keyPassword 'xadrez123'
+        }
+    }
+    buildTypes { debug { signingConfig signingConfigs.debug } }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
