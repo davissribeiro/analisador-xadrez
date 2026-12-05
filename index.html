@@ -14,7 +14,7 @@
     --c-inaccuracy:#f2c230; --c-mistake:#e8872a; --c-miss:#ff7769; --c-blunder:#d23a35;
     --r:12px;
     --shadow:0 8px 24px rgba(0,0,0,.35);
-    --bw:clamp(340px, calc(100vh - 205px), 900px);
+    --bw:min(clamp(340px, calc(100vh - 205px), 900px), calc(100vw - 660px));
   }
   *{box-sizing:border-box;scrollbar-width:thin;scrollbar-color:#55534d transparent}
   *::-webkit-scrollbar{width:9px;height:9px}
@@ -94,8 +94,8 @@
     :root{--bw:min(clamp(340px, calc(100vh - 205px), 900px), calc(100vw - 350px))}
     #viewer{grid-template-columns:calc(var(--bw) + 30px) minmax(260px,1fr)}
     #movescol{grid-column:1 / -1}
-    #movescol .card{position:static}
-    #moves{max-height:300px}
+    #viewer #movescol .card{position:static;inset:auto;display:block;padding:10px}
+      #viewer #movescol #moves{flex:none;max-height:300px;overflow:auto}
   }
   @media (max-width:780px){
     :root{--bw:calc(100vw - 76px)}
@@ -239,6 +239,93 @@
       #trInfo{margin-top:8px} #trSolTxt{margin-top:8px;font-family:Consolas,"Cascadia Mono",monospace;font-size:13px;color:var(--txt)}
       #trLink{display:inline-block;margin-top:8px;font-size:13px;color:var(--accent-hi)}
       .sq.hintsq{box-shadow:inset 0 0 0 .7cqw rgba(77,163,255,.95)}
+      /* ---------- abas principais, sub-abas, componentes dos treinos ---------- */
+      .tabs.sub{background:#1d1c1a;margin-bottom:12px;max-width:100%}
+      .tabs.sub button{padding:6px 14px;font-size:14px}
+      #ccUser{flex:1 1 180px;min-width:0;max-width:100%}
+      #engUrl{flex:1 1 260px;min-width:0;max-width:100%}
+      #abeQ{flex:1 1 220px;min-width:0;max-width:100%}
+      .row select{max-width:100%}
+      .apkbtn{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:var(--accent-ink);background:linear-gradient(180deg,#8fc457,#76a843);border:1px solid #5f8a33;border-radius:999px;padding:3px 11px 3px 9px;text-decoration:none;white-space:nowrap}
+      .apkbtn:hover{background:linear-gradient(180deg,#9ed166,#80b44b)}
+      .apkbtn svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+      .seg{display:inline-flex;border:1px solid var(--line2);border-radius:10px;overflow:hidden;flex:none}
+      .seg button{border:0;border-radius:0;background:#1a1917;color:var(--mut);padding:7px 16px;font-weight:600}
+      .seg button.on{background:linear-gradient(180deg,#8fc457,#76a843);color:var(--accent-ink)}
+      .chip{display:inline-block;font-size:12px;font-weight:700;padding:2px 9px;border-radius:999px;border:1px solid var(--line2);background:#191816;color:var(--mut);white-space:nowrap}
+      .chip.first{color:#bfe08e;border-color:rgba(129,182,76,.55);background:rgba(129,182,76,.14)}
+      .chip.ok{color:#d7e8b5;border-color:rgba(168,201,138,.45);background:rgba(168,201,138,.10)}
+      .chip.gave{color:#f6c58a;border-color:rgba(232,135,42,.5);background:rgba(232,135,42,.12)}
+      .chip.fam{cursor:pointer;font-weight:600;font-size:13px;padding:4px 11px}
+      .chip.fam:hover{border-color:var(--accent);color:var(--txt)}
+      .fhead{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:10px}
+      .fhead .grow{flex:1}
+      .finlvl .fl-btns{display:flex;gap:8px;flex-wrap:wrap}
+      .pzrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;width:100%;margin-top:6px;padding:9px 12px;border-radius:10px;text-align:left;background:var(--panel2);border:1px solid var(--line)}
+      .pzrow:hover{border-color:var(--accent);background:#33322e}
+      .pzrow .pzn{font-weight:800;min-width:34px}
+      .pzrow .pzm{font-weight:600}
+      .pzrow .pzt{flex:1;min-width:90px}
+      .pzrow .pzgo{margin-left:auto;font-weight:700;color:var(--accent-hi)}
+      .abrow{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:8px;padding:10px 12px;background:var(--panel2);border:1px solid var(--line);border-radius:10px}
+      .abrow .ab-main{flex:1 1 240px;min-width:0}
+      .ab-tags{display:flex;gap:6px;flex-wrap:wrap;margin:3px 0 4px}
+      #source:not(.collapsed) #mainTabs{max-width:100%}
+      .ab-line{font-family:Consolas,"Cascadia Mono",monospace;overflow-wrap:anywhere}
+      .famlist{display:flex;flex-wrap:wrap;gap:6px;max-height:300px;overflow:auto;margin-top:10px;padding-right:2px}
+      #abeMineBox{margin-top:10px}
+      #abeMine{max-height:300px;overflow:auto}
+      .hl{display:inline-block;min-width:16px;text-align:center;font-weight:800;margin-left:3px;border-radius:4px;padding:0 3px}
+      .hlP{color:#bfe08e;background:rgba(129,182,76,.18)} .hlR{color:#f2d27a;background:rgba(242,194,48,.16)} .hlD{color:#f6a98a;background:rgba(232,135,42,.18)}
+      #trSolTxt,#comment .pv{overflow-wrap:anywhere}
+      #varbar{flex-wrap:wrap}
+      @media (max-width:780px){
+        :root{--bw:calc(100vw - 64px)}
+        header{padding:8px 12px;gap:8px}
+        header h1{font-size:15px;min-width:0}
+        .brand{gap:8px;flex-wrap:wrap}
+        main{padding:12px 12px 16px}
+        #source{padding:12px 12px 40px}
+        .tabs button{padding:7px 12px}
+        .tabs.sub button{padding:6px 11px}
+        .gitem{flex-wrap:wrap}
+        .gitem .grow{flex:1 1 100%;white-space:normal}
+        .hitem .x{margin-left:auto}
+        .finlvl .fl-main,.finlvl .fl-stats{min-width:0;flex-basis:100%}
+        #viewer.training #anacol{order:-1}
+        .seg button{padding:7px 12px}
+        #mainTabs{display:flex;width:100%}
+        #source.collapsed #mainTabs{max-width:calc(100% - 46px)}
+        #mainTabs button{flex:1 1 auto;padding:8px 6px;font-size:13.5px;text-align:center}
+        .tabs.sub{display:grid;grid-template-columns:1fr 1fr}
+        .tabs.sub button{text-align:center;padding:7px 8px}
+        #viewer.training{--bw:calc(100vw - 26px)}
+          #viewer #movescol #moves{max-height:260px}
+        #viewer.training .pbox,#viewer.training .boardwrap,#viewer.training .controls{width:var(--bw)}
+      }
+      /* ---------- varias analises por partida ---------- */
+      #anaRow{align-items:center}
+      #anaSel{min-width:0;max-width:100%;flex:1 1 220px}
+      #anaRow label{display:flex;align-items:center;gap:8px;flex:1 1 260px;min-width:0}
+      .hitem{flex-wrap:wrap}
+      .hitem .anas{flex:1 1 100%;display:flex;gap:6px;flex-wrap:wrap;margin-top:2px}
+      .gitem .tag.anachip{cursor:pointer;font-family:inherit}
+      .gitem .tag.anachip:hover{border-color:var(--accent);color:var(--txt)}
+      .cmpsel{margin-top:8px}
+      .cmpsel label{display:flex;align-items:center;gap:8px;flex:1 1 220px;min-width:0}
+      .cmpsel select{min-width:0;max-width:100%;flex:1}
+      .cmptbl{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:10px}
+      .cmptbl th,.cmptbl td{padding:3px 6px;text-align:center}
+      .cmptbl th{color:var(--mut);font-weight:600;font-size:12px}
+      .cmptbl th:first-child,.cmptbl td:first-child{text-align:left}
+      .cmptbl tr+tr td{border-top:1px solid var(--line)}
+      .cmptbl td.chg{background:rgba(242,194,48,.12);font-weight:700}
+      .cmplist{margin-top:8px;max-height:320px;overflow:auto;display:flex;flex-direction:column;gap:4px;padding-right:2px}
+      .cmprow{display:flex;flex-wrap:wrap;align-items:center;gap:2px 10px;width:100%;text-align:left;padding:6px 10px;border-radius:9px;background:var(--panel2);border:1px solid var(--line)}
+      .cmprow:hover{border-color:var(--accent)}
+      .cmprow .cmpmv{font-weight:700;min-width:70px}
+      .cmprow .cmpcls{font-weight:600}
+      .cmprow .cmpmeta{flex:1 1 100%;font-size:12.5px;color:var(--mut)}
       [hidden]{display:none!important}
   </style>
 </head>
@@ -247,25 +334,30 @@
   <div class="brand">
     <span class="logo">&#9822;&#xFE0E;</span>
     <h1>Analisador de Partidas de Xadrez</h1>
-    <span class="ver">v9</span>
+    <span class="ver">v1.0</span>
+      <a class="apkbtn" id="apkBtn" href="https://github.com/davissribeiro/analisador-xadrez/releases/latest/download/Analisador.apk" rel="noopener" title="Baixar o app para Android (APK)"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>Baixar app</a>
   </div>
   <div id="engStatus"><span class="dot wait" id="engDot"></span><span id="engTxt">Carregando motor Stockfish...</span></div>
 </header>
 
 <main>
   <section class="card" id="source">
-    <div class="tabs">
-      <button data-tab="cc" class="on">Chess.com</button>
-      <button data-tab="pgn">Colar PGN</button>
-      <button data-tab="file">Arquivo .pgn</button>
-      <button data-tab="hist">Histórico <span id="histCount"></span></button>
-        <button data-tab="fin">Finalização</button>
-    </div>
-
-    <div id="srcBody">
-      <div id="tab-cc">
+    <div class="tabs" id="mainTabs">
+        <button data-main="ana" class="on">Análise</button>
+        <button data-main="abe">Abertura</button>
+        <button data-main="fin">Finalização</button>
+      </div>
+      <div id="srcBody">
+        <div id="pane-ana">
+        <div class="tabs sub" id="subTabs">
+          <button data-tab="cc" class="on">Chess.com</button>
+          <button data-tab="pgn">Colar PGN</button>
+          <button data-tab="file">Arquivo .pgn</button>
+          <button data-tab="hist">Histórico <span id="histCount"></span></button>
+        </div>
+        <div id="tab-cc">
         <div class="row">
-          <input type="text" id="ccUser" placeholder="Seu usuário no Chess.com" size="26" autocomplete="off">
+          <input type="text" id="ccUser" placeholder="Seu usuário no Chess.com" autocomplete="off">
           <select id="ccDays">
             <option value="7">Últimos 7 dias</option>
             <option value="30">Últimos 30 dias</option>
@@ -306,16 +398,7 @@
         <div class="muted" id="hMsg" style="margin-top:6px"></div>
       </div>
 
-      <div id="tab-fin" hidden>
-          <div class="muted">Treino de finalização: o adversário joga e você precisa achar o mate forçado. Os puzzles são do banco do Lichess (domínio público). Os resultados ficam neste navegador e entram no Exportar/Importar.</div>
-          <div id="finStatus" class="muted" style="margin-top:8px"></div>
-          <div id="finLevels"></div>
-          <div class="row" id="finLoadRow" hidden>
-            <button id="finLoad">Escolher o arquivo dos puzzles</button>
-            <input type="file" id="finFile" accept=".json,application/json" hidden>
-          </div>
-        </div>
-        <div class="row" style="margin-top:14px">
+      <div class="row" style="margin-top:14px">
         <label class="muted">Qualidade da análise
           <select id="depth">
             <option value="10">Rápida (profundidade 10)</option>
@@ -331,7 +414,7 @@
       <details style="margin-top:10px">
         <summary>Avançado</summary>
         <div class="row" style="margin-top:8px">
-          <input type="text" id="engUrl" size="60" placeholder="URL de outro stockfish.js (opcional)">
+          <input type="text" id="engUrl" placeholder="URL de outro stockfish.js (opcional)">
           <button id="engReload">Recarregar motor</button>
         </div>
         <div class="row" style="margin-top:8px">
@@ -360,7 +443,28 @@
       </details>
       <div id="srcMsg" class="muted" style="margin-top:10px"></div>
       <div id="gameList"></div>
-    </div>
+        </div>
+        <div id="tab-abe" hidden>
+          <div class="muted">Treino de abertura: escolha a cor e a abertura. Você joga os seus lances de memória e o adversário responde pela linha. Se errar, a peça volta e aparece o aviso. Os nomes e as linhas vêm do banco de aberturas do Lichess (em inglês, domínio público); os resultados ficam neste navegador e entram no Exportar/Importar.</div>
+          <div class="row" style="margin-top:10px">
+            <div class="seg" id="abeColor"><button data-c="w" class="on">Brancas</button><button data-c="b">Pretas</button></div>
+            <input type="text" id="abeQ" placeholder="Buscar abertura (ex.: Sicilian, Italian, London, B90)" autocomplete="off">
+          </div>
+          <div id="abeStatus" class="muted" style="margin-top:8px"></div>
+          <button id="abeRetry" hidden style="margin-top:8px">Tentar carregar a lista de novo</button>
+          <details id="abeMineBox" hidden><summary id="abeMineSum">Treinos feitos</summary><div id="abeMine"></div></details>
+          <div id="abeList"></div>
+        </div>
+        <div id="tab-fin" hidden>
+          <div class="muted">Treino de finalização: o adversário joga e você precisa achar o mate forçado. Os puzzles são do banco do Lichess (domínio público). Os resultados ficam neste navegador e entram no Exportar/Importar.</div>
+          <div id="finStatus" class="muted" style="margin-top:8px"></div>
+          <div id="finLevels"></div>
+          <div class="row" id="finLoadRow" hidden>
+            <button id="finLoad">Escolher o arquivo dos puzzles</button>
+            <input type="file" id="finFile" accept=".json,application/json" hidden>
+          </div>
+        </div>
+      </div>
 
     <button class="collapse" id="btnCollapse" title="Minimizar o menu" aria-label="Minimizar o menu" aria-expanded="true">
       <svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg>
@@ -413,8 +517,17 @@
           </div>
           <div class="prog"><div id="progBar"></div></div>
           <div class="muted" id="progTxt" style="margin-top:6px"></div>
+            <div class="row" id="anaRow" hidden style="margin-top:8px">
+              <label class="muted">Análises salvas <select id="anaSel"></select></label>
+              <button id="btnCmp">Comparar</button>
+            </div>
         </div>
-        <div id="varbar" hidden>
+        <div class="card" id="cmpCard" hidden>
+            <div class="row"><strong>Comparar análises</strong><span style="margin-left:auto"><button id="cmpClose">Fechar</button></span></div>
+            <div class="row cmpsel"><label class="muted">A <select id="cmpA"></select></label><label class="muted">B <select id="cmpB"></select></label></div>
+            <div id="cmpBody"></div>
+          </div>
+          <div id="varbar" hidden>
           <span class="grow" id="varTxt"></span>
           <button id="bExitVar">Voltar à partida</button>
         </div>
@@ -576,8 +689,8 @@ const state = {
   main:null, varBase:0, cache:new Map(), pending:new Set(),
   sel:null, legal:[], showHint:false, showMarks:true,
   analyzing:false, depth:22, key:'', gameId:0, t0:0, doneNow:0,
-  pgn:'', me:null, hid:'', saved:false, spent:0, runT0:0, engLabel:'', forceSave:false,
-    draw:{sq:[], ar:[]}, endKey:'', train:null
+  pgn:'', me:null, hid:'', saved:false, spent:0, runT0:0, engLabel:'',
+    draw:{sq:[], ar:[]}, endKey:'', train:null, anaMeta:null
 };
 let runSeq = 0;
 function ML(){ return state.main || state; }     // linha principal da partida (mesmo durante uma variação)
@@ -618,20 +731,21 @@ let chessReady = (async () => {
 chessReady.catch(() => {});
 
 // ------------------------------------------------------------ livro de aberturas (dados do Lichess, domínio público)
-const book = {set: null, names: new Map(), v: 0};
+const book = {set: null, names: new Map(), v: 0, entries: null, pfx: new Map()};
 const bkMemo = new WeakMap();
 function buildBook(txt){
-  const set = new Set(), names = new Map();
+  const set = new Set(), names = new Map(), entries = [], pfx = new Map();
   txt.split('\n').forEach(line => {
     const c = line.replace(/\r/g, '').split('\t');
     if (c.length < 3 || c[0] === 'eco') return;
     const toks = c[2].replace(/\d+\.+/g, ' ').split(/\s+/).filter(Boolean).map(normSan);
     if (!toks.length) return;
     let key = '';
-    toks.forEach((t, k) => { key += (k ? ' ' : '') + t; set.add(key); });
-    names.set(key, c[1]);
+    toks.forEach((t, k) => { key += (k ? ' ' : '') + t; set.add(key); if (!pfx.has(key)) pfx.set(key, c[1]); });
+      names.set(key, c[1]);
+      entries.push({i: entries.length, eco: c[0], name: c[1], toks: toks});
   });
-  if (set.size > 100){ book.set = set; book.names = names; book.v++; return true; }
+  if (set.size > 100){ book.set = set; book.names = names; book.entries = entries; book.pfx = pfx; book.v++; return true; }
   return false;
 }
 async function loadBook(){
@@ -651,7 +765,7 @@ async function loadBook(){
     }catch(e){}
   }
 }
-function afterBook(){ if (state.fens.length) renderAll(); }
+function afterBook(){ if (state.fens.length) renderAll(); renderAbe(); }
 function bookN(L){
   if (!book.set) return 0;
   const m = bkMemo.get(L.moves);
@@ -1176,9 +1290,9 @@ function renderArrows(){
     if (e && e.best) svg += arrowSvg(e.best.slice(0,2), e.best.slice(2,4), '#4da3ff');
   }
   if (state.train && state.train.hintArrow && !state.train.free){
-      const u = state.train.pz.jogadas[state.train.idx];
-      if (u) svg += arrowSvg(u.slice(0, 2), u.slice(2, 4), '#4da3ff');
-    }
+        const u = trainExpected(state.train);
+        if (u) svg += arrowSvg(u.slice(0, 2), u.slice(2, 4), '#4da3ff');
+      }
     $('#arrows').innerHTML = svg;
 }
 function renderEvalBar(){
@@ -1573,7 +1687,8 @@ async function loadGame(pgn, opts){
     await chessReady;
   try{ await engineReady; }catch(e){}
   pgn = normalizePgn(pgn);
-  const c = new Chess();
+    try{ await hist.ready; }catch(e){}
+    const c = new Chess();
   if (!c.load_pgn(pgn, {sloppy: true})) throw new Error('Não consegui ler esse PGN.');
   const h = c.header();
   if (/960|fischer/i.test(h.Variant || '')) throw new Error('Xadrez 960 (Fischer Random) não é suportado.');
@@ -1586,31 +1701,42 @@ async function loadGame(pgn, opts){
   state.main = null; state.varBase = 0;
   state.fens = fens; state.moves = moves; state.headers = h;
   state.pgn = pgn; state.me = detectMe(h, opts); state.hid = histIdOf(moves, h); state.saved = false;
-    state.spent = +opts.took || 0; state.engLabel = opts.engLabel || '';
+    state.spent = 0; state.engLabel = ''; state.anaMeta = null; cmp.open = false;
   state.evals = new Array(fens.length).fill(null);
   state.cache.clear(); state.pending.clear();
   state.ply = 0; state.showHint = false; clearSel(); hidePromo(); clearDraw(); hideEndMsg(); state.endKey = '';
   state.flip = state.me === 'b';
   state.key = hash(moves.map(m => m.from + m.to + (m.promotion || '')).join(''));
-  const hv = opts.evals && opts.evals.length === fens.length ? opts.evals : null;
-  let depth = +$('#depth').value;
-  if (hv && opts.depth){
-    depth = opts.depth;
-    if ([...$('#depth').options].some(o => +o.value === depth)) $('#depth').value = String(depth);
-  }
-  state.depth = depth;
-  const cached = hv || readCache(state.key, depth);
-  if (cached){ state.evals = cached.slice(); seedCache(state); }
-
-  $('#viewer').hidden = false;
+  let ana = (opts.ana && opts.ana.evals && opts.ana.evals.length === fens.length) ? opts.ana : null;
+    let depth = +$('#depth').value;
+    if (ana){
+      depth = ana.depth;
+      if ([...$('#depth').options].some(o => +o.value === depth)) $('#depth').value = String(depth);
+    } else {
+      const cand = recAna(savedFor(state.hid), anaKey(curEngId(), depth));     // mesma partida, mesmo motor e profundidade: reaproveita
+      if (cand && cand.evals.length === fens.length) ana = cand;
+    }
+    state.depth = depth;
+    let cached = null, fromSaved = false;
+    if (ana){
+      cached = ana.evals; fromSaved = true;
+      state.anaMeta = metaOf(ana); state.spent = ana.took || 0; state.engLabel = ana.engLabel || '';
+    } else {
+      cached = readCache(state.key, depth);
+      if (cached) state.anaMeta = curMeta(depth);
+    }
+    state.saved = fromSaved;
+    if (cached){ state.evals = cached.slice(); seedCache(state); }
+    $('#viewer').hidden = false;
   $('#gTitle').textContent = (h.White || 'Brancas') + ' x ' + (h.Black || 'Pretas');
   $('#gSub').textContent = [h.Date && h.Date !== '????.??.??' ? h.Date.replace(/\./g, '/') : '', h.Result || '', moves.length + ' lances'].filter(Boolean).join(' · ');
   renderAll();
   updateProgress();
   $('#viewer').scrollIntoView({behavior:'smooth', block:'start'});
-  if (!cached || cached.some(x => !x)) runAnalysis(); else saveHistory();
+  if (!cached || cached.some(x => !x)) runAnalysis(); else if (!fromSaved) saveHistory();
+    renderCompare();
 }
-function cacheKey(key, depth){ return 'ana:' + (engine.legacy ? 'sf10' : 'sf19') + ':' + key + ':' + depth; }
+function cacheKey(key, depth){ return 'ana2:' + curEngId() + ':' + key + ':' + depth; }
 function readCache(key, depth){
   try{
     const raw = localStorage.getItem(cacheKey(key, depth));
@@ -1667,6 +1793,142 @@ function writeCache(){
     }
     if (lk !== awakeOn){ awakeOn = lk; keepAwake(lk); }
   }
+  // ------------------------------------------------------------ varias analises por partida (motor + profundidade)
+  // identidade do motor: "Stockfish 19 Lite WASM Multithreaded" e "Stockfish 19 Lite WASM" sao o mesmo motor; "Stockfish 10" e outro
+  function engId(name, legacy){ return legacy ? 'sf10' : String(name || 'Stockfish 19 Lite WASM').toLowerCase().replace(/multithreaded/g, '').replace(/\s+/g, ' ').trim().slice(0, 60); }
+  function curEngId(){ return engId(engine.name, engine.legacy); }
+  function anaKey(eng, depth){ return eng + '|' + depth; }
+  function engShort(a){
+    if (a.engine === 'sf10') return 'SF10';
+    const m = /stockfish\s+(\d+)\s*(lite)?/i.exec(a.engineName || '');
+    return m ? 'SF' + m[1] + (m[2] ? ' Lite' : '') : 'Stockfish';
+  }
+  function anaRank(a){ return (a.engine === 'sf10' ? 0 : 1000) + (+a.depth || 0); }
+  function anaLabel(a){ return engShort(a) + ' · prof. ' + a.depth + (a.took ? ' · ' + fmtDur(a.took) : ''); }
+  function anaSorted(r){ return r.analyses.slice().sort((a, b) => (anaRank(b) - anaRank(a)) || ((b.savedAt || 0) - (a.savedAt || 0))); }
+  function recBest(r){ return anaSorted(r)[0]; }
+  function recAna(r, key){ return r && r.analyses ? r.analyses.find(a => a.key === key) || null : null; }
+  function metaOf(a){ return {key: a.key, engine: a.engine, engineName: a.engineName || '', depth: a.depth, engLabel: a.engLabel || ''}; }
+  function curMeta(depth){
+    const eng = curEngId();
+    return {key: anaKey(eng, depth), engine: eng, engineName: engine.legacy ? '' : (engine.name || ''), depth: depth, engLabel: engLabel()};
+  }
+  // partidas salvas por versoes antigas tinham uma analise so, nos campos da propria partida
+  function normRec(r){
+    if (Array.isArray(r.analyses)) return r;
+    const eng = r.engine === 'sf10' ? 'sf10' : engId(r.engineName, false);
+    r.analyses = [{key: anaKey(eng, r.depth), engine: eng, engineName: r.engineName || '', depth: r.depth, engLabel: r.engLabel || '',
+      took: r.took || 0, acc: r.acc || null, evals: r.evals, savedAt: r.savedAt || 0}];
+    delete r.evals; delete r.depth; delete r.engine; delete r.engineName; delete r.acc; delete r.took; delete r.engLabel;
+    return r;
+  }
+  function savedFor(hid){ return hid ? hist.recs.get(hid) || null : null; }
+  function renderAnaRow(){
+    const row = $('#anaRow'); if (!row) return;
+    const rec = state.train ? null : savedFor(state.hid);
+    const list = rec ? anaSorted(rec) : [];
+    row.hidden = list.length < 2;
+    const sel = $('#anaSel');
+    const cur = state.anaMeta && list.some(a => a.key === state.anaMeta.key) ? state.anaMeta.key : '';
+    const sig = list.map(a => a.key + '~' + a.took).join(',') + '|' + cur;
+    if (sel.dataset.sig !== sig){
+      sel.innerHTML = (cur ? '' : '<option value="">Análise atual (não salva)</option>') + list.map(a => '<option value="' + esc(a.key) + '">' + esc(anaLabel(a)) + '</option>').join('');
+      sel.value = cur; sel.dataset.sig = sig;
+    }
+    sel.disabled = !!state.analyzing;
+    $('#btnCmp').disabled = !!state.analyzing || list.length < 2;
+  }
+  function selectAnalysis(key){
+    if (!key || state.analyzing || state.train) return;
+    const rec = savedFor(state.hid), a = recAna(rec, key);
+    if (!a) return;
+    exitVariation();
+    if (a.evals.length !== state.fens.length) return;
+    state.cache.clear(); state.pending.clear();
+    state.evals = a.evals.slice(); seedCache(state);
+    state.depth = a.depth; state.anaMeta = metaOf(a); state.spent = a.took || 0; state.engLabel = a.engLabel || ''; state.saved = true;
+    if ([...$('#depth').options].some(o => +o.value === a.depth)) $('#depth').value = String(a.depth);
+    renderAll(); updateProgress(); renderCompare();
+  }
+  $('#anaSel').addEventListener('change', e => selectAnalysis(e.target.value));
+  // ---- comparar duas analises da mesma partida
+  const cmp = {open: false, a: '', b: '', all: false};
+  function cmpCounts(L, bn){
+    const c = {w: {}, b: {}};
+    CLS_ORDER.forEach(k => { c.w[k] = 0; c.b[k] = 0; });
+    L.moves.forEach((m, i) => { const inf = moveInfoOf(L, i, bn); if (inf) c[m.color][inf.cls]++; });
+    return c;
+  }
+  function cmpData(A, B){
+    const M = ML(), bn = bookN(M);
+    const LA = {fens: M.fens, moves: M.moves, evals: A.evals}, LB = {fens: M.fens, moves: M.moves, evals: B.evals};
+    const rows = [], bestOnly = [];
+    for (let i = 0; i < M.moves.length; i++){
+      const ia = moveInfoOf(LA, i, bn), ib = moveInfoOf(LB, i, bn);
+      if (!ia || !ib) continue;
+      const bestA = A.evals[i].best || '', bestB = B.evals[i].best || '';
+      const row = {i: i, ia: ia, ib: ib, bestA: bestA, bestB: bestB, sev: Math.abs(CLS_ORDER.indexOf(ia.cls) - CLS_ORDER.indexOf(ib.cls))};
+      if (ia.cls !== ib.cls) rows.push(row);
+      else if (bestA && bestB && bestA !== bestB) bestOnly.push(row);
+    }
+    rows.sort((x, y) => (y.sev - x.sev) || (x.i - y.i));
+    return {M: M, rows: rows, bestOnly: bestOnly, ca: cmpCounts(LA, bn), cb: cmpCounts(LB, bn), accA: gameAccuracy(LA), accB: gameAccuracy(LB)};
+  }
+  function renderCompare(){
+    const card = $('#cmpCard'); if (!card) return;
+    const rec = state.train ? null : savedFor(state.hid);
+    const list = rec ? anaSorted(rec) : [];
+    if (!cmp.open || list.length < 2){ card.hidden = true; return; }
+    card.hidden = false;
+    if (!list.some(x => x.key === cmp.a)) cmp.a = state.anaMeta && list.some(x => x.key === state.anaMeta.key) ? state.anaMeta.key : list[0].key;
+    if (!list.some(x => x.key === cmp.b) || cmp.b === cmp.a) cmp.b = (list.find(x => x.key !== cmp.a) || list[0]).key;
+    const opts = list.map(a => '<option value="' + esc(a.key) + '">' + esc(anaLabel(a)) + '</option>').join('');
+    const sa = $('#cmpA'), sb = $('#cmpB');
+    sa.innerHTML = opts; sb.innerHTML = opts; sa.value = cmp.a; sb.value = cmp.b;
+    const A = recAna(rec, cmp.a), B = recAna(rec, cmp.b);
+    if (!A || !B || A.evals.length !== state.fens.length && !state.main || A.evals.length !== ML().fens.length || B.evals.length !== ML().fens.length){
+      $('#cmpBody').innerHTML = '<div class="muted" style="margin-top:8px">Não consegui comparar estas duas análises.</div>'; return;
+    }
+    const D = cmpData(A, B), h = state.headers;
+    const nW = esc(h.White || 'Brancas'), nB = esc(h.Black || 'Pretas');
+    const pc = v => v === null || v === undefined ? '-' : v.toFixed(1).replace('.', ',') + '%';
+    let t = '<table class="cmptbl"><tr><th></th><th colspan="2">' + nW + '</th><th colspan="2">' + nB + '</th></tr><tr><th></th><th>A</th><th>B</th><th>A</th><th>B</th></tr>';
+    const cell = (x, y) => '<td' + (x !== y ? ' class="chg"' : '') + '>' + x + '</td><td' + (x !== y ? ' class="chg"' : '') + '>' + y + '</td>';
+    t += '<tr><td><strong>Precisão</strong></td>' + cell(pc(D.accA && D.accA.w), pc(D.accB && D.accB.w)) + cell(pc(D.accA && D.accA.b), pc(D.accB && D.accB.b)) + '</tr>';
+    CLS_ORDER.forEach(k => {
+      t += '<tr><td><span class="cdot" style="background:' + CLS[k].color + '"></span>' + CLS[k].label + '</td>' + cell(D.ca.w[k], D.cb.w[k]) + cell(D.ca.b[k], D.cb.b[k]) + '</tr>';
+    });
+    t += '</table>';
+    const showRows = D.rows.concat(cmp.all ? D.bestOnly : []);
+    const shown = showRows.slice(0, 80);
+    let body = t + '<div class="muted" style="margin-top:10px">' + D.rows.length + ' lance(s) com classificação diferente' +
+      (D.bestOnly.length ? ' · ' + D.bestOnly.length + ' com o mesmo resultado mas outro melhor lance' : '') + '.</div>';
+    if (D.bestOnly.length) body += '<label class="marks muted" style="margin-top:6px"><input type="checkbox" id="cmpAll"' + (cmp.all ? ' checked' : '') + '> Mostrar também os de mesma classificação</label>';
+    body += '<div class="cmplist">' + shown.map(r => {
+      const m = D.M.moves[r.i], num = Math.floor(r.i / 2) + 1 + (m.color === 'w' ? '.' : '...');
+      const sA = r.bestA ? uciToSan(D.M.fens[r.i], r.bestA) : '', sB = r.bestB ? uciToSan(D.M.fens[r.i], r.bestB) : '';
+      const bestTxt = sA === sB ? 'Melhor: ' + esc(sA) : 'Melhor: A ' + esc(sA) + ' · B ' + esc(sB);
+      return '<button class="cmprow" data-ply="' + (r.i + 1) + '"><span class="cmpmv">' + num + ' ' + esc(m.san) + '</span>' +
+        '<span class="cmpcls"><span style="color:' + CLS[r.ia.cls].color + '">' + CLS[r.ia.cls].label + '</span> &rarr; <span style="color:' + CLS[r.ib.cls].color + '">' + CLS[r.ib.cls].label + '</span></span>' +
+        '<span class="cmpmeta">' + bestTxt + ' · avaliação depois do lance: A ' + fmtEval(A.evals[r.i + 1]) + ' · B ' + fmtEval(B.evals[r.i + 1]) + '</span></button>';
+    }).join('') + '</div>';
+    if (showRows.length > shown.length) body += '<div class="muted" style="margin-top:6px">Mostrando 80 de ' + showRows.length + '.</div>';
+    if (!showRows.length) body += '<div class="muted" style="margin-top:8px">As duas análises classificaram todos os lances do mesmo jeito.</div>';
+    $('#cmpBody').innerHTML = body;
+  }
+  $('#btnCmp').onclick = () => {
+    cmp.open = !cmp.open; renderCompare();
+    if (cmp.open){ try{ $('#cmpCard').scrollIntoView({behavior: 'smooth', block: 'nearest'}); }catch(e){} }
+  };
+  $('#cmpClose').onclick = () => { cmp.open = false; renderCompare(); };
+  $('#cmpA').addEventListener('change', e => { cmp.a = e.target.value; renderCompare(); });
+  $('#cmpB').addEventListener('change', e => { cmp.b = e.target.value; renderCompare(); });
+  $('#cmpCard').addEventListener('change', e => { if (e.target.id === 'cmpAll'){ cmp.all = !!e.target.checked; renderCompare(); } });
+  $('#cmpBody').addEventListener('click', e => {
+    const b = e.target.closest('[data-ply]'); if (!b || state.train) return;
+    exitVariation(); goto(+b.dataset.ply, true);
+    try{ $('#boardbox').scrollIntoView({behavior: 'smooth', block: 'nearest'}); }catch(err){}
+  });
   function updateProgress(){
   const L = ML();
   const total = L.fens.length;
@@ -1684,7 +1946,8 @@ function writeCache(){
   $('#bStop').hidden = !state.analyzing;
     $('#bAnalyze').hidden = state.analyzing;
     syncLock();
-  $('#bAnalyze').textContent = complete ? 'Reanalisar' : done ? 'Continuar' : 'Analisar';
+    $('#bAnalyze').textContent = complete ? 'Reanalisar' : done ? 'Continuar' : 'Analisar';
+    renderAnaRow();
 }
 function stopAnalysis(){
   if (state.analyzing){ state.spent += Date.now() - state.runT0; runSeq++; state.analyzing = false; engine.stop('main'); }
@@ -1697,7 +1960,7 @@ $('#bAnalyze').onclick = () => {
     exitVariation();
     state.cache.clear(); state.pending.clear();
     state.evals = new Array(state.fens.length).fill(null);
-    state.depth = d; state.saved = false; state.spent = 0; state.engLabel = ''; state.forceSave = true;
+    state.depth = d; state.saved = false; state.spent = 0; state.engLabel = ''; state.anaMeta = null;
     renderAll();
   }
   runAnalysis();
@@ -1732,20 +1995,27 @@ async function runAnalysis(){
     if (now - lastPaint > 400){ renderAll(); lastPaint = now; }
   }
   state.spent += Date.now() - state.runT0; state.analyzing = false;
-    if (me.every(Boolean)){ state.engLabel = engLabel(); writeCache(); }
+    if (me.every(Boolean)){ state.engLabel = engLabel(); state.anaMeta = curMeta(state.depth); writeCache(); }
     renderAll(); updateProgress();
     if (me.every(Boolean)) saveHistory();
 }
 
 // ------------------------------------------------------------ fontes de partidas
-$$('.tabs button').forEach(b => b.onclick = () => {
-  setCollapsed(false);
-    $$('.tabs button').forEach(x => x.classList.toggle('on', x === b));
-  ['cc','pgn','file','hist','fin'].forEach(t => $('#tab-' + t).hidden = (t !== b.dataset.tab));
-    if (b.dataset.tab === 'hist') renderHistory();
-    if (b.dataset.tab === 'fin') renderFin();
-});
-function msg(t, isErr){ const el = $('#srcMsg'); el.textContent = t; el.className = isErr ? 'err' : 'muted'; }
+function showMain(m){
+    setCollapsed(false);
+    $$('#mainTabs button').forEach(x => x.classList.toggle('on', x.dataset.main === m));
+    $('#pane-ana').hidden = (m !== 'ana'); $('#tab-abe').hidden = (m !== 'abe'); $('#tab-fin').hidden = (m !== 'fin');
+    if (m === 'abe') renderAbe();
+    if (m === 'fin') renderFin();
+  }
+  function showSub(t){
+    $$('#subTabs button').forEach(x => x.classList.toggle('on', x.dataset.tab === t));
+    ['cc', 'pgn', 'file', 'hist'].forEach(k => $('#tab-' + k).hidden = (k !== t));
+    if (t === 'hist') renderHistory();
+  }
+  $$('#mainTabs button').forEach(b => b.onclick = () => showMain(b.dataset.main));
+  $$('#subTabs button').forEach(b => b.onclick = () => showSub(b.dataset.tab));
+  function msg(t, isErr){ const el = $('#srcMsg'); el.textContent = t; el.className = isErr ? 'err' : 'muted'; }
 
 function normalizePgn(t){
     // o chess.js separa cabecalho e lances por uma linha em branco; o PGN do app do Chess.com vem sem ela
@@ -1879,17 +2149,25 @@ $('#btnSw').onclick = () => {
     if (!w) $('#coiInfo').textContent = 'Não consegui salvar o arquivo.';
   };
   $('#depth').addEventListener('change', () => {
-    if (!state.fens.length || state.analyzing || state.train) return;
-  exitVariation();
-  const d = +$('#depth').value;
-  const cached = readCache(state.key, d);
-    state.depth = d; state.spent = 0; state.engLabel = '';
-  state.cache.clear(); state.pending.clear();
-  state.evals = cached || new Array(state.fens.length).fill(null);
-  seedCache(state);
-  renderAll(); updateProgress();
-});
-$('#btnCopy').onclick = async () => {
+      if (!state.fens.length || state.analyzing || state.train) return;
+      exitVariation();
+      const d = +$('#depth').value;
+      state.depth = d; state.spent = 0; state.engLabel = ''; state.anaMeta = null; state.saved = false;
+      state.cache.clear(); state.pending.clear();
+      let ev = null, fromSaved = false;
+      const sv = recAna(savedFor(state.hid), anaKey(curEngId(), d));      // ja existe uma analise salva dessa profundidade?
+      if (sv && sv.evals.length === state.fens.length){
+        ev = sv.evals.slice(); fromSaved = true; state.anaMeta = metaOf(sv); state.spent = sv.took || 0; state.engLabel = sv.engLabel || ''; state.saved = true;
+      } else {
+        const c = readCache(state.key, d);
+        if (c){ ev = c; state.anaMeta = curMeta(d); }
+      }
+      state.evals = ev || new Array(state.fens.length).fill(null);
+      seedCache(state);
+      renderAll(); updateProgress(); renderCompare();
+      if (ev && !fromSaved && ev.every(Boolean)) saveHistory();
+    });
+    $('#btnCopy').onclick = async () => {
   const L = ML();
   if (!L.fens.length) return;
   const bn = bookN(L), h = state.headers;
@@ -1913,17 +2191,18 @@ $('#btnCopy').onclick = async () => {
 
 // ------------------------------------------------------------ histórico local (IndexedDB)
 const hist = {recs: new Map(), db: null, ok: false, ready: null, checked: false};
-const HIST_FORMAT = 1;
+const HIST_FORMAT = 2;
 const HDR_KEEP = ['White','Black','WhiteElo','BlackElo','Date','UTCDate','UTCTime','Result','TimeControl'];
 function histOpen(){
   return new Promise(res => {
     try{
       if (!window.indexedDB){ res(null); return; }
-      const rq = indexedDB.open('analisador-xadrez', 2);
+      const rq = indexedDB.open('analisador-xadrez', 3);
         rq.onupgradeneeded = () => {
           const db = rq.result;
           if (!db.objectStoreNames.contains('games')) db.createObjectStore('games', {keyPath: 'id'});
           if (!db.objectStoreNames.contains('puzzles')) db.createObjectStore('puzzles', {keyPath: 'id'});
+            if (!db.objectStoreNames.contains('openings')) db.createObjectStore('openings', {keyPath: 'id'});
         };
       rq.onsuccess = () => res(rq.result);
       rq.onerror = () => res(null);
@@ -1938,22 +2217,29 @@ function histLoad(){
       await new Promise(res => {
         try{
           const rq = hist.db.transaction('games', 'readonly').objectStore('games').getAll();
-          rq.onsuccess = () => { (rq.result || []).forEach(r => hist.recs.set(r.id, r)); res(); };
-          rq.onerror = () => res();
-        }catch(e){ res(); }
-      });
-      await new Promise(res => {
-          try{
-            const rq = hist.db.transaction('puzzles', 'readonly').objectStore('puzzles').getAll();
+          rq.onsuccess = () => { (rq.result || []).forEach(r => hist.recs.set(r.id, normRec(r))); res(); };
+            rq.onerror = () => res();
+          }catch(e){ res(); }
+        });
+        await new Promise(res => {
+            try{
+              const rq = hist.db.transaction('puzzles', 'readonly').objectStore('puzzles').getAll();
             rq.onsuccess = () => { (rq.result || []).forEach(r => { if (r.id === '__meta') pz.meta = r; else pz.recs.set(r.id, r); }); res(); };
             rq.onerror = () => res();
           }catch(e){ res(); }
         });
-        try{ if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); }catch(e){}
+        await new Promise(res => {
+            try{
+              const rq = hist.db.transaction('openings', 'readonly').objectStore('openings').getAll();
+              rq.onsuccess = () => { (rq.result || []).forEach(r => ot.recs.set(r.id, r)); res(); };
+              rq.onerror = () => res();
+            }catch(e){ res(); }
+          });
+          try{ if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); }catch(e){}
     }
     hist.ok = !!hist.db; hist.checked = true;
-      renderHistory(); renderFin();
-  })();
+      renderHistory(); renderFin(); renderAbe();
+    })();
 }
 function histTx(fn){
   return new Promise(res => {
@@ -1968,7 +2254,6 @@ function histTx(fn){
 }
 function histPutMany(recs){ recs.forEach(r => hist.recs.set(r.id, r)); return histTx(st => recs.forEach(r => st.put(r))); }
 function histDelete(id){ hist.recs.delete(id); return histTx(st => st.delete(id)); }
-function engRank(r){ return (r.engine === 'sf19' ? 1000 : 0) + (+r.depth || 0); }
 function histIdOf(moves, h){
   return hash(moves.map(m => m.from + m.to + (m.promotion || '')).join('')) + '_' +
          hash((h.White || '') + '|' + (h.Black || '') + '|' + (h.UTCDate || h.Date || '') + (h.UTCTime || ''));
@@ -2009,35 +2294,35 @@ function fmtDur(ms){
   function tookNote(){ return state.spent > 0 ? ' em ' + fmtDur(state.spent) + (state.engLabel ? ' com ' + state.engLabel : '') : ''; }
   function savedNote(){ return state.saved ? (hist.ok ? ' · salva no histórico' : ' · no histórico só nesta sessão') : ''; }
 async function saveHistory(){
-  const L = ML();
-  if (!state.pgn || !L.evals.length || !L.evals.every(Boolean)) return;
-  const gid = state.gameId;
-  await hist.ready;
-  if (gid !== state.gameId) return;
-  const h = state.headers, now = Date.now();
-  const eng = engine.legacy ? 'sf10' : 'sf19';
-  const ex = hist.recs.get(state.hid);
-  const probe = {engine: eng, depth: state.depth};
-  if (ex && (state.forceSave ? engRank(ex) > engRank(probe) : engRank(ex) >= engRank(probe))){
-    if (!ex.me && state.me){ ex.me = state.me; await histPutMany([ex]); }
-    state.saved = true; updateProgress(); renderHistory(); return;
+    const L = ML();
+    if (!state.pgn || !L.evals.length || !L.evals.every(Boolean)) return;
+    const gid = state.gameId;
+    await hist.ready;
+    if (gid !== state.gameId) return;
+    const meta = state.anaMeta || curMeta(state.depth), h = state.headers, now = Date.now();
+    const acc = gameAccuracy(L);
+    const a = {key: meta.key, engine: meta.engine, engineName: meta.engineName || '', depth: meta.depth, engLabel: meta.engLabel || state.engLabel || '',
+      took: Math.round(state.spent) || 0, acc: acc ? {w: acc.w, b: acc.b} : null, evals: L.evals.map(trimEval), savedAt: now};
+    let rec = savedFor(state.hid);
+    if (rec){
+      rec = normRec(rec);
+      const i = rec.analyses.findIndex(x => x.key === a.key);          // mesmo motor e mesma profundidade: substitui; qualquer outra: acrescenta
+      if (i >= 0) rec.analyses[i] = a; else rec.analyses.push(a);
+      if (!rec.me && state.me) rec.me = state.me;
+      rec.savedAt = now; rec.ver = 7;
+    } else {
+      const hh = {};
+      HDR_KEEP.forEach(k => { if (h[k]) hh[k] = h[k]; });
+      const g = gameTs(h, now);
+      rec = {id: state.hid, savedAt: now, ts: g.ts, hasTime: g.time, pgn: state.pgn, h: hh, me: state.me, n: L.moves.length, ver: 7, analyses: [a]};
+    }
+    state.anaMeta = metaOf(a);
+    const ok = await histPutMany([rec]);
+    if (gid !== state.gameId) { renderHistory(); return; }
+    state.saved = ok || !hist.db; updateProgress(); renderHistory(); renderCompare();
+    if (!ok && hist.db) hmsg('Não consegui gravar no armazenamento do navegador (cheio ou bloqueado). Use Exportar para guardar uma cópia.', true);
   }
-  const hh = {};
-  HDR_KEEP.forEach(k => { if (h[k]) hh[k] = h[k]; });
-  const g = gameTs(h, now), acc = gameAccuracy(L);
-  const evals = L.evals.map(trimEval);
-  const rec = {
-    id: state.hid, savedAt: now, ts: g.ts, hasTime: g.time, pgn: state.pgn, h: hh, me: state.me,
-    depth: state.depth, engine: eng, engineName: engine.name || '', n: L.moves.length,
-    acc: acc ? {w: acc.w, b: acc.b} : null, evals: evals, took: Math.round(state.spent) || 0, engLabel: state.engLabel || '', ver: 6
-  };
-  const ok = await histPutMany([rec]);
-    state.forceSave = false;
-  if (gid !== state.gameId) { renderHistory(); return; }
-  state.saved = ok || !hist.db; updateProgress(); renderHistory();
-  if (!ok && hist.db) hmsg('Não consegui gravar no armazenamento do navegador (cheio ou bloqueado). Use Exportar para guardar uma cópia.', true);
-}
-function outcomeOf(r){
+  function outcomeOf(r){
   const res = (r.h && r.h.Result) || '';
   if (res === '1/2-1/2') return {k: 'd', t: 'Empate'};
   if (res !== '1-0' && res !== '0-1') return {k: '', t: res};
@@ -2055,7 +2340,8 @@ function renderHistory(){
     return true;
   });
   $('#hInfo').textContent = !all.length ? '' : (list.length === all.length ? all.length + ' partida(s)' : list.length + ' de ' + all.length + ' partida(s)');
-  $('#hExport').disabled = !(all.length || pz.recs.size);
+  $('#hExport').disabled = !(all.length || pz.recs.size || ot.recs.size);
+    renderAnaRow();
   const box = $('#hList');
   if (!all.length){
     box.innerHTML = '<div class="muted">' + (hist.checked && !hist.ok ?
@@ -2066,17 +2352,17 @@ function renderHistory(){
   if (!list.length){ box.innerHTML = '<div class="muted">Nenhuma partida com esse filtro.</div>'; return; }
   const pc = v => (v === null || v === undefined) ? '' : v.toFixed(1).replace('.', ',') + '%';
   box.innerHTML = list.map(r => {
-    const o = outcomeOf(r), h = r.h || {};
+    const o = outcomeOf(r), h = r.h || {}, best = recBest(r);
     let label, accTag = '';
     if (r.me){
       const opp = r.me === 'w' ? h.Black : h.White, oe = r.me === 'w' ? h.BlackElo : h.WhiteElo;
       label = (r.me === 'w' ? 'Brancas' : 'Pretas') + ' vs ' + (opp || '?') + (oe && oe !== '?' ? ' (' + oe + ')' : '');
-      if (r.acc) accTag = 'Você ' + pc(r.acc[r.me]) + ' · adv. ' + pc(r.acc[r.me === 'w' ? 'b' : 'w']);
+      if (best.acc) accTag = 'Você ' + pc(best.acc[r.me]) + ' · adv. ' + pc(best.acc[r.me === 'w' ? 'b' : 'w']);
     } else {
       label = (h.White || '?') + ' x ' + (h.Black || '?');
-      if (r.acc) accTag = 'Precisão ' + pc(r.acc.w) + ' / ' + pc(r.acc.b);
+      if (best.acc) accTag = 'Precisão ' + pc(best.acc.w) + ' / ' + pc(best.acc.b);
     }
-    const tags = [accTag, 'prof. ' + r.depth + (r.engine === 'sf10' ? ' (SF10)' : ''), r.n + ' lances', fmtControl(h.TimeControl), r.took ? 'análise ' + fmtDur(r.took) : ''].filter(Boolean);
+    const tags = [accTag, r.n + ' lances', fmtControl(h.TimeControl)].filter(Boolean);
     let date = '';
     if (r.hasTime){ const d = new Date(r.ts); date = d.toLocaleDateString('pt-BR') + ' ' + d.toLocaleTimeString('pt-BR', {hour: '2-digit', minute: '2-digit'}); }
     else if (h.Date && h.Date !== '????.??.??') date = h.Date.split('.').reverse().join('/');
@@ -2084,18 +2370,20 @@ function renderHistory(){
       '<span class="res ' + o.k + '">' + esc(o.t) + '</span><span class="grow">' + esc(label) + '</span>' +
       tags.map(t => '<span class="tag">' + esc(t) + '</span>').join('') +
       '<span class="muted">' + esc(date) + '</span>' +
-      '<button class="x" data-del="' + esc(r.id) + '" title="Apagar esta partida do histórico">Apagar</button></div>';
+      '<button class="x" data-del="' + esc(r.id) + '" title="Apagar esta partida do histórico">Apagar</button>' +
+        '<div class="anas">' + anaSorted(r).map(a => '<button class="tag anachip" data-ana="' + esc(a.key) + '" title="Abrir esta análise">' + esc(anaLabel(a)) + '</button>').join('') + '</div></div>';
   }).join('');
 }
-async function openHistory(id){
-  const r = hist.recs.get(id); if (!r) return;
-  try{
-    msg('Carregando partida...');
-    await loadGame(r.pgn, {me: r.me, evals: r.evals, depth: r.depth, took: r.took, engLabel: r.engLabel});
-    msg('');
-  }catch(e){ msg(e.message, true); }
-}
-$('#hList').addEventListener('click', async e => {
+async function openHistory(id, key){
+    const r = hist.recs.get(id); if (!r) return;
+    const a = key ? recAna(r, key) : recBest(r);
+    try{
+      msg('Carregando partida...');
+      await loadGame(r.pgn, {me: r.me, ana: a});
+      msg('');
+    }catch(e){ msg(e.message, true); }
+  }
+  $('#hList').addEventListener('click', async e => {
   const del = e.target.closest('[data-del]');
   if (del){
     e.stopPropagation();
@@ -2106,14 +2394,16 @@ $('#hList').addEventListener('click', async e => {
     renderHistory(); hmsg('Partida apagada do histórico.');
     return;
   }
-  const it = e.target.closest('.hitem');
-  if (it) openHistory(it.dataset.id);
-});
+  const chip = e.target.closest('[data-ana]');
+    if (chip){ e.stopPropagation(); const row = chip.closest('.hitem'); if (row) openHistory(row.dataset.id, chip.dataset.ana); return; }
+    const it = e.target.closest('.hitem');
+    if (it) openHistory(it.dataset.id);
+  });
 $('#hList').addEventListener('keydown', e => {
   if (e.key !== 'Enter' && e.key !== ' ') return;
-  if (e.target.closest('[data-del]')) return;
-  const it = e.target.closest('.hitem');
-  if (it){ e.preventDefault(); openHistory(it.dataset.id); }
+  if (e.target.closest('[data-del],[data-ana]')) return;
+    const it = e.target.closest('.hitem');
+    if (it){ e.preventDefault(); openHistory(it.dataset.id); }
 });
 $('#hFilter').addEventListener('input', renderHistory);
 $('#hRes').addEventListener('change', renderHistory);
@@ -2121,65 +2411,83 @@ $('#hRes').addEventListener('change', renderHistory);
 $('#hExport').onclick = () => {
       const games = [...hist.recs.values()];
       const puzzles = [...pz.recs.values()].concat(pz.meta ? [pz.meta] : []);
-      if (!games.length && !puzzles.length) return hmsg('Não há nada para exportar ainda.', true);
-      const data = {app: 'analisador-xadrez', format: HIST_FORMAT, exportedAt: new Date().toISOString(), games: games, puzzles: puzzles};
+        const openings = [...ot.recs.values()];
+        if (!games.length && !puzzles.length && !openings.length) return hmsg('Não há nada para exportar ainda.', true);
+        const data = {app: 'analisador-xadrez', format: HIST_FORMAT, exportedAt: new Date().toISOString(), games: games, puzzles: puzzles, openings: openings};
       const d = new Date(), p2 = n => String(n).padStart(2, '0');
       const name = 'historico-xadrez-' + d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate()) + '.json';
       const where = saveText(name, 'application/json', JSON.stringify(data));
       if (!where) return hmsg('Não consegui salvar o arquivo de backup.', true);
-      hmsg(games.length + ' partida(s)' + (puzzles.length ? ' e ' + puzzles.filter(r => r.id !== '__meta').length + ' puzzle(s) de treino' : '') + ' exportada(s) para ' + where + '.');
+      const nP = puzzles.filter(r => r.id !== '__meta').length;
+        hmsg(games.length + ' partida(s)' + (nP ? ', ' + nP + ' puzzle(s) de treino' : '') + (openings.length ? ', ' + openings.length + ' treino(s) de abertura' : '') + ' exportada(s) para ' + where + '.');
     };
     $('#hImport').onclick = () => $('#hFile').click();
-function cleanRec(r){
-  if (!r || typeof r !== 'object' || typeof r.id !== 'string' || typeof r.pgn !== 'string' || !r.id || !r.pgn) return null;
-  if (!Array.isArray(r.evals) || r.evals.length < 2) return null;
-  const evals = [];
-  for (const e of r.evals){
-    if (!e || typeof e.cp !== 'number' || !isFinite(e.cp)) return null;
-    const o = {cp: e.cp, mate: (typeof e.mate === 'number' && isFinite(e.mate)) ? e.mate : null,
-               best: typeof e.best === 'string' ? e.best.slice(0, 5) : null,
-               pv: Array.isArray(e.pv) ? e.pv.filter(x => typeof x === 'string').slice(0, 6).map(x => x.slice(0, 5)) : []};
-    if (e.term === 'mate' || e.term === 'draw') o.term = e.term;
-    evals.push(o);
+function cleanAna(a){
+    if (!a || typeof a !== 'object' || !Array.isArray(a.evals) || a.evals.length < 2) return null;
+    const evals = [];
+    for (const e of a.evals){
+      if (!e || typeof e.cp !== 'number' || !isFinite(e.cp)) return null;
+      const o = {cp: e.cp, mate: (typeof e.mate === 'number' && isFinite(e.mate)) ? e.mate : null,
+                 best: typeof e.best === 'string' ? e.best.slice(0, 5) : null,
+                 pv: Array.isArray(e.pv) ? e.pv.filter(x => typeof x === 'string').slice(0, 6).map(x => x.slice(0, 5)) : []};
+      if (e.term === 'mate' || e.term === 'draw') o.term = e.term;
+      evals.push(o);
+    }
+    const depth = +a.depth;
+    if (!isFinite(depth) || depth < 1 || depth > 60) return null;
+    const engineName = typeof a.engineName === 'string' ? a.engineName.slice(0, 60) : '';
+    const eng = a.engine === 'sf10' ? 'sf10' : engId(engineName, false);
+    const acc = a.acc && typeof a.acc.w === 'number' && typeof a.acc.b === 'number' ? {w: a.acc.w, b: a.acc.b} : null;
+    return {key: anaKey(eng, Math.round(depth)), engine: eng, engineName: eng === 'sf10' ? '' : engineName, depth: Math.round(depth),
+      engLabel: typeof a.engLabel === 'string' ? a.engLabel.slice(0, 80) : '',
+      took: (typeof a.took === 'number' && isFinite(a.took) && a.took >= 0) ? a.took : 0, acc: acc, evals: evals, savedAt: +a.savedAt || Date.now()};
   }
-  const depth = +r.depth;
-  if (!isFinite(depth) || depth < 1 || depth > 60) return null;
-  const h = {};
-  HDR_KEEP.forEach(k => { if (r.h && typeof r.h[k] === 'string') h[k] = r.h[k].slice(0, 80); });
-  const now = Date.now();
-  const acc = r.acc && typeof r.acc.w === 'number' && typeof r.acc.b === 'number' ? {w: r.acc.w, b: r.acc.b} : null;
-  return {
-    id: r.id.slice(0, 80), savedAt: +r.savedAt || now, ts: +r.ts || +r.savedAt || now, hasTime: !!r.hasTime, pgn: r.pgn, h: h,
-    me: (r.me === 'w' || r.me === 'b') ? r.me : null, depth: depth, engine: r.engine === 'sf10' ? 'sf10' : 'sf19',
-    engineName: typeof r.engineName === 'string' ? r.engineName.slice(0, 60) : '', n: +r.n || (evals.length - 1),
-    acc: acc, evals: evals, ver: +r.ver || 1,
-      took: (typeof r.took === 'number' && isFinite(r.took) && r.took >= 0) ? r.took : 0,
-      engLabel: typeof r.engLabel === 'string' ? r.engLabel.slice(0, 80) : ''
-  };
-}
-$('#hFile').onchange = async e => {
+  function cleanRec(r){
+    if (!r || typeof r !== 'object' || typeof r.id !== 'string' || typeof r.pgn !== 'string' || !r.id || !r.pgn) return null;
+    const raw = Array.isArray(r.analyses) ? r.analyses : [r];       // backup antigo: a propria partida era a unica analise
+    const list = [];
+    raw.forEach(x => { const a = cleanAna(x); if (a) list.push(a); });
+    if (!list.length) return null;
+    const n0 = list[0].evals.length, analyses = [], seen = new Set();   // todas as analises de uma partida tem o mesmo numero de posicoes
+    list.forEach(a => { if (a.evals.length === n0 && !seen.has(a.key)){ seen.add(a.key); analyses.push(a); } });
+    const h = {};
+    HDR_KEEP.forEach(k => { if (r.h && typeof r.h[k] === 'string') h[k] = r.h[k].slice(0, 80); });
+    const now = Date.now();
+    return {id: r.id.slice(0, 80), savedAt: +r.savedAt || now, ts: +r.ts || +r.savedAt || now, hasTime: !!r.hasTime, pgn: r.pgn, h: h,
+      me: (r.me === 'w' || r.me === 'b') ? r.me : null, n: +r.n || (n0 - 1), ver: 7, analyses: analyses};
+  }
+  function mergeAnalyses(ex, r){        // acrescenta ao registro existente as analises que ele ainda nao tem
+    ex = normRec(ex);
+    const n0 = ex.analyses[0] ? ex.analyses[0].evals.length : 0;
+    let added = 0;
+    r.analyses.forEach(a => {
+      if (a.evals.length === n0 && !ex.analyses.some(x => x.key === a.key)){ ex.analyses.push(a); added++; }
+    });
+    return added;
+  }
+  $('#hFile').onchange = async e => {
     const f = e.target.files[0]; e.target.value = '';
     if (!f) return;
     await hist.ready;
     let data;
     try{ data = JSON.parse(await f.text()); }catch(err){ return hmsg('Esse arquivo não é um backup válido (JSON ilegível).', true); }
-    const hasG = !!data && Array.isArray(data.games), hasP = !!data && Array.isArray(data.puzzles);
-    if (!data || (!hasG && !hasP) || (data.app && data.app !== 'analisador-xadrez')) return hmsg('Esse arquivo não parece um backup do analisador.', true);
+    const hasG = !!data && Array.isArray(data.games), hasP = !!data && Array.isArray(data.puzzles), hasO = !!data && Array.isArray(data.openings);
+      if (!data || (!hasG && !hasP && !hasO) || (data.app && data.app !== 'analisador-xadrez')) return hmsg('Esse arquivo não parece um backup do analisador.', true);
     const games = hasG ? data.games : [];
     let added = 0, updated = 0, same = 0, bad = 0;
     const toPut = [];
     games.forEach(raw => {
-      const r = cleanRec(raw);
-      if (!r){ bad++; return; }
-      const ex = hist.recs.get(r.id);
-      if (!ex){ added++; toPut.push(r); }
-      else if (engRank(r) > engRank(ex)){ updated++; toPut.push(r); }
-      else {
-        same++;
-        if (!ex.me && r.me){ ex.me = r.me; toPut.push(ex); }
-      }
-    });
-    let ok = toPut.length ? await histPutMany(toPut) : true;
+        const r = cleanRec(raw);
+        if (!r){ bad++; return; }
+        const ex = hist.recs.get(r.id);
+        if (!ex){ added++; toPut.push(r); }
+        else if (mergeAnalyses(ex, r) > 0){ updated++; toPut.push(ex); }
+        else {
+          same++;
+          if (!ex.me && r.me){ ex.me = r.me; toPut.push(ex); }
+        }
+      });
+      let ok = toPut.length ? await histPutMany(toPut) : true;
     let pAdded = 0, pUpd = 0, pBad = 0;
     if (hasP){
       const pPut = [];
@@ -2193,10 +2501,24 @@ $('#hFile').onchange = async e => {
       });
       if (pPut.length) ok = (await pzSaveRecs(pPut)) && ok;
     }
-    renderHistory(); renderFin();
-    const parts = [added + ' nova(s)', updated + ' atualizada(s)', same + ' já existia(m)'];
+    let oAdded = 0, oUpd = 0, oBad = 0;
+      if (hasO){
+        const oPut = [];
+        data.openings.forEach(raw => {
+          const r = cleanOt(raw);
+          if (!r){ oBad++; return; }
+          const ex = ot.recs.get(r.id);
+          const mg = pzMerge(ex, r);
+          if (!ex){ oAdded++; oPut.push(mg.rec); }
+          else if (mg.changed){ oUpd++; oPut.push(mg.rec); }
+        });
+        if (oPut.length) ok = (await otSaveRecs(oPut)) && ok;
+      }
+      renderHistory(); renderFin(); renderAbe();
+      const parts = [added + ' nova(s)', updated + ' atualizada(s)', same + ' já existia(m)'];
     if (bad) parts.push(bad + ' inválida(s) ignorada(s)');
-    if (hasP) parts.push('treino: ' + pAdded + ' puzzle(s) novo(s), ' + pUpd + ' atualizado(s)' + (pBad ? ', ' + pBad + ' inválido(s) ignorado(s)' : ''));
+    if (hasO) parts.push('abertura: ' + oAdded + ' treino(s) novo(s), ' + oUpd + ' atualizado(s)' + (oBad ? ', ' + oBad + ' inválido(s) ignorado(s)' : ''));
+      if (hasP) parts.push('treino: ' + pAdded + ' puzzle(s) novo(s), ' + pUpd + ' atualizado(s)' + (pBad ? ', ' + pBad + ' inválido(s) ignorado(s)' : ''));
     const warn = !hist.db ? ' Atenção: sem armazenamento permanente neste navegador; vale só até fechar a página.' : (ok ? '' : ' Atenção: não consegui gravar tudo no navegador.');
     hmsg('Importação concluída: ' + parts.join(', ') + '.' + warn, !!warn && !!hist.db);
   };
@@ -2231,9 +2553,13 @@ $('#hFile').onchange = async e => {
     if (snd.on) playSound('move');
   };
 
-  // ------------------------------------------------------------ treino de finalização (puzzles de mate do Lichess, licença CC0)
-  const pz = {data: null, recs: new Map(), meta: null, loading: null, tried: false};
-  const TRAIN_DELAY = {first: 600, opp: 450, sol: 900};
+  // ------------------------------------------------------------ treinos: finalização (puzzles de mate do Lichess, CC0) e abertura (banco de aberturas do Lichess, CC0)
+  const pz = {data: null, recs: new Map(), meta: null, loading: null, tried: false, view: 0, todo: false, note: ''};
+  const ot = {recs: new Map(), q: '', color: 'w'};
+  try{ pz.todo = localStorage.getItem('pz:todo') === '1'; }catch(e){}
+  try{ if (localStorage.getItem('ot:color') === 'b') ot.color = 'b'; }catch(e){}
+  // sol0 = pausa antes do 1o lance da solucao; sol = pausa entre os lances da solucao
+  const TRAIN_DELAY = {first: 600, opp: 450, sol0: 1000, sol: 1600};
   const TRAIN_THEMES = {
     arabianMate: 'Mate árabe', backRankMate: 'Mate do corredor', smotheredMate: 'Mate sufocado', anastasiasMate: 'Mate de Anastácia',
     hookMate: 'Mate do gancho', doubleBishopMate: 'Mate dos dois bispos', dovetailMate: 'Mate rabo de andorinha', swallowstailMate: 'Mate rabo de andorinha',
@@ -2248,6 +2574,7 @@ $('#hFile').onchange = async e => {
   };
   const TRAIN_HIDDEN = {mate: 1, mateIn1: 1, mateIn2: 1, mateIn3: 1, mateIn4: 1, mateIn5: 1, short: 1, long: 1, veryLong: 1, oneMove: 1, master: 1, masterVsMaster: 1,
     superGM: 1, opening: 1, middlegame: 1, endgame: 1, crushing: 1, advantage: 1, equality: 1};
+  function goViewer(){ try{ $('#viewer').scrollIntoView({behavior: 'smooth', block: 'start'}); }catch(e){} }
 
   // ---- dados dos puzzles
   function pzNormalize(d){
@@ -2280,13 +2607,13 @@ $('#hFile').onchange = async e => {
     }catch(e){}
     return null;
   }
-  // ---- registros de treino (IndexedDB, store "puzzles")
-  function pzTx(fn){
+  // ---- registros de treino (IndexedDB: "puzzles" e "openings")
+  function dbTx(store, fn){
     return new Promise(res => {
-      if (!hist.db) return res(false);
+      if (!hist.db || !hist.db.objectStoreNames.contains(store)) return res(false);
       try{
-        const tx = hist.db.transaction('puzzles', 'readwrite');
-        fn(tx.objectStore('puzzles'));
+        const tx = hist.db.transaction(store, 'readwrite');
+        fn(tx.objectStore(store));
         tx.oncomplete = () => res(true);
         tx.onerror = tx.onabort = () => res(false);
       }catch(e){ res(false); }
@@ -2296,7 +2623,18 @@ $('#hFile').onchange = async e => {
   function pzRec(id){ return pz.recs.get(id) || {id: id, nivel: 0, tent: 0, prim: 0, resolv: 0, ultima: 0, hist: ''}; }
   function pzSaveRecs(recs){
     recs.forEach(r => { if (r.id === '__meta') pz.meta = r; else pz.recs.set(r.id, r); });
-    return pzTx(st => recs.forEach(r => st.put(r)));
+    return dbTx('puzzles', st => recs.forEach(r => st.put(r)));
+  }
+  function otSaveRecs(recs){
+    recs.forEach(r => ot.recs.set(r.id, r));
+    return dbTx('openings', st => recs.forEach(r => st.put(r)));
+  }
+  function pzState(id){
+    const r = pz.recs.get(id);
+    if (!r || r.tent < 1) return {k: 'none', t: 'Não feito', tent: 0};
+    if (r.prim > 0) return {k: 'first', t: 'De primeira', tent: r.tent};
+    if (r.resolv > 0) return {k: 'ok', t: 'Resolvido', tent: r.tent};
+    return {k: 'gave', t: 'Não resolvido', tent: r.tent};
   }
   function finStats(){
     if (!pz.data) return null;
@@ -2307,6 +2645,9 @@ $('#hFile').onchange = async e => {
     });
   }
   function fmtRange(n){ return n.rating_max === null ? n.rating_min + ' ou mais' : (n.rating_min <= 0 ? 'até ' + n.rating_max : n.rating_min + ' a ' + n.rating_max); }
+  function mateEm(p){ return Math.max(1, Math.floor(p.jogadas.length / 2)); }
+
+  // ---- aba Finalização: niveis e lista de puzzles de cada nivel
   function renderFin(){
     const box = $('#finLevels'); if (!box || $('#tab-fin').hidden) return;
     const st = $('#finStatus');
@@ -2322,20 +2663,53 @@ $('#hFile').onchange = async e => {
       return;
     }
     $('#finLoadRow').hidden = true;
-    const stats = finStats(), m = pzMeta();
-    const tot = stats.reduce((a, s) => a + s.total, 0), cl = stats.reduce((a, s) => a + s.clean, 0);
+    const lv = pz.view ? pz.data.niveis.find(n => n.id === pz.view) : null;
+    if (pz.view && !lv) pz.view = 0;
+    const m = pzMeta();
     st.className = 'muted';
-    st.textContent = tot + ' puzzles em ' + stats.length + ' níveis · resolvidos de primeira: ' + cl + '/' + tot + ' · sequência atual: ' + m.seq + ' (melhor: ' + m.best + ')';
+    if (lv){ renderFinList(lv, st, box, m); return; }
+    const stats = finStats();
+    const tot = stats.reduce((a, s) => a + s.total, 0), cl = stats.reduce((a, s) => a + s.clean, 0);
+    st.textContent = (pz.note ? pz.note + ' ' : '') + tot + ' puzzles em ' + stats.length + ' níveis · resolvidos de primeira: ' + cl + '/' + tot + ' · sequência atual: ' + m.seq + ' (melhor: ' + m.best + ')';
+    pz.note = '';
     box.innerHTML = stats.map(s => {
       const rate = s.tent ? Math.round(s.prim / s.tent * 100) + '%' : '-';
       return '<div class="finlvl"><div class="fl-main"><strong>' + esc(s.n.nome) + '</strong><span class="tag">rating ' + esc(fmtRange(s.n)) + '</span></div>' +
         '<div class="fl-stats muted">De primeira: <b>' + s.clean + '/' + s.total + '</b> · resolvidos: ' + s.any + '/' + s.total + ' · tentativas: ' + s.tent + ' · acerto de primeira: ' + rate + '</div>' +
-        '<button class="primary" data-lvl="' + s.n.id + '">Iniciar</button></div>';
-    }).join('') + '<div class="finlvl"><div class="fl-main"><strong>Qualquer nível</strong><span class="tag">sorteio</span></div><div class="fl-stats muted">Sorteia entre todos os puzzles, dando preferência aos que você ainda não resolveu de primeira.</div><button data-lvl="0">Iniciar</button></div>';
+        '<div class="fl-btns"><button class="primary" data-list="' + s.n.id + '">Ver lista</button><button data-lvl="' + s.n.id + '">Aleatório</button></div></div>';
+    }).join('') + '<div class="finlvl"><div class="fl-main"><strong>Qualquer nível</strong><span class="tag">sorteio</span></div><div class="fl-stats muted">Sorteia entre todos os puzzles, dando preferência aos que você ainda não resolveu de primeira.</div><div class="fl-btns"><button data-lvl="0">Aleatório</button></div></div>';
+  }
+  function renderFinList(lv, st, box, m){
+    const states = lv.puzzles.map(p => pzState(p.id));
+    const c = k => states.filter(s => s.k === k).length;
+    st.textContent = (pz.note ? pz.note + ' ' : '') + lv.nome + ': ' + c('first') + ' de primeira, ' + c('ok') + ' resolvidos com erro ou dica, ' + c('gave') + ' sem resolver, ' + c('none') + ' ainda não feitos · sequência atual: ' + m.seq + ' (melhor: ' + m.best + ')';
+    pz.note = '';
+    let rows = '';
+    lv.puzzles.forEach((p, i) => {
+      const s = states[i];
+      if (pz.todo && s.k === 'first') return;
+      rows += '<button class="pzrow" data-pz="' + esc(p.id) + '" title="Treinar este puzzle"><span class="pzn">#' + (i + 1) + '</span>' +
+        '<span class="pzm">Mate em ' + mateEm(p) + '</span><span class="chip ' + s.k + '">' + s.t + '</span>' +
+        '<span class="muted pzt">' + (s.tent ? s.tent + (s.tent === 1 ? ' tentativa' : ' tentativas') : 'sem tentativas') + '</span><span class="pzgo">Treinar</span></button>';
+    });
+    if (!rows) rows = '<div class="muted" style="margin-top:10px">Todos os puzzles deste nível já foram resolvidos de primeira.</div>';
+    box.innerHTML = '<div class="fhead"><button data-back="1">Voltar aos níveis</button><strong>' + esc(lv.nome) + '</strong><span class="tag">rating ' + esc(fmtRange(lv)) + '</span>' +
+      '<span class="grow"></span><label class="marks muted"><input type="checkbox" id="finTodo"' + (pz.todo ? ' checked' : '') + '> Mostrar só os que faltam</label>' +
+      '<button data-lvl="' + lv.id + '">Aleatório</button></div>' + rows;
   }
   function finMsg(t, isErr){ const el = $('#finStatus'); el.textContent = t; el.className = isErr ? 'err' : 'muted'; }
   $('#finLevels').addEventListener('click', e => {
-    const b = e.target.closest('button[data-lvl]'); if (b) trainStart(+b.dataset.lvl);
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.list){ pz.view = +b.dataset.list; renderFin(); return; }
+    if (b.dataset.back){ pz.view = 0; renderFin(); return; }
+    if (b.dataset.pz){ trainFromList(b.dataset.pz); return; }
+    if (b.dataset.lvl !== undefined) trainStart(+b.dataset.lvl);
+  });
+  $('#finLevels').addEventListener('change', e => {
+    if (e.target.id !== 'finTodo') return;
+    pz.todo = !!e.target.checked;
+    try{ localStorage.setItem('pz:todo', pz.todo ? '1' : '0'); }catch(err){}
+    renderFin();
   });
   $('#finLoad').onclick = () => $('#finFile').click();
   $('#finFile').onchange = async e => {
@@ -2357,7 +2731,7 @@ $('#hFile').onchange = async e => {
     return pool[Math.floor(Math.random() * pool.length)];
   }
 
-  // ---- sessão de treino
+  // ---- sessao de treino (comum a finalizacao e abertura)
   function trainCanMove(){
     const t = state.train;
     return !!(t && t.status === 'playing' && !t.busy && state.fens.length && sideToMove() === t.me);
@@ -2366,57 +2740,36 @@ $('#hFile').onchange = async e => {
   function trMsg(text, kind){ const el = $('#trMsg'); el.textContent = text; el.className = 'trmsg' + (kind ? ' ' + kind : ''); }
   function trainSnap(){
     return {fens: state.fens, moves: state.moves, evals: state.evals, headers: state.headers, ply: state.ply, flip: state.flip, main: state.main, varBase: state.varBase,
-      pgn: state.pgn, me: state.me, hid: state.hid, saved: state.saved, spent: state.spent, engLabel: state.engLabel, depth: state.depth, key: state.key,
-      shown: !$('#viewer').hidden};
+      pgn: state.pgn, me: state.me, hid: state.hid, saved: state.saved, spent: state.spent, engLabel: state.engLabel, depth: state.depth, key: state.key, anaMeta: state.anaMeta,
+        shown: !$('#viewer').hidden};
   }
   function trainReset(){
     const t = state.train; if (!t) return;
     t.tok++; try{ engine.stop('train'); }catch(e){}
     state.train = null; $('#viewer').classList.remove('training'); hideEndMsg(); state.endKey = '';
   }
-  async function trainStart(lvl){
-    if (!pz.data) return;
-    if (state.analyzing){ finMsg('Termine ou pare a análise antes de treinar: os dois usam o mesmo motor.', true); return; }
-    try{ await chessReady; }catch(e){ finMsg('A biblioteca de xadrez não carregou.', true); return; }
-    const prev = state.train ? state.train.pz.id : '';
-    const item = pzPick(lvl, prev);
-    if (!item || !trainBegin(item, lvl)) finMsg('Não consegui abrir esse puzzle. Tente de novo.', true);
-    else { try{ $('#viewer').scrollIntoView({behavior: 'smooth', block: 'start'}); }catch(e){} }
-  }
-  function trainBegin(item, lvl){
-    const p = item.p;
-    let c0;
-    try{ c0 = new Chess(p.fen); }catch(e){ return false; }
-    const f = p.jogadas[0];
-    const m0 = c0.move({from: f.slice(0, 2), to: f.slice(2, 4), promotion: f.length > 4 ? f[4] : undefined});
-    if (!m0) return false;
-    const me = c0.turn();
+  function trainSetup(t, startFen, me, hdr){
     const prev = state.train;
     if (prev){ prev.tok++; try{ engine.stop('train'); }catch(e){} }
-    const snap = prev ? prev.snap : trainSnap();
+    t.snap = prev ? prev.snap : trainSnap();
+    t.tok = (prev ? prev.tok : 0) + 1;
     state.gameId++;
     state.main = null; state.varBase = 0; state.pgn = ''; state.hid = ''; state.saved = false; state.me = me;
-    state.fens = [p.fen]; state.moves = []; state.evals = [null]; state.ply = 0; state.flip = (me === 'b');
-    state.headers = {White: me === 'w' ? 'Você' : 'Puzzle', Black: me === 'b' ? 'Você' : 'Puzzle'};
+    state.fens = [startFen]; state.moves = []; state.evals = [null]; state.ply = 0; state.flip = (me === 'b');
+    state.headers = hdr;
     state.showHint = false; clearSel(); hidePromo(); clearDraw(); hideEndMsg(); state.endKey = '';
-    const tok = (prev ? prev.tok : 0) + 1;
-    const t = {pz: p, lvl: lvl, nivel: item.n.id, me: me, idx: 1, need: Math.max(1, Math.ceil((p.jogadas.length - 1) / 2)), free: false,
-      errs: 0, hints: 0, usedSol: false, status: 'intro', busy: true, tok: tok, snap: snap, hintSq: null, hintArrow: false, recorded: false, sol: ''};
     state.train = t;
     $('#viewer').hidden = false; $('#viewer').classList.add('training');
-    trMsg('Observe o lance do adversário...', 'info');
-    renderAll();
-    setTimeout(() => {
-      if (state.train !== t || t.tok !== tok) return;
-      trainApply(p.jogadas[0]);
-      t.status = 'playing'; t.busy = false;
-      trainPrompt(); renderAll();
-    }, TRAIN_DELAY.first);
+  }
+  async function trainGate(say){
+    if (state.analyzing){ say('Termine ou pare a análise antes de treinar: os dois usam o mesmo motor.'); return false; }
+    try{ await chessReady; }catch(e){ say('A biblioteca de xadrez não carregou.'); return false; }
     return true;
   }
-  function trainPrompt(){
-    const t = state.train; if (!t) return;
-    trMsg('Sua vez (' + (t.me === 'w' ? 'brancas' : 'pretas') + '): dê mate em ' + t.need + (t.need > 1 ? ' lances.' : ' lance.'), 'info');
+  function trainExpected(t){
+    t = t || state.train; if (!t) return '';
+    if (t.kind === 'abe') return t.moves[t.idx] ? t.moves[t.idx].uci : '';
+    return t.pz.jogadas[t.idx] || '';
   }
   function trainApply(uci){
     const t = state.train; if (!t) return null;
@@ -2433,10 +2786,153 @@ $('#hFile').onchange = async e => {
     renderAll();
     return mv;
   }
+  function trainMove(from, to, promo){
+    const t = state.train; if (!t) return;
+    if (t.kind === 'abe') openingMove(from, to, promo); else finMove(from, to, promo);
+  }
   function trainWithTimeout(p, ms){
     return Promise.race([p, new Promise(res => setTimeout(() => res(undefined), ms))]);
   }
-  async function trainMove(from, to, promo){
+  function trainRecord(kind){
+    const t = state.train; if (!t) return;
+    return t.kind === 'abe' ? openingRecord(kind) : finRecord(kind);
+  }
+  function trainPending(){          // saiu antes de terminar: so conta se errou ou pediu dica
+    const t = state.train;
+    if (t && !t.recorded && t.status !== 'done' && (t.errs > 0 || t.hints > 0)) trainRecord('D');
+  }
+  function trainHint(){
+    const t = state.train;
+    if (!t || !trainCanHint()) return;
+    const exp = trainExpected(t); if (!exp) return;
+    t.hints++;
+    if (t.hintSq !== exp.slice(0, 2)){ t.hintSq = exp.slice(0, 2); t.hintArrow = false; trMsg('Dica: mova a peça marcada.', 'info'); }
+    else { t.hintArrow = true; trMsg('Dica: a seta mostra o lance.', 'info'); }
+    renderAll();
+  }
+  function trainShowSolution(){
+    const t = state.train; if (!t) return;
+    if (t.kind === 'abe') openingShowLine(); else finShowSolution();
+  }
+  function trainRestart(){
+    const t = state.train; if (!t) return;
+    trainPending();
+    if (t.kind === 'abe') openingBegin({name: t.name, eco: t.eco, toks: t.toks}, t.me);
+    else trainBegin({p: t.pz, n: {id: t.nivel}}, t.lvl, t.from);
+  }
+  function trainNext(){
+    const t = state.train; if (!t || t.kind !== 'fin') return;
+    trainPending();
+    if (t.from){
+      const n = pz.data.niveis.find(x => x.id === t.from.lvl), j = t.from.idx + 1;
+      if (n && j < n.puzzles.length){ trainBegin({p: n.puzzles[j], n: n}, t.lvl, {lvl: n.id, idx: j}); return; }
+      pz.note = 'Fim da lista do ' + (n ? n.nome : 'nível') + '.';
+      trainExit(); return;
+    }
+    const it = pzPick(t.lvl, t.pz.id);
+    if (it) trainBegin(it, t.lvl, null);
+  }
+  function trainExit(){
+    const t = state.train; if (!t) return;
+    trainPending();
+    const s = t.snap, back = t.kind === 'fin' && !!t.from;
+    trainReset();
+    state.gameId++;
+    state.fens = s.fens; state.moves = s.moves; state.evals = s.evals; state.headers = s.headers; state.ply = s.ply; state.flip = s.flip;
+    state.main = s.main; state.varBase = s.varBase; state.pgn = s.pgn; state.me = s.me; state.hid = s.hid; state.saved = s.saved;
+    state.spent = s.spent; state.engLabel = s.engLabel; state.depth = s.depth; state.key = s.key; state.anaMeta = s.anaMeta || null;
+    clearSel(); hidePromo(); clearDraw(); state.showHint = false;
+    if (s.shown && state.fens.length){ $('#viewer').hidden = false; renderAll(); updateProgress(); }
+    else $('#viewer').hidden = true;
+    if (back || !s.shown){ try{ $('#source').scrollIntoView({behavior: 'smooth', block: 'start'}); }catch(e){} }
+    renderFin(); renderAbe();
+  }
+  function renderTrain(){
+    const t = state.train; if (!t) return;
+    const finished = t.status === 'done' || t.status === 'sol', playing = t.status === 'sol' && t.busy;
+    if (t.kind === 'abe'){
+      $('#trTitle').textContent = 'Abertura';
+      $('#trSub').textContent = t.eco;
+      $('#trInfo').textContent = t.name + ' · você joga de ' + (t.me === 'w' ? 'brancas' : 'pretas') + ' · seus lances: ' + openingMineDone(t) + '/' + t.mineTotal;
+      $('#trSolTxt').textContent = t.sol || '';
+      $('#trLink').hidden = true; $('#trNext').hidden = true;
+      $('#trSol').hidden = false; $('#trSol').textContent = finished ? 'Rever a linha' : 'Ver a linha'; $('#trSol').disabled = playing;
+      $('#trRestart').disabled = t.status === 'intro'; $('#trRestart').classList.toggle('primary', t.status === 'done');
+      return;
+    }
+    const p = t.pz, stt = pz.data ? pz.data.niveis.find(n => n.id === t.nivel) : null;
+    $('#trTitle').textContent = 'Finalização';
+    $('#trSub').textContent = (stt ? stt.nome : '') + (t.from ? ' · #' + (t.from.idx + 1) : '');
+    const parts = [];
+    if (finished){
+      parts.push('Rating ' + p.rating);
+      const th = p.temas.filter(x => !TRAIN_HIDDEN[x]).map(x => TRAIN_THEMES[x] || x);
+      if (th.length) parts.push(th.join(', '));
+    } else parts.push('Mate em ' + mateEm(p) + ' lance' + (p.jogadas.length > 3 ? 's' : ''));
+    $('#trInfo').textContent = parts.join(' · ');
+    $('#trSolTxt').textContent = t.sol ? 'Solução: ' + t.sol : '';
+    const lk = $('#trLink'); lk.hidden = !(finished && p.url); if (p.url) lk.href = p.url;
+    $('#trSol').hidden = false; $('#trSol').textContent = finished ? 'Rever solução' : 'Ver solução'; $('#trSol').disabled = playing;
+    const last = !!(t.from && stt && t.from.idx >= stt.puzzles.length - 1);
+    $('#trNext').hidden = false;
+    $('#trNext').textContent = t.from ? (last ? 'Voltar à lista' : (finished ? 'Próximo da lista' : 'Pular para o próximo')) : (finished ? 'Próximo puzzle' : 'Pular puzzle');
+    $('#trNext').classList.toggle('primary', finished);
+    $('#trRestart').classList.remove('primary');
+    $('#trRestart').disabled = t.status === 'intro';
+  }
+  $('#trExit').onclick = trainExit;
+  $('#trRestart').onclick = trainRestart;
+  $('#trNext').onclick = trainNext;
+  $('#trSol').onclick = trainShowSolution;
+
+  // ---- finalizacao: iniciar
+  async function trainStart(lvl){
+    if (!pz.data) return;
+    if (!(await trainGate(t => finMsg(t, true)))) return;
+    const prev = state.train && state.train.pz ? state.train.pz.id : '';
+    const item = pzPick(lvl, prev);
+    if (!item || !trainBegin(item, lvl, null)) finMsg('Não consegui abrir esse puzzle. Tente de novo.', true);
+    else goViewer();
+  }
+  async function trainFromList(id){
+    if (!pz.data) return;
+    if (!(await trainGate(t => finMsg(t, true)))) return;
+    for (const n of pz.data.niveis){
+      const i = n.puzzles.findIndex(p => p.id === id);
+      if (i >= 0){
+        if (!trainBegin({p: n.puzzles[i], n: n}, n.id, {lvl: n.id, idx: i})) finMsg('Não consegui abrir esse puzzle. Tente de novo.', true);
+        else goViewer();
+        return;
+      }
+    }
+  }
+  function trainBegin(item, lvl, from){
+    const p = item.p;
+    let c0;
+    try{ c0 = new Chess(p.fen); }catch(e){ return false; }
+    const f = p.jogadas[0];
+    const m0 = c0.move({from: f.slice(0, 2), to: f.slice(2, 4), promotion: f.length > 4 ? f[4] : undefined});
+    if (!m0) return false;
+    const me = c0.turn();
+    const t = {kind: 'fin', pz: p, lvl: lvl, from: from || null, nivel: item.n.id, me: me, idx: 1, need: Math.max(1, Math.ceil((p.jogadas.length - 1) / 2)), free: false,
+      errs: 0, hints: 0, usedSol: false, status: 'intro', busy: true, hintSq: null, hintArrow: false, recorded: false, sol: ''};
+    trainSetup(t, p.fen, me, {White: me === 'w' ? 'Você' : 'Puzzle', Black: me === 'b' ? 'Você' : 'Puzzle'});
+    trMsg('Observe o lance do adversário...', 'info');
+    renderAll();
+    const tok = t.tok;
+    setTimeout(() => {
+      if (state.train !== t || t.tok !== tok) return;
+      trainApply(p.jogadas[0]);
+      t.status = 'playing'; t.busy = false;
+      trainPrompt(); renderAll();
+    }, TRAIN_DELAY.first);
+    return true;
+  }
+  function trainPrompt(){
+    const t = state.train; if (!t) return;
+    trMsg('Sua vez (' + (t.me === 'w' ? 'brancas' : 'pretas') + '): dê mate em ' + t.need + (t.need > 1 ? ' lances.' : ' lance.'), 'info');
+  }
+  async function finMove(from, to, promo){
     const t = state.train;
     if (!t || t.status !== 'playing' || t.busy || sideToMove() !== t.me) return;
     let c, mv;
@@ -2500,7 +2996,7 @@ $('#hFile').onchange = async e => {
     trMsg(clean ? 'Resolvido de primeira!' : 'Resolvido!' + (t.errs ? ' (' + t.errs + ' erro' + (t.errs > 1 ? 's' : '') + (t.hints ? ' e dica' : '') + ')' : ' (com dica)'), 'ok');
     renderAll(); renderFin();
   }
-  async function trainRecord(kind){
+  async function finRecord(kind){
     const t = state.train; if (!t || t.recorded) return;
     t.recorded = true;
     const r = Object.assign({}, pzRec(t.pz.id));
@@ -2513,105 +3009,256 @@ $('#hFile').onchange = async e => {
     await pzSaveRecs([r, m]);
     renderFin(); renderHistory();
   }
-  function trainPending(){          // saiu antes de terminar: so conta se errou ou pediu dica
+  // solucao com pausa entre os lances (da para acompanhar o que acontece)
+  function finShowSolution(){
     const t = state.train;
-    if (t && !t.recorded && t.status !== 'done' && (t.errs > 0 || t.hints > 0)) trainRecord('D');
-  }
-  function trainHint(){
-    const t = state.train;
-    if (!t || !trainCanHint()) return;
-    const exp = t.pz.jogadas[t.idx]; if (!exp) return;
-    t.hints++;
-    if (t.hintSq !== exp.slice(0, 2)){ t.hintSq = exp.slice(0, 2); t.hintArrow = false; trMsg('Dica: mova a peça marcada.', 'info'); }
-    else { t.hintArrow = true; trMsg('Dica: a seta mostra o lance.', 'info'); }
-    renderAll();
-  }
-  function trainShowSolution(){
-    const t = state.train;
-    if (!t || t.status === 'done' || t.status === 'sol') return;
-    t.usedSol = true; trainRecord('D');
+    if (!t || (t.status === 'sol' && t.busy)) return;
+    if (t.status !== 'done' && t.status !== 'sol'){ t.usedSol = true; trainRecord('D'); }
     t.tok++; try{ engine.stop('train'); }catch(e){}
     const tok = t.tok, p = t.pz;
-    t.status = 'sol'; t.busy = true;
+    t.status = 'sol'; t.busy = true; t.hintSq = null; t.hintArrow = false; t.sol = '';
+    let fi = null;
     try{
       const c = new Chess(p.fen), f = p.jogadas[0];
       c.move({from: f.slice(0, 2), to: f.slice(2, 4), promotion: f.length > 4 ? f[4] : undefined});
-      t.sol = pvToSan(c.fen(), p.jogadas.slice(1), 20);
-    }catch(e){ t.sol = ''; }
+      fi = c.fen();
+    }catch(e){}
     state.fens = [p.fen]; state.moves = []; state.evals = [null]; state.ply = 0;
-    clearSel(); hidePromo(); clearDraw(); hideEndMsg(); state.endKey = ''; t.hintSq = null; t.hintArrow = false;
-    trMsg('Solução do puzzle (você pode estudar a posição e seguir para o próximo).', 'info');
+    clearSel(); hidePromo(); clearDraw(); hideEndMsg(); state.endKey = '';
+    trMsg('Solução: acompanhe os lances, um de cada vez.', 'info');
     renderAll();
     let i = 0;
     const step = () => {
       if (state.train !== t || t.tok !== tok) return;
-      trainApply(p.jogadas[i]); i++;
-      if (i < p.jogadas.length) setTimeout(step, i === 1 ? TRAIN_DELAY.opp : TRAIN_DELAY.sol);
-      else { t.busy = false; renderAll(); }
+      const mv = trainApply(p.jogadas[i]);
+      const san = mv ? mv.san : p.jogadas[i];
+      if (i === 0) trMsg('Lance do adversário que cria o puzzle: ' + san, 'info');
+      else trMsg((i % 2 === 1 ? 'Você joga: ' : 'Adversário responde: ') + san, 'info');
+      if (i >= 1 && fi) t.sol = pvToSan(fi, p.jogadas.slice(1, i + 1), 20);
+      i++;
+      if (i < p.jogadas.length){ renderTrain(); setTimeout(step, TRAIN_DELAY.sol); }
+      else { t.busy = false; trMsg('Fim da solução: mate em ' + mateEm(p) + ' lance' + (mateEm(p) > 1 ? 's' : '') + '.', 'ok'); renderAll(); }
     };
-    setTimeout(step, 200);
+    setTimeout(step, TRAIN_DELAY.sol0);
   }
-  function trainRestart(){
+
+  // ---- aba Abertura
+  function famOf(n){ return String(n).split(':')[0].trim(); }
+  function lineText(toks, n){
+    let s = '';
+    const lim = Math.min(n, toks.length);
+    for (let i = 0; i < lim; i++) s += (i % 2 === 0 ? (s ? ' ' : '') + (i / 2 + 1) + '. ' : ' ') + toks[i];
+    return s + (toks.length > lim ? ' ...' : '');
+  }
+  function otId(toks, color){ return 'o:' + color + ':' + hash(toks.join(' ')); }
+  function openingMineDone(t){
+    let n = 0;
+    for (let i = 0; i < t.idx && i < t.moves.length; i++) if ((i % 2 === 0) === (t.me === 'w')) n++;
+    return n;
+  }
+  function abeMsg(t, isErr){ const el = $('#abeStatus'); el.textContent = t; el.className = isErr ? 'err' : 'muted'; }
+  function abeResults(){
+    const q = ot.q.trim().toLowerCase();
+    if (!q) return null;
+    const parts = q.split(/\s+/);
+    return book.entries.filter(e => { const s = (e.name + ' ' + e.eco).toLowerCase(); return parts.every(p => s.indexOf(p) >= 0); });
+  }
+  function otDate(ts){ try{ return new Date(ts).toLocaleDateString('pt-BR'); }catch(e){ return ''; } }
+  function renderAbe(){
+    const root = $('#tab-abe'); if (!root || root.hidden) return;
+    const st = $('#abeStatus'), list = $('#abeList');
+    $$('#abeColor button').forEach(b => b.classList.toggle('on', b.dataset.c === ot.color));
+    renderAbeMine();
+    if (!book.entries){
+      st.textContent = 'A lista de aberturas ainda não carregou. Ela vem do banco do Lichess e precisa de internet na primeira vez.';
+      st.className = 'err'; list.innerHTML = ''; $('#abeRetry').hidden = false;
+      return;
+    }
+    $('#abeRetry').hidden = true;
+    st.className = 'muted';
+    const res = abeResults();
+    if (!res){
+      const fam = new Map();
+      book.entries.forEach(e => { const f = famOf(e.name); fam.set(f, (fam.get(f) || 0) + 1); });
+      const names = [...fam.keys()].sort((a, b) => a.localeCompare(b));
+      st.textContent = book.entries.length + ' linhas de abertura em ' + names.length + ' famílias. Escolha uma família ou use a busca.';
+      list.innerHTML = '<div class="famlist">' + names.map(n => '<button class="chip fam" data-fam="' + esc(n) + '">' + esc(n) + ' <span class="muted">(' + fam.get(n) + ')</span></button>').join('') + '</div>';
+      return;
+    }
+    const shown = res.slice(0, 100);
+    st.textContent = res.length ? res.length + ' linha(s) encontrada(s)' + (res.length > shown.length ? '; mostrando as 100 primeiras, refine a busca.' : '.') : 'Nenhuma abertura encontrada para essa busca.';
+    list.innerHTML = '<div class="fhead"><button data-clear="1">Ver todas as famílias</button></div>' + shown.map(e => {
+      const id = otId(e.toks, ot.color), r = ot.recs.get(id);
+      const ok = ot.color === 'w' || e.toks.length >= 2;
+      return '<div class="abrow"><div class="ab-main"><strong>' + esc(e.name) + '</strong><div class="ab-tags"><span class="tag">' + esc(e.eco) + '</span><span class="tag">' + e.toks.length + (e.toks.length === 1 ? ' lance' : ' lances') + '</span></div>' +
+        '<div class="muted ab-line">' + esc(lineText(e.toks, 14)) + '</div>' +
+        (r ? '<div class="muted">Já treinada: ' + r.tent + (r.tent === 1 ? ' vez' : ' vezes') + ', ' + r.prim + ' sem erro</div>' : '') + '</div>' +
+        '<button class="primary" data-i="' + e.i + '"' + (ok ? '' : ' disabled title="Essa linha não tem lances das pretas"') + '>Treinar</button></div>';
+    }).join('');
+  }
+  function renderAbeMine(){
+    const box = $('#abeMineBox'), inner = $('#abeMine');
+    const recs = [...ot.recs.values()].sort((a, b) => b.ultima - a.ultima);
+    box.hidden = !recs.length;
+    if (!recs.length){ inner.innerHTML = ''; return; }
+    $('#abeMineSum').textContent = 'Treinos feitos (' + recs.length + ')';
+    inner.innerHTML = recs.map(r => '<div class="abrow"><div class="ab-main"><strong>' + esc(r.name) + '</strong><div class="ab-tags"><span class="tag">' + esc(r.eco) + '</span><span class="tag">' + (r.color === 'w' ? 'Brancas' : 'Pretas') + '</span></div>' +
+      '<div class="muted">' + r.tent + (r.tent === 1 ? ' tentativa' : ' tentativas') + ' · ' + r.prim + ' sem erro · última: ' + esc(otDate(r.ultima)) + ' · ' +
+      r.hist.split('').map(ch => '<span class="hl hl' + ch + '" title="' + (ch === 'P' ? 'Sem erros' : ch === 'R' ? 'Completou com erro ou dica' : 'Desistiu') + '">' + ch + '</span>').join('') + '</div></div>' +
+      '<button data-ot="' + esc(r.id) + '">Treinar de novo</button></div>').join('');
+  }
+  $('#abeQ').addEventListener('input', e => { ot.q = e.target.value; renderAbe(); });
+  $('#abeColor').addEventListener('click', e => {
+    const b = e.target.closest('button[data-c]'); if (!b) return;
+    ot.color = b.dataset.c; try{ localStorage.setItem('ot:color', ot.color); }catch(err){}
+    renderAbe();
+  });
+  $('#abeList').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.fam){ ot.q = b.dataset.fam; $('#abeQ').value = ot.q; renderAbe(); return; }
+    if (b.dataset.clear){ ot.q = ''; $('#abeQ').value = ''; renderAbe(); return; }
+    if (b.dataset.i !== undefined && book.entries){
+      const en = book.entries[+b.dataset.i];
+      if (en) abeStart({name: en.name, eco: en.eco, toks: en.toks}, ot.color);
+    }
+  });
+  $('#abeMine').addEventListener('click', e => {
+    const b = e.target.closest('button[data-ot]'); if (!b) return;
+    const r = ot.recs.get(b.dataset.ot);
+    if (r) abeStart({name: r.name, eco: r.eco, toks: r.line.split(' ')}, r.color);
+  });
+  $('#abeRetry').onclick = () => { abeMsg('Carregando a lista de aberturas...'); loadBook(); };
+  async function abeStart(o, color){
+    if (!(await trainGate(t => abeMsg(t, true)))) return;
+    if (!openingBegin(o, color)) abeMsg('Não consegui abrir essa linha (algum lance não foi reconhecido).', true);
+    else goViewer();
+  }
+  function openingBegin(o, color){
+    let c;
+    try{ c = new Chess(); }catch(e){ return false; }
+    const startFen = c.fen(), moves = [];
+    for (const san of o.toks){
+      let mv = null;
+      try{ mv = c.move(san); }catch(e){}
+      if (!mv){ try{ mv = c.move(san, {sloppy: true}); }catch(e){} }
+      if (!mv) return false;
+      moves.push({san: mv.san, uci: mv.from + mv.to + (mv.promotion || ''), n: normSan(mv.san)});
+    }
+    const mineTotal = moves.filter((m, i) => (i % 2 === 0) === (color === 'w')).length;
+    if (!moves.length || !mineTotal) return false;
+    const t = {kind: 'abe', name: o.name, eco: o.eco || '', toks: o.toks.slice(), moves: moves, me: color, idx: 0, mineTotal: mineTotal, errs: 0, hints: 0, usedSol: false,
+      status: 'intro', busy: true, hintSq: null, hintArrow: false, recorded: false, sol: '', id: otId(o.toks, color), startFen: startFen, lvl: 0, from: null};
+    trainSetup(t, startFen, color, {White: color === 'w' ? 'Você' : 'Livro de aberturas', Black: color === 'b' ? 'Você' : 'Livro de aberturas'});
+    trMsg(color === 'b' ? 'O adversário abre o jogo...' : 'Prepare-se: você começa.', 'info');
+    renderAll();
+    const tok = t.tok;
+    setTimeout(() => {
+      if (state.train !== t || t.tok !== tok) return;
+      if (color === 'b'){ trainApply(moves[0].uci); t.idx = 1; }
+      t.status = 'playing'; t.busy = false; openingPrompt(); renderAll();
+    }, TRAIN_DELAY.first);
+    return true;
+  }
+  function openingPrompt(){
     const t = state.train; if (!t) return;
-    trainPending();
-    trainBegin({p: t.pz, n: {id: t.nivel}}, t.lvl);
+    trMsg('Sua vez (' + (t.me === 'w' ? 'brancas' : 'pretas') + '): jogue o próximo lance da linha. Seus lances: ' + openingMineDone(t) + '/' + t.mineTotal + '.', 'info');
   }
-  function trainNext(){
+  function openingMove(from, to, promo){
+    const t = state.train;
+    if (!t || t.kind !== 'abe' || t.status !== 'playing' || t.busy || sideToMove() !== t.me) return;
+    let c, mv;
+    try{ c = new Chess(state.fens[state.ply]); mv = c.move({from: from, to: to, promotion: promo}); }catch(e){}
+    if (!mv){ clearSel(); renderBoard(); return; }
+    const uci = from + to + (promo || ''), exp = t.moves[t.idx], tok = t.tok;
+    if (exp && exp.uci === uci){
+      trainApply(uci); t.idx++;
+      if (t.idx >= t.moves.length){ openingDone(); return; }
+      t.busy = true; trMsg('Certo! O adversário responde...', 'ok'); renderAll();
+      setTimeout(() => {
+        if (state.train !== t || t.tok !== tok) return;
+        trainApply(t.moves[t.idx].uci); t.idx++;
+        if (t.idx >= t.moves.length){ openingDone(); return; }
+        t.busy = false; trMsg('Certo! Seus lances: ' + openingMineDone(t) + '/' + t.mineTotal + '. Continue.', 'ok'); renderAll();
+      }, TRAIN_DELAY.opp);
+      return;
+    }
+    const key = t.moves.slice(0, t.idx).map(m => m.n).concat([normSan(mv.san)]).join(' ');
+    const other = book.pfx ? book.pfx.get(key) : null;
+    t.errs++; playSound('err'); clearSel(); renderBoard();
+    trMsg(other ? 'Esse lance existe no livro (' + other + '), mas não faz parte desta linha. Tente de novo.' : 'Esse não é o lance desta linha. Tente de novo ou use a Dica.', 'err');
+    renderAll();
+  }
+  function openingDone(){
     const t = state.train; if (!t) return;
-    trainPending();
-    const it = pzPick(t.lvl, t.pz.id);
-    if (it) trainBegin(it, t.lvl);
+    t.status = 'done'; t.busy = false;
+    const clean = !t.errs && !t.hints && !t.usedSol;
+    trainRecord(clean ? 'P' : 'R');
+    setTimeout(() => { if (state.train === t) playSound('win'); }, 260);
+    t.sol = 'Linha: ' + lineText(t.toks, 80);
+    trMsg(clean ? 'Linha completa, sem erros!' : 'Linha completa!' + (t.errs ? ' (' + t.errs + ' erro' + (t.errs > 1 ? 's' : '') + (t.hints ? ' e dica' : '') + ')' : ' (com dica)'), 'ok');
+    renderAll(); renderAbe();
   }
-  function trainExit(){
-    const t = state.train; if (!t) return;
-    trainPending();
-    const s = t.snap;
-    trainReset();
-    state.gameId++;
-    state.fens = s.fens; state.moves = s.moves; state.evals = s.evals; state.headers = s.headers; state.ply = s.ply; state.flip = s.flip;
-    state.main = s.main; state.varBase = s.varBase; state.pgn = s.pgn; state.me = s.me; state.hid = s.hid; state.saved = s.saved;
-    state.spent = s.spent; state.engLabel = s.engLabel; state.depth = s.depth; state.key = s.key;
-    clearSel(); hidePromo(); clearDraw(); state.showHint = false;
-    if (s.shown && state.fens.length){ $('#viewer').hidden = false; renderAll(); updateProgress(); }
-    else { $('#viewer').hidden = true; try{ $('#source').scrollIntoView({behavior: 'smooth', block: 'start'}); }catch(e){} }
-    renderFin();
+  async function openingRecord(kind){
+    const t = state.train; if (!t || t.recorded) return;
+    t.recorded = true;
+    const old = ot.recs.get(t.id) || {id: t.id, color: t.me, name: t.name, eco: t.eco, line: t.toks.join(' '), n: t.moves.length, tent: 0, prim: 0, resolv: 0, ultima: 0, hist: ''};
+    const r = Object.assign({}, old);
+    r.tent++; if (kind === 'P'){ r.prim++; r.resolv++; } else if (kind === 'R') r.resolv++;
+    r.ultima = Date.now(); r.hist = (r.hist + kind).slice(-12);
+    ot.recs.set(r.id, r);
+    await hist.ready;
+    await otSaveRecs([r]);
+    renderAbe(); renderHistory();
   }
-  function renderTrain(){
-    const t = state.train; if (!t) return;
-    const p = t.pz, finished = t.status === 'done' || t.status === 'sol';
-    const stt = pz.data ? pz.data.niveis.find(n => n.id === t.nivel) : null;
-    $('#trTitle').textContent = 'Finalização';
-    $('#trSub').textContent = stt ? stt.nome : '';
-    const parts = [];
-    if (finished){
-      parts.push('Rating ' + p.rating);
-      const th = p.temas.filter(x => !TRAIN_HIDDEN[x]).map(x => TRAIN_THEMES[x] || x);
-      if (th.length) parts.push(th.join(', '));
-    } else parts.push('Mate em ' + Math.max(1, Math.floor(p.jogadas.length / 2)) + ' lance' + (p.jogadas.length > 3 ? 's' : ''));
-    $('#trInfo').textContent = parts.join(' · ');
-    $('#trSolTxt').textContent = t.sol ? 'Solução: ' + t.sol : '';
-    const lk = $('#trLink'); lk.hidden = !(finished && p.url); if (p.url) lk.href = p.url;
-    $('#trSol').hidden = finished;
-    $('#trNext').textContent = finished ? 'Próximo puzzle' : 'Pular puzzle';
-    $('#trNext').classList.toggle('primary', finished);
-    $('#trRestart').disabled = t.status === 'intro';
+  // a linha inteira, com pausa entre os lances
+  function openingShowLine(){
+    const t = state.train;
+    if (!t || (t.status === 'sol' && t.busy)) return;
+    if (t.status !== 'done' && t.status !== 'sol'){ t.usedSol = true; trainRecord('D'); }
+    t.tok++;
+    const tok = t.tok;
+    t.status = 'sol'; t.busy = true; t.hintSq = null; t.hintArrow = false; t.sol = '';
+    state.fens = [t.startFen]; state.moves = []; state.evals = [null]; state.ply = 0;
+    clearSel(); hidePromo(); clearDraw(); hideEndMsg(); state.endKey = '';
+    trMsg('Linha completa: acompanhe os lances, um de cada vez.', 'info');
+    renderAll();
+    let i = 0;
+    const step = () => {
+      if (state.train !== t || t.tok !== tok) return;
+      trainApply(t.moves[i].uci);
+      t.sol = 'Linha: ' + lineText(t.toks, i + 1);
+      const mine = (i % 2 === 0) === (t.me === 'w');
+      trMsg('Lance ' + (i + 1) + ' de ' + t.moves.length + ' (' + (mine ? 'seu' : 'do adversário') + '): ' + t.moves[i].san, 'info');
+      i++;
+      if (i < t.moves.length){ renderTrain(); setTimeout(step, TRAIN_DELAY.sol); }
+      else { t.busy = false; trMsg('Fim da linha: ' + t.name + '.', 'ok'); renderAll(); }
+    };
+    setTimeout(step, TRAIN_DELAY.sol0);
   }
-  $('#trExit').onclick = trainExit;
-  $('#trRestart').onclick = trainRestart;
-  $('#trNext').onclick = trainNext;
-  $('#trSol').onclick = trainShowSolution;
 
   // ---- exportar / importar os registros de treino junto com o histórico
+  function nnum(v){ return (typeof v === 'number' && isFinite(v) && v >= 0) ? Math.floor(v) : 0; }
+  function cleanHist(r, tent){
+    let h = typeof r.hist === 'string' ? r.hist.replace(/[^PRD]/g, '') : '';
+    return h.slice(Math.max(0, h.length - Math.min(12, tent)));
+  }
   function cleanPz(r){
     if (!r || typeof r !== 'object' || typeof r.id !== 'string' || !r.id || r.id.length > 40) return null;
-    const nn = v => (typeof v === 'number' && isFinite(v) && v >= 0) ? Math.floor(v) : 0;
-    if (r.id === '__meta') return {id: '__meta', seq: nn(r.seq), best: nn(r.best)};
-    const tent = nn(r.tent);
+    if (r.id === '__meta') return {id: '__meta', seq: nnum(r.seq), best: nnum(r.best)};
+    const tent = nnum(r.tent);
     if (tent < 1) return null;                                   // sem nenhuma tentativa nao ha o que importar
-    const prim = Math.min(nn(r.prim), tent), resolv = Math.min(Math.max(nn(r.resolv), prim), tent);
-    let h = typeof r.hist === 'string' ? r.hist.replace(/[^PRD]/g, '') : '';
-    h = h.slice(Math.max(0, h.length - Math.min(12, tent)));
-    return {id: r.id, nivel: nn(r.nivel), tent: tent, prim: prim, resolv: resolv, ultima: nn(r.ultima), hist: h};
+    const prim = Math.min(nnum(r.prim), tent), resolv = Math.min(Math.max(nnum(r.resolv), prim), tent);
+    return {id: r.id, nivel: nnum(r.nivel), tent: tent, prim: prim, resolv: resolv, ultima: nnum(r.ultima), hist: cleanHist(r, tent)};
+  }
+  function cleanOt(r){
+    if (!r || typeof r !== 'object' || typeof r.id !== 'string' || !/^o:[wb]:[0-9a-z]{1,12}$/.test(r.id)) return null;
+    const line = typeof r.line === 'string' ? r.line.trim() : '';
+    if (!line || line.length > 400 || !/^[A-Za-z0-9=+#\- ]+$/.test(line)) return null;
+    const tent = nnum(r.tent);
+    if (tent < 1) return null;
+    const prim = Math.min(nnum(r.prim), tent), resolv = Math.min(Math.max(nnum(r.resolv), prim), tent);
+    return {id: r.id, color: r.id.charAt(2), name: String(r.name || '').slice(0, 120), eco: String(r.eco || '').slice(0, 6), line: line,
+      n: nnum(r.n) || line.split(' ').length, tent: tent, prim: prim, resolv: resolv, ultima: nnum(r.ultima), hist: cleanHist(r, tent)};
   }
   function pzMerge(ex, r){           // em conflito vale o maior valor, e o historico mais recente
     if (!ex) return {rec: r, changed: true};
@@ -2619,8 +3266,9 @@ $('#hFile').onchange = async e => {
       const m = {id: '__meta', seq: Math.max(ex.seq, r.seq), best: Math.max(ex.best, r.best)};
       return {rec: m, changed: m.seq !== ex.seq || m.best !== ex.best};
     }
-    const m = {id: r.id, nivel: ex.nivel || r.nivel, tent: Math.max(ex.tent, r.tent), prim: Math.max(ex.prim, r.prim), resolv: Math.max(ex.resolv, r.resolv),
-      ultima: Math.max(ex.ultima, r.ultima), hist: r.ultima > ex.ultima ? r.hist : ex.hist};
+    const m = Object.assign({}, ex, {tent: Math.max(ex.tent, r.tent), prim: Math.max(ex.prim, r.prim), resolv: Math.max(ex.resolv, r.resolv),
+      ultima: Math.max(ex.ultima, r.ultima), hist: r.ultima > ex.ultima ? r.hist : ex.hist});
+    if (r.nivel !== undefined) m.nivel = ex.nivel || r.nivel;
     const changed = m.tent !== ex.tent || m.prim !== ex.prim || m.resolv !== ex.resolv || m.ultima !== ex.ultima || m.hist !== ex.hist;
     return {rec: m, changed: changed};
   }
@@ -2635,7 +3283,7 @@ $('#hFile').onchange = async e => {
       try{ if (window.AndroidApp && typeof window.AndroidApp.confirmarPgn === 'function') window.AndroidApp.confirmarPgn(); }catch(e){}
     };
     try{
-      const tb = document.querySelector('.tabs button[data-tab="pgn"]'); if (tb) tb.click();
+      showMain('ana'); showSub('pgn');
       if (/^https?:\/\/\S+$/i.test(text)){
         msg('Recebi um link, e não um PGN. No Chess.com, toque na lupa, depois em Opções e use Exportar PGN.', true);
         done(); return;
@@ -2647,9 +3295,10 @@ $('#hFile').onchange = async e => {
     done();
   };
 
-  histLoad();
-  startEngine();
-  loadBook();
+  if (window.AndroidApp){ const ab = $('#apkBtn'); if (ab) ab.hidden = true; }
+    histLoad();
+    startEngine();
+    loadBook();
 </script>
 </body>
 </html>
