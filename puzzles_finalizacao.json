@@ -1,0 +1,2336 @@
+{
+ "versao": 1,
+ "fonte": "Lichess puzzle database (CC0) - https://database.lichess.org/",
+ "gerado_em": "2026-12-05T13:49:57",
+ "filtros": {
+  "tema": "mate",
+  "rd_max": 90,
+  "popularidade_min": 85,
+  "jogadas_min": 500,
+  "faixas": [
+   1000,
+   1400,
+   1800,
+   2200
+  ],
+  "por_nivel": 20,
+  "seed": 1
+ },
+ "niveis": [
+  {
+   "id": 1,
+   "nome": "Nivel 1",
+   "rating_min": 0,
+   "rating_max": 999,
+   "total_no_banco": 113112,
+   "puzzles": [
+    {
+     "id": "iY1ct",
+     "fen": "6rk/5p1Q/3qpPp1/1p6/2p1R3/3p2P1/1P3P1P/6K1 b - - 0 28",
+     "jogadas": [
+      "h8h7",
+      "e4h4"
+     ],
+     "fen_inicial": "6r1/5p1k/3qpPp1/1p6/2p1R3/3p2P1/1P3P1P/6K1 w - - 0 29",
+     "lado": "w",
+     "rating": 418,
+     "mate_em": 1,
+     "temas": [
+      "endgame",
+      "mate",
+      "mateIn1",
+      "oneMove",
+      "queenRookEndgame"
+     ],
+     "url": "https://lichess.org/training/iY1ct"
+    },
+    {
+     "id": "AQ7ob",
+     "fen": "1k1r1r2/1pp1b3/p1qp3p/3Np1pn/3nP3/P2PQPBP/BPP2P2/2KR3R w - - 5 18",
+     "jogadas": [
+      "d5e7",
+      "c6c2"
+     ],
+     "fen_inicial": "1k1r1r2/1pp1N3/p1qp3p/4p1pn/3nP3/P2PQPBP/BPP2P2/2KR3R b - - 0 18",
+     "lado": "b",
+     "rating": 515,
+     "mate_em": 1,
+     "temas": [
+      "mate",
+      "mateIn1",
+      "middlegame",
+      "oneMove",
+      "queensideAttack"
+     ],
+     "url": "https://lichess.org/training/AQ7ob"
+    },
+    {
+     "id": "0pYeC",
+     "fen": "r2q1bkr/ppp1n1pp/2n5/6N1/3p1PQ1/2P5/PP4PP/RNB1R1K1 b - - 0 12",
+     "jogadas": [
+      "h7h6",
+      "g4e6"
+     ],
+     "fen_inicial": "r2q1bkr/ppp1n1p1/2n4p/6N1/3p1PQ1/2P5/PP4PP/RNB1R1K1 w - - 0 13",
+     "lado": "w",
+     "rating": 676,
+     "mate_em": 1,
+     "temas": [
+      "mate",
+      "mateIn1",
+      "oneMove",
+      "opening"
+     ],
+     "url": "https://lichess.org/training/0pYeC"
+    },
+    {
+     "id": "1xmKZ",
+     "fen": "3r3k/1pR4R/5Np1/p7/7r/1P6/1n3PP1/6K1 b - - 4 34",
+     "jogadas": [
+      "h4h7",
+      "c7h7"
+     ],
+     "fen_inicial": "3r3k/1pR4r/5Np1/p7/8/1P6/1n3PP1/6K1 w - - 0 35",
+     "lado": "w",
+     "rating": 680,
+     "mate_em": 1,
+     "temas": [
+      "arabianMate",
+      "endgame",
+      "mate",
+      "mateIn1",
+      "oneMove"
+     ],
+     "url": "https://lichess.org/training/1xmKZ"
+    },
+    {
+     "id": "NldfL",
+     "fen": "r4rk1/ppp2ppp/3bb3/8/2n1Pq2/2N4P/PPP1BBP1/R2Q1RK1 w - - 0 16",
+     "jogadas": [
+      "e2c4",
+      "f4h2"
+     ],
+     "fen_inicial": "r4rk1/ppp2ppp/3bb3/8/2B1Pq2/2N4P/PPP2BP1/R2Q1RK1 b - - 0 16",
+     "lado": "b",
+     "rating": 777,
+     "mate_em": 1,
+     "temas": [
+      "mate",
+      "mateIn1",
+      "middlegame",
+      "oneMove"
+     ],
+     "url": "https://lichess.org/training/NldfL"
+    },
+    {
+     "id": "YvfSz",
+     "fen": "r2qk1nr/ppp4p/2np1p2/2b1p1B1/2B1P3/3P1Q1P/PPP2PP1/RN2K2R b KQkq - 0 9",
+     "jogadas": [
+      "f6g5",
+      "f3f7"
+     ],
+     "fen_inicial": "r2qk1nr/ppp4p/2np4/2b1p1p1/2B1P3/3P1Q1P/PPP2PP1/RN2K2R w KQkq - 0 10",
+     "lado": "w",
+     "rating": 787,
+     "mate_em": 1,
+     "temas": [
+      "mate",
+      "mateIn1",
+      "middlegame",
+      "oneMove"
+     ],
+     "url": "https://lichess.org/training/YvfSz"
+    },
+    {
+     "id": "qAJpS",
+     "fen": "5rk1/4Q3/3r3p/6p1/8/2P2p2/PP3P1P/2B3qK w - - 0 41",
+     "jogadas": [
+      "h1g1",
+      "d6d1",
+      "e7e1",
+      "d1e1"
+     ],
+     "fen_inicial": "5rk1/4Q3/3r3p/6p1/8/2P2p2/PP3P1P/2B3K1 b - - 0 41",
+     "lado": "b",
+     "rating": 816,
+     "mate_em": 2,
+     "temas": [
+      "endgame",
+      "fork",
+      "mate",
+      "mateIn2",
+      "short"
+     ],
+     "url": "https://lichess.org/training/qAJpS"
+    },
+    {
+     "id": "Up6Yi",
+     "fen": "5Q2/6rk/p7/1p5R/6p1/2P5/q5PP/7K b - - 0 39",
+     "jogadas": [
+      "h7g6",
+      "f8f5"
+     ],
+     "fen_inicial": "5Q2/6r1/p5k1/1p5R/6p1/2P5/q5PP/7K w - - 1 40",
+     "lado": "w",
+     "rating": 849,
+     "mate_em": 1,
+     "temas": [
+      "endgame",
+      "mate",
+      "mateIn1",
+      "oneMove",
+      "triangleMate"
+     ],
+     "url": "https://lichess.org/training/Up6Yi"
+    },
+    {
+     "id": "zmxaN",
+     "fen": "8/6rp/8/6p1/kPK5/2P5/6R1/8 b - - 0 52",
+     "jogadas": [
+      "g5g4",
+      "g2a2"
+     ],
+     "fen_inicial": "8/6rp/8/8/kPK3p1/2P5/6R1/8 w - - 0 53",
+     "lado": "w",
+     "rating": 852,
+     "mate_em": 1,
+     "temas": [
+      "endgame",
+      "mate",
+      "mateIn1",
+      "oneMove",
+      "rookEndgame"
+     ],
+     "url": "https://lichess.org/training/zmxaN"
+    },
+    {
+     "id": "LnFQT",
+     "fen": "3kr3/3b4/p7/3Rp2Q/Pq6/1P6/2P2PPP/6K1 w - - 1 30",
+     "jogadas": [
+      "d5e5",
+      "b4e1",
+      "e5e1",
+      "e8e1"
+     ],
+     "fen_inicial": "3kr3/3b4/p7/4R2Q/Pq6/1P6/2P2PPP/6K1 b - - 0 30",
+     "lado": "b",
+     "rating": 854,
+     "mate_em": 2,
+     "temas": [
+      "backRankMate",
+      "endgame",
+      "mate",
+      "mateIn2",
+      "sacrifice",
+      "short",
+      "xRayAttack"
+     ],
+     "url": "https://lichess.org/training/LnFQT"
+    },
+    {
+     "id": "8dFB1",
+     "fen": "R5k1/4rpp1/1q5p/3p4/8/3QP2P/5PP1/6K1 b - - 0 37",
+     "jogadas": [
+      "e7e8",
+      "a8e8"
+     ],
+     "fen_inicial": "R3r1k1/5pp1/1q5p/3p4/8/3QP2P/5PP1/6K1 w - - 1 38",
+     "lado": "w",
+     "rating": 863,
+     "mate_em": 1,
+     "temas": [
+      "endgame",
+      "hangingPiece",
+      "mate",
+      "mateIn1",
+      "oneMove"
+     ],
+     "url": "https://lichess.org/training/8dFB1"
+    },
+    {
+     "id": "bA8s2",
+     "fen": "r2qkb1r/pppb1ppp/5p2/1B6/3PN3/8/PPn1QPPP/R2K2NR b kq - 1 9",
+     "jogadas": [
+      "c2a1",
+      "e4d6"
+     ],
+     "fen_inicial": "r2qkb1r/pppb1ppp/5p2/1B6/3PN3/8/PP2QPPP/n2K2NR w kq - 0 10",
+     "lado": "w",
+     "rating": 875,
+     "mate_em": 1,
+     "temas": [
+      "discoveredCheck",
+      "doubleCheck",
+      "epauletteMate",
+      "mate",
+      "mateIn1",
+      "middlegame",
+      "oneMove"
+     ],
+     "url": "https://lichess.org/training/bA8s2"
+    },
+    {
+     "id": "PNUmx",
+     "fen": "r4r2/2q1b1pk/2p1pn1p/p1PpNp1B/Pp1PbP2/1P2P2P/1B4P1/2RQ1RK1 b - - 5 20",
+     "jogadas": [
+      "f8g8",
+      "h5g6",
+      "h7h8",
+      "e5f7"
+     ],
+     "fen_inicial": "r5r1/2q1b1pk/2p1pn1p/p1PpNp1B/Pp1PbP2/1P2P2P/1B4P1/2RQ1RK1 w - - 6 21",
+     "lado": "w",
+     "rating": 876,
+     "mate_em": 2,
+     "temas": [
+      "mate",
+      "mateIn2",
+      "middlegame",
+      "short"
+     ],
+     "url": "https://lichess.org/training/PNUmx"
+    },
+    {
+     "id": "yjZit",
+     "fen": "4k3/p3q1rp/8/1B5P/4PQp1/P7/KP6/8 b - - 0 41",
+     "jogadas": [
+      "e8d8",
+      "f4b8"
+     ],
+     "fen_inicial": "3k4/p3q1rp/8/1B5P/4PQp1/P7/KP6/8 w - - 1 42",
+     "lado": "w",
+     "rating": 953,
+     "mate_em": 1,
+     "temas": [
+      "endgame",
+      "master",
+      "mate",
+      "mateIn1",
+      "oneMove"
+     ],
+     "url": "https://lichess.org/training/yjZit"
+    },
+    {
+     "id": "rKJr4",
+     "fen": "6rk/1p4qn/p1b5/P2Np3/3p1p2/3P1R2/BPP4r/4QR1K w - - 0 35",
+     "jogadas": [
+      "h1h2",
+      "g7g2"
+     ],
+     "fen_inicial": "6rk/1p4qn/p1b5/P2Np3/3p1p2/3P1R2/BPP4K/4QR2 b - - 0 35",
+     "lado": "b",
+     "rating": 959,
+     "mate_em": 1,
+     "temas": [
+      "mate",
+      "mateIn1",
+      "middlegame",
+      "oneMove"
+     ],
+     "url": "https://lichess.org/training/rKJr4"
+    },
+    {
+     "id": "NCwzG",
+     "fen": "r2r1knR/p4pR1/3N4/3P1NP1/2P2K2/P4P2/8/6q1 b - - 2 42",
+     "jogadas": [
+      "d8d6",
+      "g7g8"
+     ],
+     "fen_inicial": "r4knR/p4pR1/3r4/3P1NP1/2P2K2/P4P2/8/6q1 w - - 0 43",
+     "lado": "w",
+     "rating": 968,
+     "mate_em": 1,
+     "temas": [
+      "mate",
+      "mateIn1",
+      "middlegame",
+      "oneMove"
+     ],
+     "url": "https://lichess.org/training/NCwzG"
+    },
+    {
+     "id": "aMTiL",
+     "fen": "8/p1p1k3/2p1Q2p/5r2/5qp1/P2n4/1PP3P1/1K2R3 b - - 0 30",
+     "jogadas": [
+      "e7d8",
+      "e6e8"
+     ],
+     "fen_inicial": "3k4/p1p5/2p1Q2p/5r2/5qp1/P2n4/1PP3P1/1K2R3 w - - 1 31",
+     "lado": "w",
+     "rating": 969,
+     "mate_em": 1,
+     "temas": [
+      "endgame",
+      "mate",
+      "mateIn1",
+      "oneMove"
+     ],
+     "url": "https://lichess.org/training/aMTiL"
+    },
+    {
+     "id": "wUbs0",
+     "fen": "4r1k1/p2P2p1/1p3p2/2p5/2P5/1PQ2r1q/PB1R4/3R3K w - - 2 33",
+     "jogadas": [
+      "d2h2",
+      "f3f1",
+      "d1f1",
+      "h3f1"
+     ],
+     "fen_inicial": "4r1k1/p2P2p1/1p3p2/2p5/2P5/1PQ2r1q/PB5R/3R3K b - - 3 33",
+     "lado": "b",
+     "rating": 977,
+     "mate_em": 2,
+     "temas": [
+      "mate",
+      "mateIn2",
+      "middlegame",
+      "short"
+     ],
+     "url": "https://lichess.org/training/wUbs0"
+    },
+    {
+     "id": "TwzCJ",
+     "fen": "4r1rk/1pp2bpp/p4p2/3pqP2/4P3/1PN4R/P1P2QRP/6K1 b - - 1 27",
+     "jogadas": [
+      "d5e4",
+      "h3h7",
+      "h8h7",
+      "f2h4",
+      "f7h5",
+      "h4h5"
+     ],
+     "fen_inicial": "4r1rk/1pp2bpp/p4p2/4qP2/4p3/1PN4R/P1P2QRP/6K1 w - - 0 28",
+     "lado": "w",
+     "rating": 983,
+     "mate_em": 3,
+     "temas": [
+      "attraction",
+      "kingsideAttack",
+      "long",
+      "mate",
+      "mateIn3",
+      "middlegame",
+      "sacrifice"
+     ],
+     "url": "https://lichess.org/training/TwzCJ"
+    },
+    {
+     "id": "5agit",
+     "fen": "r6k/3n3p/p4q2/1p6/2pp3P/P2P4/2P3QK/6R1 b - - 3 36",
+     "jogadas": [
+      "d7e5",
+      "g2a8",
+      "f6f8",
+      "a8f8"
+     ],
+     "fen_inicial": "r6k/7p/p4q2/1p2n3/2pp3P/P2P4/2P3QK/6R1 w - - 4 37",
+     "lado": "w",
+     "rating": 984,
+     "mate_em": 2,
+     "temas": [
+      "endgame",
+      "hangingPiece",
+      "mate",
+      "mateIn2",
+      "short"
+     ],
+     "url": "https://lichess.org/training/5agit"
+    }
+   ]
+  },
+  {
+   "id": 2,
+   "nome": "Nivel 2",
+   "rating_min": 1000,
+   "rating_max": 1399,
+   "total_no_banco": 256689,
+   "puzzles": [
+    {
+     "id": "7szns",
+     "fen": "6k1/1p4p1/p2pN2p/3Pq2n/2P1p3/4b3/PPB3PP/1R1Q1r1K w - - 2 28",
+     "jogadas": [
+      "d1f1",
+      "h5g3",
+      "h2g3",
+      "e5h5"
+     ],
+     "fen_inicial": "6k1/1p4p1/p2pN2p/3Pq2n/2P1p3/4b3/PPB3PP/1R3Q1K b - - 0 28",
+     "lado": "b",
+     "rating": 1003,
+     "mate_em": 2,
+     "temas": [
+      "clearance",
+      "kingsideAttack",
+      "mate",
+      "mateIn2",
+      "middlegame",
+      "sacrifice",
+      "short"
+     ],
+     "url": "https://lichess.org/training/7szns"
+    },
+    {
+     "id": "KW4gP",
+     "fen": "r2qkb1r/3n2pp/p2p4/1p2p3/P1pnP3/1BN4P/1PPP1QP1/R1B2RK1 b kq - 1 15",
+     "jogadas": [
+      "c4b3",
+      "f2f7"
+     ],
+     "fen_inicial": "r2qkb1r/3n2pp/p2p4/1p2p3/P2nP3/1pN4P/1PPP1QP1/R1B2RK1 w kq - 0 16",
+     "lado": "w",
+     "rating": 1003,
+     "mate_em": 1,
+     "temas": [
+      "mate",
+      "mateIn1",
+      "oneMove",
+      "opening"
+     ],
+     "url": "https://lichess.org/training/KW4gP"
+    },
+    {
+     "id": "nCRXC",
+     "fen": "1k3r1r/1pq5/p1pb2R1/P2p2Qp/1P1Pp3/2P1P2P/3B2P1/R5K1 w - - 1 26",
+     "jogadas": [
+      "a1f1",
+      "d6h2",
+      "g1h1",
+      "f8f1"
+     ],
+     "fen_inicial": "1k3r1r/1pq5/p1pb2R1/P2p2Qp/1P1Pp3/2P1P2P/3B2P1/5RK1 b - - 2 26",
+     "lado": "b",
+     "rating": 1005,
+     "mate_em": 2,
+     "temas": [
+      "deflection",
+      "kingsideAttack",
+      "mate",
+      "mateIn2",
+      "middlegame",
+      "short"
+     ],
+     "url": "https://lichess.org/training/nCRXC"
+    },
+    {
+     "id": "fenPn",
+     "fen": "r4rk1/1b3pp1/p2p2np/Rp3N1q/4PP2/2QP3P/1PP3P1/5RK1 b - - 1 21",
+     "jogadas": [
+      "a8c8",
+      "c3g7"
+     ],
+     "fen_inicial": "2r2rk1/1b3pp1/p2p2np/Rp3N1q/4PP2/2QP3P/1PP3P1/5RK1 w - - 2 22",
+     "lado": "w",
+     "rating": 1066,
+     "mate_em": 1,
+     "temas": [
+      "kingsideAttack",
+      "mate",
+      "mateIn1",
+      "middlegame",
+      "oneMove"
+     ],
+     "url": "https://lichess.org/training/fenPn"
+    },
+    {
+     "id": "YVciZ",
+     "fen": "r1bqkb1r/ppp1n1p1/2n1p2p/4P2Q/3pN2N/8/PPP2PPP/R1B1KB1R b KQkq - 1 9",
+     "jogadas": [
+      "e8d7",
+      "e4c5"
+     ],
+     "fen_inicial": "r1bq1b1r/pppkn1p1/2n1p2p/4P2Q/3pN2N/8/PPP2PPP/R1B1KB1R w KQ - 2 10",
+     "lado": "w",
+     "rating": 1084,
+     "mate_em": 1,
+     "temas": [
+      "mate",
+      "mateIn1",
+      "oneMove",
+      "opening"
+     ],
+     "url": "https://lichess.org/training/YVciZ"
+    },
+    {
+     "id": "yZXgR",
+     "fen": "2r3k1/1q3pp1/4p2p/7P/3P1P2/3Q2P1/Pp1R4/1K6 w - - 0 33",
+     "jogadas": [
+      "d2b2",
+      "b7h1",
+      "d3d1",
+      "h1d1"
+     ],
+     "fen_inicial": "2r3k1/1q3pp1/4p2p/7P/3P1P2/3Q2P1/PR6/1K6 b - - 0 33",
+     "lado": "b",
+     "rating": 1117,
+     "mate_em": 2,
+     "temas": [
+      "endgame",
+      "mate",
+      "mateIn2",
+      "short"
+     ],
+     "url": "https://lichess.org/training/yZXgR"
+    },
+    {
+     "id": "ykxZl",
+     "fen": "2r4k/6p1/6P1/Q3Pp2/3P1N2/4K3/5P2/7q w - - 1 42",
+     "jogadas": [
+      "a5d2",
+      "h1e4"
+     ],
+     "fen_inicial": "2r4k/6p1/6P1/4Pp2/3P1N2/4K3/3Q1P2/7q b - - 2 42",
+     "lado": "b",
+     "rating": 1122,
+     "mate_em": 1,
+     "temas": [
+      "endgame",
+      "master",
+      "mate",
+      "mateIn1",
+      "oneMove",
+      "swallowstailMate"
+     ],
+     "url": "https://lichess.org/training/ykxZl"
+    },
+    {
+     "id": "waOFl",
+     "fen": "5k2/p1q3pQ/1p3p2/8/2r5/P7/5PPP/4R1K1 b - - 0 28",
+     "jogadas": [
+      "c4c1",
+      "h7h8",
+      "f8f7",
+      "h8e8"
+     ],
+     "fen_inicial": "5k2/p1q3pQ/1p3p2/8/8/P7/5PPP/2r1R1K1 w - - 1 29",
+     "lado": "w",
+     "rating": 1123,
+     "mate_em": 2,
+     "temas": [
+      "endgame",
+      "mate",
+      "mateIn2",
+      "short"
+     ],
+     "url": "https://lichess.org/training/waOFl"
+    },
+    {
+     "id": "0ThIY",
+     "fen": "1kr5/p3q2B/1p1b3B/3Q4/8/8/6PP/2R4K w - - 1 32",
+     "jogadas": [
+      "h6f4",
+      "c8c1",
+      "f4c1",
+      "e7e1"
+     ],
+     "fen_inicial": "1kr5/p3q2B/1p1b4/3Q4/5B2/8/6PP/2R4K b - - 2 32",
+     "lado": "b",
+     "rating": 1125,
+     "mate_em": 2,
+     "temas": [
+      "mate",
+      "mateIn2",
+      "middlegame",
+      "short"
+     ],
+     "url": "https://lichess.org/training/0ThIY"
+    },
+    {
+     "id": "DQ1Sg",
+     "fen": "8/p4pkp/1bP3p1/8/4QP2/1P4q1/P3R1B1/6K1 w - - 1 41",
+     "jogadas": [
+      "g1h1",
+      "g3h4",
+      "g2h3",
+      "h4h3",
+      "e2h2",
+      "h3f1"
+     ],
+     "fen_inicial": "8/p4pkp/1bP3p1/8/4QP2/1P4q1/P3R1B1/7K b - - 2 41",
+     "lado": "b",
+     "rating": 1134,
+     "mate_em": 3,
+     "temas": [
+      "endgame",
+      "exposedKing",
+      "long",
+      "mate",
+      "mateIn3"
+     ],
+     "url": "https://lichess.org/training/DQ1Sg"
+    },
+    {
+     "id": "nL3lm",
+     "fen": "3r3r/1pk2ppp/2pq1n2/QB3b2/4p3/2N4P/PP1P1PP1/n1B2RK1 b - - 3 15",
+     "jogadas": [
+      "b7b6",
+      "a5a7",
+      "c7c8",
+      "b5a6"
+     ],
+     "fen_inicial": "3r3r/2k2ppp/1ppq1n2/QB3b2/4p3/2N4P/PP1P1PP1/n1B2RK1 w - - 0 16",
+     "lado": "w",
+     "rating": 1173,
+     "mate_em": 2,
+     "temas": [
+      "mate",
+      "mateIn2",
+      "middlegame",
+      "short"
+     ],
+     "url": "https://lichess.org/training/nL3lm"
+    },
+    {
+     "id": "6LQoi",
+     "fen": "1r4k1/6b1/pq2p1P1/4p2Q/2ppP3/8/PP3rP1/1KBR3R w - - 2 26",
+     "jogadas": [
+      "h1f1",
+      "f2b2",
+      "c1b2",
+      "b6b2"
+     ],
+     "fen_inicial": "1r4k1/6b1/pq2p1P1/4p2Q/2ppP3/8/PP3rP1/1KBR1R2 b - - 3 26",
+     "lado": "b",
+     "rating": 1176,
+     "mate_em": 2,
+     "temas": [
+      "mate",
+      "mateIn2",
+      "middlegame",
+      "queensideAttack",
+      "short"
+     ],
+     "url": "https://lichess.org/training/6LQoi"
+    },
+    {
+     "id": "vZo8d",
+     "fen": "5rk1/pb3qpp/1p3P2/2ppr3/4p1Q1/1P2P3/P2N1RPP/R5K1 b - - 0 20",
+     "jogadas": [
+      "f7e6",
+      "g4g7"
+     ],
+     "fen_inicial": "5rk1/pb4pp/1p2qP2/2ppr3/4p1Q1/1P2P3/P2N1RPP/R5K1 w - - 1 21",
+     "lado": "w",
+     "rating": 1179,
+     "mate_em": 1,
+     "temas": [
+      "kingsideAttack",
+      "master",
+      "mate",
+      "mateIn1",
+      "middlegame",
+      "oneMove"
+     ],
+     "url": "https://lichess.org/training/vZo8d"
+    },
+    {
+     "id": "1h8IQ",
+     "fen": "2r5/2rq2p1/3k1pN1/pP2pQ2/Pb1RP3/7P/5PP1/1R4K1 b - - 0 53",
+     "jogadas": [
+      "e5d4",
+      "f5d5"
+     ],
+     "fen_inicial": "2r5/2rq2p1/3k1pN1/pP3Q2/Pb1pP3/7P/5PP1/1R4K1 w - - 0 54",
+     "lado": "w",
+     "rating": 1187,
+     "mate_em": 1,
+     "temas": [
+      "mate",
+      "mateIn1",
+      "middlegame",
+      "oneMove"
+     ],
+     "url": "https://lichess.org/training/1h8IQ"
+    },
+    {
+     "id": "cMCgc",
+     "fen": "r4rk1/p1B2ppp/1p1P2b1/1Q1N3n/3bP1q1/3B4/PPP3PP/R4RK1 w - - 4 20",
+     "jogadas": [
+      "g1h1",
+      "h5g3",
+      "h2g3",
+      "g4h5"
+     ],
+     "fen_inicial": "r4rk1/p1B2ppp/1p1P2b1/1Q1N3n/3bP1q1/3B4/PPP3PP/R4R1K b - - 5 20",
+     "lado": "b",
+     "rating": 1193,
+     "mate_em": 2,
+     "temas": [
+      "clearance",
+      "kingsideAttack",
+      "mate",
+      "mateIn2",
+      "middlegame",
+      "sacrifice",
+      "short"
+     ],
+     "url": "https://lichess.org/training/cMCgc"
+    },
+    {
+     "id": "Xcy0G",
+     "fen": "6k1/ppQ2pp1/7p/8/8/1B3qP1/PP2rP1P/3R2K1 w - - 1 24",
+     "jogadas": [
+      "b3d5",
+      "f3f2",
+      "g1h1",
+      "f2h2"
+     ],
+     "fen_inicial": "6k1/ppQ2pp1/7p/3B4/8/5qP1/PP2rP1P/3R2K1 b - - 2 24",
+     "lado": "b",
+     "rating": 1271,
+     "mate_em": 2,
+     "temas": [
+      "endgame",
+      "mate",
+      "mateIn2",
+      "short"
+     ],
+     "url": "https://lichess.org/training/Xcy0G"
+    },
+    {
+     "id": "LDr46",
+     "fen": "1r3bk1/5p1p/3p2p1/1qpRp2P/p3P1P1/PrP3N1/1P1Q1P2/K2R4 w - - 3 27",
+     "jogadas": [
+      "d1b1",
+      "b3a3",
+      "b2a3",
+      "b5b1"
+     ],
+     "fen_inicial": "1r3bk1/5p1p/3p2p1/1qpRp2P/p3P1P1/PrP3N1/1P1Q1P2/KR6 b - - 4 27",
+     "lado": "b",
+     "rating": 1321,
+     "mate_em": 2,
+     "temas": [
+      "discoveredAttack",
+      "mate",
+      "mateIn2",
+      "middlegame",
+      "short"
+     ],
+     "url": "https://lichess.org/training/LDr46"
+    },
+    {
+     "id": "XJgMR",
+     "fen": "8/8/2R4p/2p3pk/3bN3/7P/Pr3P2/6K1 b - - 7 35",
+     "jogadas": [
+      "b2a2",
+      "e4g3",
+      "h5h4",
+      "c6h6"
+     ],
+     "fen_inicial": "8/8/2R4p/2p3pk/3bN3/7P/r4P2/6K1 w - - 0 36",
+     "lado": "w",
+     "rating": 1357,
+     "mate_em": 2,
+     "temas": [
+      "deflection",
+      "endgame",
+      "mate",
+      "mateIn2",
+      "short"
+     ],
+     "url": "https://lichess.org/training/XJgMR"
+    },
+    {
+     "id": "5DPuk",
+     "fen": "1k1r1b1r/Np2pppp/4qn2/2p5/2Pn4/3P1P2/PP2BP1P/R1BQK2R w KQ - 1 12",
+     "jogadas": [
+      "a7b5",
+      "d4f3",
+      "e1f1",
+      "e6h3"
+     ],
+     "fen_inicial": "1k1r1b1r/1p2pppp/4qn2/1Np5/2Pn4/3P1P2/PP2BP1P/R1BQK2R b KQ - 2 12",
+     "lado": "b",
+     "rating": 1368,
+     "mate_em": 2,
+     "temas": [
+      "mate",
+      "mateIn2",
+      "opening",
+      "pin",
+      "short"
+     ],
+     "url": "https://lichess.org/training/5DPuk"
+    },
+    {
+     "id": "wn3nV",
+     "fen": "rnbq2rk/1p4B1/p1pbpnQ1/3p2R1/2PP4/2N1PN2/PP3P1P/R3K3 b Q - 2 15",
+     "jogadas": [
+      "g8g7",
+      "g6g7"
+     ],
+     "fen_inicial": "rnbq3k/1p4r1/p1pbpnQ1/3p2R1/2PP4/2N1PN2/PP3P1P/R3K3 w Q - 0 16",
+     "lado": "w",
+     "rating": 1388,
+     "mate_em": 1,
+     "temas": [
+      "kingsideAttack",
+      "mate",
+      "mateIn1",
+      "middlegame",
+      "oneMove"
+     ],
+     "url": "https://lichess.org/training/wn3nV"
+    }
+   ]
+  },
+  {
+   "id": 3,
+   "nome": "Nivel 3",
+   "rating_min": 1400,
+   "rating_max": 1799,
+   "total_no_banco": 153751,
+   "puzzles": [
+    {
+     "id": "Utm3A",
+     "fen": "6k1/bp4pp/p2PP3/4B3/1q6/3Q4/5rPP/5RK1 w - - 0 27",
+     "jogadas": [
+      "f1f2",
+      "b4e1",
+      "d3f1",
+      "a7f2",
+      "g1h1",
+      "e1f1"
+     ],
+     "fen_inicial": "6k1/bp4pp/p2PP3/4B3/1q6/3Q4/5RPP/6K1 b - - 0 27",
+     "lado": "b",
+     "rating": 1457,
+     "mate_em": 3,
+     "temas": [
+      "endgame",
+      "fork",
+      "intermezzo",
+      "long",
+      "mate",
+      "mateIn3",
+      "pin"
+     ],
+     "url": "https://lichess.org/training/Utm3A"
+    },
+    {
+     "id": "aU3WJ",
+     "fen": "1rb2rkR/p3b3/3q1pP1/1p1p2N1/6P1/3QB3/PpP2P2/1K6 b - - 4 27",
+     "jogadas": [
+      "g8h8",
+      "g6g7",
+      "h8g7",
+      "d3h7"
+     ],
+     "fen_inicial": "1rb2r1k/p3b3/3q1pP1/1p1p2N1/6P1/3QB3/PpP2P2/1K6 w - - 0 28",
+     "lado": "w",
+     "rating": 1464,
+     "mate_em": 2,
+     "temas": [
+      "advancedPawn",
+      "attraction",
+      "kingsideAttack",
+      "mate",
+      "mateIn2",
+      "middlegame",
+      "short",
+      "swallowstailMate"
+     ],
+     "url": "https://lichess.org/training/aU3WJ"
+    },
+    {
+     "id": "ertLR",
+     "fen": "8/5R2/6p1/5n2/6R1/P1P4k/5r2/7K w - - 0 40",
+     "jogadas": [
+      "g4g6",
+      "f2f1",
+      "g6g1",
+      "f5g3"
+     ],
+     "fen_inicial": "8/5R2/6R1/5n2/8/P1P4k/5r2/7K b - - 0 40",
+     "lado": "b",
+     "rating": 1475,
+     "mate_em": 2,
+     "temas": [
+      "endgame",
+      "mate",
+      "mateIn2",
+      "short"
+     ],
+     "url": "https://lichess.org/training/ertLR"
+    },
+    {
+     "id": "anY1g",
+     "fen": "8/7k/1p1p2p1/2p1b1K1/2P1P1PP/5r2/3Q1P2/8 w - - 5 43",
+     "jogadas": [
+      "h4h5",
+      "e5f6"
+     ],
+     "fen_inicial": "8/7k/1p1p2p1/2p1b1KP/2P1P1P1/5r2/3Q1P2/8 b - - 0 43",
+     "lado": "b",
+     "rating": 1480,
+     "mate_em": 1,
+     "temas": [
+      "endgame",
+      "mate",
+      "mateIn1",
+      "morphysMate",
+      "oneMove"
+     ],
+     "url": "https://lichess.org/training/anY1g"
+    },
+    {
+     "id": "WLhGm",
+     "fen": "2kr2nr/p1p1bppp/2n5/1p3b2/2N5/1KP1BN2/PP2PPPP/R4B1R w - - 0 12",
+     "jogadas": [
+      "c4e5",
+      "c6a5"
+     ],
+     "fen_inicial": "2kr2nr/p1p1bppp/2n5/1p2Nb2/8/1KP1BN2/PP2PPPP/R4B1R b - - 1 12",
+     "lado": "b",
+     "rating": 1480,
+     "mate_em": 1,
+     "temas": [
+      "master",
+      "mate",
+      "mateIn1",
+      "middlegame",
+      "oneMove"
+     ],
+     "url": "https://lichess.org/training/WLhGm"
+    },
+    {
+     "id": "y6VLk",
+     "fen": "5rk1/pR3ppp/2r5/4p3/4q3/PQ6/2P3PP/5R1K b - - 1 21",
+     "jogadas": [
+      "c6c2",
+      "b3f7",
+      "f8f7",
+      "b7b8",
+      "c2c8",
+      "b8c8",
+      "f7f8",
+      "f1f8"
+     ],
+     "fen_inicial": "5rk1/pR3ppp/8/4p3/4q3/PQ6/2r3PP/5R1K w - - 0 22",
+     "lado": "w",
+     "rating": 1495,
+     "mate_em": 4,
+     "temas": [
+      "endgame",
+      "mate",
+      "mateIn4",
+      "sacrifice",
+      "veryLong"
+     ],
+     "url": "https://lichess.org/training/y6VLk"
+    },
+    {
+     "id": "EoIco",
+     "fen": "7k/6p1/pB3PQp/P1P1b3/1Pq4P/8/2B1KP2/8 w - - 1 42",
+     "jogadas": [
+      "e2e1",
+      "e5c3",
+      "e1d1",
+      "c4f1"
+     ],
+     "fen_inicial": "7k/6p1/pB3PQp/P1P1b3/1Pq4P/8/2B2P2/4K3 b - - 2 42",
+     "lado": "b",
+     "rating": 1503,
+     "mate_em": 2,
+     "temas": [
+      "endgame",
+      "mate",
+      "mateIn2",
+      "short"
+     ],
+     "url": "https://lichess.org/training/EoIco"
+    },
+    {
+     "id": "tLPXC",
+     "fen": "4R2r/pp3k2/8/2p4p/3q1bnN/1P6/P1PP4/2K2Q2 w - - 9 33",
+     "jogadas": [
+      "e8h8",
+      "d4a1"
+     ],
+     "fen_inicial": "7R/pp3k2/8/2p4p/3q1bnN/1P6/P1PP4/2K2Q2 b - - 0 33",
+     "lado": "b",
+     "rating": 1508,
+     "mate_em": 1,
+     "temas": [
+      "endgame",
+      "mate",
+      "mateIn1",
+      "oneMove"
+     ],
+     "url": "https://lichess.org/training/tLPXC"
+    },
+    {
+     "id": "AiviS",
+     "fen": "2kR4/p1p1n3/1p2P3/1Pq2p2/P4Pp1/6Pp/4P2P/Q6K b - - 0 29",
+     "jogadas": [
+      "c8d8",
+      "a1h8",
+      "e7g8",
+      "h8g8",
+      "d8e7",
+      "g8f7",
+      "e7d6",
+      "f7d7"
+     ],
+     "fen_inicial": "3k4/p1p1n3/1p2P3/1Pq2p2/P4Pp1/6Pp/4P2P/Q6K w - - 0 30",
+     "lado": "w",
+     "rating": 1549,
+     "mate_em": 4,
+     "temas": [
+      "endgame",
+      "mate",
+      "mateIn4",
+      "veryLong"
+     ],
+     "url": "https://lichess.org/training/AiviS"
+    },
+    {
+     "id": "lW4fC",
+     "fen": "2q1rrnk/1pn5/2pb1Np1/p2p1pQN/P2P4/2P4P/1P3PP1/4RRK1 b - - 5 28",
+     "jogadas": [
+      "g8f6",
+      "g5h6",
+      "f6h7",
+      "h6g7"
+     ],
+     "fen_inicial": "2q1rr1k/1pn5/2pb1np1/p2p1pQN/P2P4/2P4P/1P3PP1/4RRK1 w - - 0 29",
+     "lado": "w",
+     "rating": 1563,
+     "mate_em": 2,
+     "temas": [
+      "kingsideAttack",
+      "master",
+      "mate",
+      "mateIn2",
+      "middlegame",
+      "short"
+     ],
+     "url": "https://lichess.org/training/lW4fC"
+    },
+    {
+     "id": "F0n1o",
+     "fen": "r1bqr2N/pp3kp1/2nbpp2/3p3Q/2pPnP2/2P1P2R/PP4PP/RNB3K1 b - - 5 17",
+     "jogadas": [
+      "f7g8",
+      "h5f7"
+     ],
+     "fen_inicial": "r1bqr1kN/pp4p1/2nbpp2/3p3Q/2pPnP2/2P1P2R/PP4PP/RNB3K1 w - - 6 18",
+     "lado": "w",
+     "rating": 1571,
+     "mate_em": 1,
+     "temas": [
+      "mate",
+      "mateIn1",
+      "middlegame",
+      "oneMove"
+     ],
+     "url": "https://lichess.org/training/F0n1o"
+    },
+    {
+     "id": "wXCqu",
+     "fen": "3r2k1/1p1P3p/p1nQ2p1/5b2/P1q5/8/1P4PP/3RR2K b - - 4 32",
+     "jogadas": [
+      "d8d7",
+      "e1e8",
+      "g8f7",
+      "d6f8"
+     ],
+     "fen_inicial": "6k1/1p1r3p/p1nQ2p1/5b2/P1q5/8/1P4PP/3RR2K w - - 0 33",
+     "lado": "w",
+     "rating": 1578,
+     "mate_em": 2,
+     "temas": [
+      "mate",
+      "mateIn2",
+      "middlegame",
+      "short"
+     ],
+     "url": "https://lichess.org/training/wXCqu"
+    },
+    {
+     "id": "34Pb0",
+     "fen": "2r4k/Q3P1p1/1p6/3B4/4N3/4b3/Pq3rPP/5RK1 w - - 0 24",
+     "jogadas": [
+      "e4f2",
+      "b2f2",
+      "f1f2",
+      "c8c1"
+     ],
+     "fen_inicial": "2r4k/Q3P1p1/1p6/3B4/8/4b3/Pq3NPP/5RK1 b - - 0 24",
+     "lado": "b",
+     "rating": 1603,
+     "mate_em": 2,
+     "temas": [
+      "mate",
+      "mateIn2",
+      "middlegame",
+      "pin",
+      "sacrifice",
+      "short"
+     ],
+     "url": "https://lichess.org/training/34Pb0"
+    },
+    {
+     "id": "CGvOt",
+     "fen": "6r1/8/1k1pp3/8/4pp2/3r2P1/Q4P2/N5K1 w - - 2 40",
+     "jogadas": [
+      "a1c2",
+      "d3d1",
+      "c2e1",
+      "d1e1",
+      "g1h2",
+      "g8h8",
+      "h2g2",
+      "f4f3"
+     ],
+     "fen_inicial": "6r1/8/1k1pp3/8/4pp2/3r2P1/Q1N2P2/6K1 b - - 3 40",
+     "lado": "b",
+     "rating": 1642,
+     "mate_em": 4,
+     "temas": [
+      "endgame",
+      "mate",
+      "mateIn4",
+      "pin",
+      "veryLong"
+     ],
+     "url": "https://lichess.org/training/CGvOt"
+    },
+    {
+     "id": "EnRQ6",
+     "fen": "7k/R7/p6p/5p1K/4pP2/r3P3/7P/8 b - - 1 47",
+     "jogadas": [
+      "a3e3",
+      "h5g6",
+      "e3d3",
+      "a7a8",
+      "d3d8",
+      "a8d8"
+     ],
+     "fen_inicial": "7k/R7/p6p/5p1K/4pP2/4r3/7P/8 w - - 0 48",
+     "lado": "w",
+     "rating": 1654,
+     "mate_em": 3,
+     "temas": [
+      "endgame",
+      "exposedKing",
+      "long",
+      "mate",
+      "mateIn3",
+      "rookEndgame"
+     ],
+     "url": "https://lichess.org/training/EnRQ6"
+    },
+    {
+     "id": "fFRm9",
+     "fen": "4N2k/5p1p/1p6/2p4N/3b1p2/7P/r5P1/4R2K b - - 3 32",
+     "jogadas": [
+      "h8g8",
+      "e8f6",
+      "d4f6",
+      "e1e8"
+     ],
+     "fen_inicial": "4N1k1/5p1p/1p6/2p4N/3b1p2/7P/r5P1/4R2K w - - 4 33",
+     "lado": "w",
+     "rating": 1694,
+     "mate_em": 2,
+     "temas": [
+      "clearance",
+      "endgame",
+      "mate",
+      "mateIn2",
+      "sacrifice",
+      "short"
+     ],
+     "url": "https://lichess.org/training/fFRm9"
+    },
+    {
+     "id": "6dqkC",
+     "fen": "6n1/1p5k/ppbP3p/8/6p1/1P2R3/P4qP1/2Q1R2K w - - 2 35",
+     "jogadas": [
+      "e3e2",
+      "c6g2",
+      "h1h2",
+      "g4g3"
+     ],
+     "fen_inicial": "6n1/1p5k/ppbP3p/8/6p1/1P6/P3RqP1/2Q1R2K b - - 3 35",
+     "lado": "b",
+     "rating": 1698,
+     "mate_em": 2,
+     "temas": [
+      "endgame",
+      "mate",
+      "mateIn2",
+      "short"
+     ],
+     "url": "https://lichess.org/training/6dqkC"
+    },
+    {
+     "id": "gIfsx",
+     "fen": "r1b2r1k/pp3p1p/4pp1Q/q2p4/4P3/2P2P2/P1P1B1PP/R4RK1 b - - 3 14",
+     "jogadas": [
+      "d5e4",
+      "h6f8"
+     ],
+     "fen_inicial": "r1b2r1k/pp3p1p/4pp1Q/q7/4p3/2P2P2/P1P1B1PP/R4RK1 w - - 0 15",
+     "lado": "w",
+     "rating": 1712,
+     "mate_em": 1,
+     "temas": [
+      "hangingPiece",
+      "kingsideAttack",
+      "mate",
+      "mateIn1",
+      "middlegame",
+      "oneMove"
+     ],
+     "url": "https://lichess.org/training/gIfsx"
+    },
+    {
+     "id": "x21rv",
+     "fen": "1k6/pp4Q1/2p1N3/4P3/6K1/P3Pq1r/1P3P2/8 w - - 4 37",
+     "jogadas": [
+      "g4g5",
+      "h3h5",
+      "g5g6",
+      "f3f5"
+     ],
+     "fen_inicial": "1k6/pp4Q1/2p1N3/4P1K1/8/P3Pq1r/1P3P2/8 b - - 5 37",
+     "lado": "b",
+     "rating": 1738,
+     "mate_em": 2,
+     "temas": [
+      "endgame",
+      "mate",
+      "mateIn2",
+      "short",
+      "triangleMate"
+     ],
+     "url": "https://lichess.org/training/x21rv"
+    },
+    {
+     "id": "rjbff",
+     "fen": "r4r1k/ppp1p1bp/2nq4/5bB1/2BPpN1Q/8/PPP2PP1/2K4R b - - 11 17",
+     "jogadas": [
+      "d6d4",
+      "h4h7",
+      "f5h7",
+      "f4g6"
+     ],
+     "fen_inicial": "r4r1k/ppp1p1bp/2n5/5bB1/2BqpN1Q/8/PPP2PP1/2K4R w - - 0 18",
+     "lado": "w",
+     "rating": 1756,
+     "mate_em": 2,
+     "temas": [
+      "kingsideAttack",
+      "mate",
+      "mateIn2",
+      "middlegame",
+      "pin",
+      "sacrifice",
+      "short"
+     ],
+     "url": "https://lichess.org/training/rjbff"
+    }
+   ]
+  },
+  {
+   "id": 4,
+   "nome": "Nivel 4",
+   "rating_min": 1800,
+   "rating_max": 2199,
+   "total_no_banco": 47157,
+   "puzzles": [
+    {
+     "id": "7TlDu",
+     "fen": "1k5r/ppb5/2p5/8/1PPr3P/P3R1P1/5BRK/8 w - - 9 38",
+     "jogadas": [
+      "c4c5",
+      "d4h4",
+      "h2g1",
+      "h4h1"
+     ],
+     "fen_inicial": "1k5r/ppb5/2p5/2P5/1P1r3P/P3R1P1/5BRK/8 b - - 0 38",
+     "lado": "b",
+     "rating": 1817,
+     "mate_em": 2,
+     "temas": [
+      "endgame",
+      "mate",
+      "mateIn2",
+      "pin",
+      "short"
+     ],
+     "url": "https://lichess.org/training/7TlDu"
+    },
+    {
+     "id": "IJfzg",
+     "fen": "7r/1bQ1bkp1/p3p1p1/8/5B2/P4pP1/1PP4r/R5K1 w - - 2 27",
+     "jogadas": [
+      "c7b7",
+      "h2g2",
+      "g1f1",
+      "h8h1"
+     ],
+     "fen_inicial": "7r/1Q2bkp1/p3p1p1/8/5B2/P4pP1/1PP4r/R5K1 b - - 0 27",
+     "lado": "b",
+     "rating": 1828,
+     "mate_em": 2,
+     "temas": [
+      "endgame",
+      "mate",
+      "mateIn2",
+      "short"
+     ],
+     "url": "https://lichess.org/training/IJfzg"
+    },
+    {
+     "id": "ov51g",
+     "fen": "3rkb1r/p2n1ppp/1pB1p3/4N3/Q2P4/P1q5/4KP2/R1B5 b k - 3 18",
+     "jogadas": [
+      "c3a1",
+      "c6d7",
+      "e8e7",
+      "c1g5",
+      "f7f6",
+      "a4b4"
+     ],
+     "fen_inicial": "3rkb1r/p2n1ppp/1pB1p3/4N3/Q2P4/P7/4KP2/q1B5 w k - 0 19",
+     "lado": "w",
+     "rating": 1848,
+     "mate_em": 3,
+     "temas": [
+      "long",
+      "mate",
+      "mateIn3",
+      "middlegame",
+      "pin"
+     ],
+     "url": "https://lichess.org/training/ov51g"
+    },
+    {
+     "id": "bkWig",
+     "fen": "r3k2r/1pq5/p1p2p2/P1Q1p1p1/1PB1P1b1/2PR2P1/3NnP1N/5RK1 w kq - 1 26",
+     "jogadas": [
+      "g1g2",
+      "h8h2",
+      "g2h2",
+      "c7h7",
+      "h2g2",
+      "h7h3"
+     ],
+     "fen_inicial": "r3k2r/1pq5/p1p2p2/P1Q1p1p1/1PB1P1b1/2PR2P1/3NnPKN/5R2 b kq - 2 26",
+     "lado": "b",
+     "rating": 1874,
+     "mate_em": 3,
+     "temas": [
+      "attraction",
+      "long",
+      "master",
+      "mate",
+      "mateIn3",
+      "middlegame",
+      "sacrifice"
+     ],
+     "url": "https://lichess.org/training/bkWig"
+    },
+    {
+     "id": "b8YYy",
+     "fen": "5k2/R4p1p/4p3/5p2/5N2/4P3/2r4r/KR6 b - - 9 33",
+     "jogadas": [
+      "c2c3",
+      "f4e6",
+      "f7e6",
+      "b1b8",
+      "c3c8",
+      "b8c8"
+     ],
+     "fen_inicial": "5k2/R4p1p/4p3/5p2/5N2/2r1P3/7r/KR6 w - - 10 34",
+     "lado": "w",
+     "rating": 1875,
+     "mate_em": 3,
+     "temas": [
+      "endgame",
+      "long",
+      "mate",
+      "mateIn3",
+      "sacrifice"
+     ],
+     "url": "https://lichess.org/training/b8YYy"
+    },
+    {
+     "id": "HJlA3",
+     "fen": "r5k1/4b2p/p1q1p3/4np2/3R1N2/P3B1P1/1PPQ1p1K/R5N1 w - - 0 28",
+     "jogadas": [
+      "a1f1",
+      "e5g4",
+      "h2h3",
+      "c6h1"
+     ],
+     "fen_inicial": "r5k1/4b2p/p1q1p3/4np2/3R1N2/P3B1P1/1PPQ1p1K/5RN1 b - - 1 28",
+     "lado": "b",
+     "rating": 1882,
+     "mate_em": 2,
+     "temas": [
+      "mate",
+      "mateIn2",
+      "middlegame",
+      "short"
+     ],
+     "url": "https://lichess.org/training/HJlA3"
+    },
+    {
+     "id": "czzrE",
+     "fen": "4qrk1/2pb4/3p2Bp/2pP4/1rP1P2P/1PNn2Q1/2K5/6R1 b - - 0 31",
+     "jogadas": [
+      "e8e7",
+      "g6f7",
+      "g8f7",
+      "g3g6"
+     ],
+     "fen_inicial": "5rk1/2pbq3/3p2Bp/2pP4/1rP1P2P/1PNn2Q1/2K5/6R1 w - - 1 32",
+     "lado": "w",
+     "rating": 1922,
+     "mate_em": 2,
+     "temas": [
+      "attraction",
+      "discoveredCheck",
+      "doubleCheck",
+      "kingsideAttack",
+      "mate",
+      "mateIn2",
+      "middlegame",
+      "sacrifice",
+      "short"
+     ],
+     "url": "https://lichess.org/training/czzrE"
+    },
+    {
+     "id": "8A7xl",
+     "fen": "r7/1b1kb3/1Q2p1p1/Bp1pP3/1Pp2P2/2P4P/r7/5K2 b - - 5 34",
+     "jogadas": [
+      "b7c8",
+      "b6b5"
+     ],
+     "fen_inicial": "r1b5/3kb3/1Q2p1p1/Bp1pP3/1Pp2P2/2P4P/r7/5K2 w - - 6 35",
+     "lado": "w",
+     "rating": 1943,
+     "mate_em": 1,
+     "temas": [
+      "endgame",
+      "mate",
+      "mateIn1",
+      "oneMove"
+     ],
+     "url": "https://lichess.org/training/8A7xl"
+    },
+    {
+     "id": "faCJr",
+     "fen": "8/1p6/1n1N1kp1/5p1p/4pK2/4P2P/5PP1/8 w - - 2 39",
+     "jogadas": [
+      "d6b7",
+      "h5h4",
+      "f2f3",
+      "g6g5"
+     ],
+     "fen_inicial": "8/1N6/1n3kp1/5p1p/4pK2/4P2P/5PP1/8 b - - 0 39",
+     "lado": "b",
+     "rating": 1970,
+     "mate_em": 2,
+     "temas": [
+      "endgame",
+      "knightEndgame",
+      "master",
+      "mate",
+      "mateIn2",
+      "quietMove",
+      "short"
+     ],
+     "url": "https://lichess.org/training/faCJr"
+    },
+    {
+     "id": "TT9Pm",
+     "fen": "2kr4/2p2p1p/2B2p2/1NbP1Nrb/4P3/5n2/P6P/1R3R1K b - - 1 27",
+     "jogadas": [
+      "f3d2",
+      "b5a7",
+      "c5a7",
+      "f5e7"
+     ],
+     "fen_inicial": "2kr4/2p2p1p/2B2p2/1NbP1Nrb/4P3/8/P2n3P/1R3R1K w - - 2 28",
+     "lado": "w",
+     "rating": 1974,
+     "mate_em": 2,
+     "temas": [
+      "mate",
+      "mateIn2",
+      "middlegame",
+      "queensideAttack",
+      "sacrifice",
+      "short"
+     ],
+     "url": "https://lichess.org/training/TT9Pm"
+    },
+    {
+     "id": "0gnzI",
+     "fen": "1r3rk1/2q2p1p/p5p1/1p1p2N1/3N4/1QPBP3/PP3n1b/R2R1K2 w - - 0 22",
+     "jogadas": [
+      "f1f2",
+      "c7g3",
+      "f2f1",
+      "g3g1",
+      "f1e2",
+      "g1g2",
+      "e2e1",
+      "h2g3"
+     ],
+     "fen_inicial": "1r3rk1/2q2p1p/p5p1/1p1p2N1/3N4/1QPBP3/PP3K1b/R2R4 b - - 0 22",
+     "lado": "b",
+     "rating": 1991,
+     "mate_em": 4,
+     "temas": [
+      "fork",
+      "mate",
+      "mateIn4",
+      "middlegame",
+      "veryLong"
+     ],
+     "url": "https://lichess.org/training/0gnzI"
+    },
+    {
+     "id": "V8H0K",
+     "fen": "8/1Q2N1pk/7p/8/1Pp1pqP1/2P2n1P/5K2/5R2 w - - 3 39",
+     "jogadas": [
+      "e7d5",
+      "f4d2",
+      "f2g3",
+      "d2h2"
+     ],
+     "fen_inicial": "8/1Q4pk/7p/3N4/1Pp1pqP1/2P2n1P/5K2/5R2 b - - 4 39",
+     "lado": "b",
+     "rating": 1997,
+     "mate_em": 2,
+     "temas": [
+      "endgame",
+      "mate",
+      "mateIn2",
+      "short"
+     ],
+     "url": "https://lichess.org/training/V8H0K"
+    },
+    {
+     "id": "iVlUl",
+     "fen": "r1b2rk1/pq3ppp/1pn1p3/1B2N3/5P2/QP6/PBP3PP/2KR3n b - - 1 16",
+     "jogadas": [
+      "c6e5",
+      "a3f8",
+      "g8f8",
+      "b2a3",
+      "b7e7",
+      "d1d8"
+     ],
+     "fen_inicial": "r1b2rk1/pq3ppp/1p2p3/1B2n3/5P2/QP6/PBP3PP/2KR3n w - - 0 17",
+     "lado": "w",
+     "rating": 2005,
+     "mate_em": 3,
+     "temas": [
+      "attraction",
+      "kingsideAttack",
+      "long",
+      "mate",
+      "mateIn3",
+      "middlegame",
+      "pin",
+      "sacrifice"
+     ],
+     "url": "https://lichess.org/training/iVlUl"
+    },
+    {
+     "id": "uSPhL",
+     "fen": "1r6/pr3p2/2p4k/P1p2P1p/2P1PN1P/2KPR1P1/8/8 w - - 3 56",
+     "jogadas": [
+      "e4e5",
+      "b7b2",
+      "d3d4",
+      "b8b3"
+     ],
+     "fen_inicial": "1r6/pr3p2/2p4k/P1p1PP1p/2P2N1P/2KPR1P1/8/8 b - - 0 56",
+     "lado": "b",
+     "rating": 2010,
+     "mate_em": 2,
+     "temas": [
+      "blindSwineMate",
+      "clearance",
+      "endgame",
+      "mate",
+      "mateIn2",
+      "quietMove",
+      "short"
+     ],
+     "url": "https://lichess.org/training/uSPhL"
+    },
+    {
+     "id": "8CXwD",
+     "fen": "1k6/1p3N2/1p1p4/1q1P3N/1P5P/2r1n1PK/3Q4/R4r2 w - - 0 33",
+     "jogadas": [
+      "d2c3",
+      "b5d7",
+      "h3h2",
+      "f1f2",
+      "h2g1",
+      "f2g2",
+      "g1h1",
+      "d7h3"
+     ],
+     "fen_inicial": "1k6/1p3N2/1p1p4/1q1P3N/1P5P/2Q1n1PK/8/R4r2 b - - 0 33",
+     "lado": "b",
+     "rating": 2019,
+     "mate_em": 4,
+     "temas": [
+      "fork",
+      "mate",
+      "mateIn4",
+      "middlegame",
+      "veryLong"
+     ],
+     "url": "https://lichess.org/training/8CXwD"
+    },
+    {
+     "id": "HoboO",
+     "fen": "4Rr1k/3P2bp/p5pn/2q2p2/4bQP1/1B3N1P/P7/2KR4 w - - 4 32",
+     "jogadas": [
+      "c1d2",
+      "c5f2",
+      "d2c1",
+      "g7b2"
+     ],
+     "fen_inicial": "4Rr1k/3P2bp/p5pn/2q2p2/4bQP1/1B3N1P/P2K4/3R4 b - - 5 32",
+     "lado": "b",
+     "rating": 2042,
+     "mate_em": 2,
+     "temas": [
+      "mate",
+      "mateIn2",
+      "middlegame",
+      "short"
+     ],
+     "url": "https://lichess.org/training/HoboO"
+    },
+    {
+     "id": "z5zbF",
+     "fen": "r5k1/1bp2qpp/1b1p1p2/pP3N2/P5Q1/6P1/2P2P1P/4R1K1 b - - 0 23",
+     "jogadas": [
+      "b7c8",
+      "e1e8",
+      "f7e8",
+      "g4g7"
+     ],
+     "fen_inicial": "r1b3k1/2p2qpp/1b1p1p2/pP3N2/P5Q1/6P1/2P2P1P/4R1K1 w - - 1 24",
+     "lado": "w",
+     "rating": 2084,
+     "mate_em": 2,
+     "temas": [
+      "deflection",
+      "kingsideAttack",
+      "mate",
+      "mateIn2",
+      "middlegame",
+      "sacrifice",
+      "short"
+     ],
+     "url": "https://lichess.org/training/z5zbF"
+    },
+    {
+     "id": "fVNBT",
+     "fen": "r3rkR1/p7/bp6/2pp2R1/3B4/1P6/P2K3P/8 b - - 1 38",
+     "jogadas": [
+      "f8f7",
+      "g8g7",
+      "f7e6",
+      "g5g6",
+      "e6f5",
+      "g6f6",
+      "f5e4",
+      "g7g4"
+     ],
+     "fen_inicial": "r3r1R1/p4k2/bp6/2pp2R1/3B4/1P6/P2K3P/8 w - - 2 39",
+     "lado": "w",
+     "rating": 2088,
+     "mate_em": 4,
+     "temas": [
+      "endgame",
+      "exposedKing",
+      "mate",
+      "mateIn4",
+      "veryLong"
+     ],
+     "url": "https://lichess.org/training/fVNBT"
+    },
+    {
+     "id": "26O7g",
+     "fen": "8/5p2/6k1/pp4P1/3Q1K2/P1P3P1/1P6/5q2 w - - 4 40",
+     "jogadas": [
+      "f4g4",
+      "f7f5",
+      "g5f6",
+      "f1f5",
+      "g4h4",
+      "f5h5"
+     ],
+     "fen_inicial": "8/5p2/6k1/pp4P1/3Q2K1/P1P3P1/1P6/5q2 b - - 5 40",
+     "lado": "b",
+     "rating": 2136,
+     "mate_em": 3,
+     "temas": [
+      "endgame",
+      "long",
+      "master",
+      "mate",
+      "mateIn3",
+      "queenEndgame"
+     ],
+     "url": "https://lichess.org/training/26O7g"
+    },
+    {
+     "id": "szp84",
+     "fen": "5r1k/p1p3pp/4Q2q/8/1p3n2/7P/PPP3PN/5RKR w - - 3 24",
+     "jogadas": [
+      "e6e7",
+      "h6b6",
+      "f1f2",
+      "f4h3",
+      "g2h3",
+      "b6f2"
+     ],
+     "fen_inicial": "5r1k/p1p1Q1pp/7q/8/1p3n2/7P/PPP3PN/5RKR b - - 4 24",
+     "lado": "b",
+     "rating": 2195,
+     "mate_em": 3,
+     "temas": [
+      "long",
+      "mate",
+      "mateIn3",
+      "middlegame",
+      "pin"
+     ],
+     "url": "https://lichess.org/training/szp84"
+    }
+   ]
+  },
+  {
+   "id": 5,
+   "nome": "Nivel 5",
+   "rating_min": 2200,
+   "rating_max": null,
+   "total_no_banco": 7906,
+   "puzzles": [
+    {
+     "id": "NO9sF",
+     "fen": "8/1kr5/p4Q2/3PpB2/PP3b2/3K1P2/8/2r5 w - - 9 47",
+     "jogadas": [
+      "d5d6",
+      "c1d1",
+      "d3e2",
+      "d1d2",
+      "e2f1",
+      "c7c1"
+     ],
+     "fen_inicial": "8/1kr5/p2P1Q2/4pB2/PP3b2/3K1P2/8/2r5 b - - 0 47",
+     "lado": "b",
+     "rating": 2203,
+     "mate_em": 3,
+     "temas": [
+      "endgame",
+      "exposedKing",
+      "long",
+      "mate",
+      "mateIn3"
+     ],
+     "url": "https://lichess.org/training/NO9sF"
+    },
+    {
+     "id": "AQjxQ",
+     "fen": "2r2r2/5p1k/n4Qp1/3pPpPR/1p6/1Pq5/5P1P/1B1b2K1 b - - 0 33",
+     "jogadas": [
+      "g6h5",
+      "f6f5",
+      "h7h8",
+      "f5h7"
+     ],
+     "fen_inicial": "2r2r2/5p1k/n4Q2/3pPpPp/1p6/1Pq5/5P1P/1B1b2K1 w - - 0 34",
+     "lado": "w",
+     "rating": 2208,
+     "mate_em": 2,
+     "temas": [
+      "mate",
+      "mateIn2",
+      "middlegame",
+      "short"
+     ],
+     "url": "https://lichess.org/training/AQjxQ"
+    },
+    {
+     "id": "zAm7h",
+     "fen": "r1bqrnk1/pppnbppp/4p3/3pN1BQ/3P4/2NBP2P/PPP2PP1/R4RK1 b - - 4 10",
+     "jogadas": [
+      "e7g5",
+      "d3h7",
+      "f8h7",
+      "h5f7",
+      "g8h8",
+      "e5g6"
+     ],
+     "fen_inicial": "r1bqrnk1/pppn1ppp/4p3/3pN1bQ/3P4/2NBP2P/PPP2PP1/R4RK1 w - - 0 11",
+     "lado": "w",
+     "rating": 2212,
+     "mate_em": 3,
+     "temas": [
+      "kingsideAttack",
+      "long",
+      "mate",
+      "mateIn3",
+      "middlegame"
+     ],
+     "url": "https://lichess.org/training/zAm7h"
+    },
+    {
+     "id": "XwK8m",
+     "fen": "r3n3/pp1nqrpk/2p1p1Rb/3pB2Q/PP6/2P2N1P/2K2P2/6R1 b - - 11 25",
+     "jogadas": [
+      "f7f5",
+      "g6h6",
+      "g7h6",
+      "h5g6"
+     ],
+     "fen_inicial": "r3n3/pp1nq1pk/2p1p1Rb/3pBr1Q/PP6/2P2N1P/2K2P2/6R1 w - - 12 26",
+     "lado": "w",
+     "rating": 2219,
+     "mate_em": 2,
+     "temas": [
+      "clearance",
+      "mate",
+      "mateIn2",
+      "middlegame",
+      "sacrifice",
+      "short"
+     ],
+     "url": "https://lichess.org/training/XwK8m"
+    },
+    {
+     "id": "B9JKP",
+     "fen": "2r1k2r/5ppp/p1Pbp3/3p3n/3P4/1Q1BPq2/1P1B1P1P/RNR3K1 w k - 6 19",
+     "jogadas": [
+      "d3a6",
+      "d6h2",
+      "g1f1",
+      "h5g3",
+      "f1e1",
+      "f3h1",
+      "a6f1",
+      "h1f1"
+     ],
+     "fen_inicial": "2r1k2r/5ppp/B1Pbp3/3p3n/3P4/1Q2Pq2/1P1B1P1P/RNR3K1 b k - 0 19",
+     "lado": "b",
+     "rating": 2220,
+     "mate_em": 4,
+     "temas": [
+      "kingsideAttack",
+      "mate",
+      "mateIn4",
+      "middlegame",
+      "pin",
+      "veryLong"
+     ],
+     "url": "https://lichess.org/training/B9JKP"
+    },
+    {
+     "id": "FWcXj",
+     "fen": "4r1k1/p1p2ppp/3b4/8/q7/P1Q5/1PnPBPPP/RNB1K1NR w - - 11 22",
+     "jogadas": [
+      "e1d1",
+      "c2e3",
+      "d1e1",
+      "a4d1",
+      "e2d1",
+      "e3c2",
+      "e1f1",
+      "e8e1"
+     ],
+     "fen_inicial": "4r1k1/p1p2ppp/3b4/8/q7/P1Q5/1PnPBPPP/RNBK2NR b - - 12 22",
+     "lado": "b",
+     "rating": 2222,
+     "mate_em": 4,
+     "temas": [
+      "discoveredCheck",
+      "mate",
+      "mateIn4",
+      "middlegame",
+      "sacrifice",
+      "veryLong"
+     ],
+     "url": "https://lichess.org/training/FWcXj"
+    },
+    {
+     "id": "TzpqD",
+     "fen": "2b2r2/ppk2p1p/4p3/4Q3/7P/3BK3/q4P2/8 b - - 5 29",
+     "jogadas": [
+      "c7d7",
+      "d3b5",
+      "d7e7",
+      "e5c5",
+      "e7d8",
+      "c5d6",
+      "c8d7",
+      "d6d7"
+     ],
+     "fen_inicial": "2b2r2/pp1k1p1p/4p3/4Q3/7P/3BK3/q4P2/8 w - - 6 30",
+     "lado": "w",
+     "rating": 2223,
+     "mate_em": 4,
+     "temas": [
+      "endgame",
+      "mate",
+      "mateIn4",
+      "veryLong"
+     ],
+     "url": "https://lichess.org/training/TzpqD"
+    },
+    {
+     "id": "DDlSZ",
+     "fen": "8/1rqbb3/R1p1p2p/QpPpP2k/1P1P1B1p/5pP1/2B2P1K/8 b - - 1 35",
+     "jogadas": [
+      "c7a5",
+      "h2h3",
+      "h4g3",
+      "f2g3",
+      "f3f2",
+      "g3g4"
+     ],
+     "fen_inicial": "8/1r1bb3/R1p1p2p/qpPpP2k/1P1P1B1p/5pP1/2B2P1K/8 w - - 0 36",
+     "lado": "w",
+     "rating": 2250,
+     "mate_em": 3,
+     "temas": [
+      "long",
+      "mate",
+      "mateIn3",
+      "middlegame"
+     ],
+     "url": "https://lichess.org/training/DDlSZ"
+    },
+    {
+     "id": "byUXj",
+     "fen": "8/4r1p1/3Q1k1p/bP1B1p2/8/8/2nq1P1P/5K2 b - - 3 37",
+     "jogadas": [
+      "f6g5",
+      "h2h4",
+      "g5h5",
+      "d5f3",
+      "h5h4",
+      "d6g3"
+     ],
+     "fen_inicial": "8/4r1p1/3Q3p/bP1B1pk1/8/8/2nq1P1P/5K2 w - - 4 38",
+     "lado": "w",
+     "rating": 2267,
+     "mate_em": 3,
+     "temas": [
+      "endgame",
+      "long",
+      "mate",
+      "mateIn3"
+     ],
+     "url": "https://lichess.org/training/byUXj"
+    },
+    {
+     "id": "XDKwG",
+     "fen": "r4rk1/1p3pp1/pq1N2np/7n/2Q2P2/1BN4P/PPP3b1/3RR2K w - - 0 24",
+     "jogadas": [
+      "h1g2",
+      "g6h4",
+      "g2h1",
+      "h5g3",
+      "h1h2",
+      "b6f2"
+     ],
+     "fen_inicial": "r4rk1/1p3pp1/pq1N2np/7n/2Q2P2/1BN4P/PPP3K1/3RR3 b - - 0 24",
+     "lado": "b",
+     "rating": 2277,
+     "mate_em": 3,
+     "temas": [
+      "long",
+      "mate",
+      "mateIn3",
+      "middlegame"
+     ],
+     "url": "https://lichess.org/training/XDKwG"
+    },
+    {
+     "id": "gs5EM",
+     "fen": "2k5/p1p3p1/3b4/N1n3qp/2QP4/5rPn/PP3P1K/R4R2 w - - 0 25",
+     "jogadas": [
+      "d4c5",
+      "f3f2",
+      "h2h1",
+      "f2h2",
+      "h1h2",
+      "g5g3",
+      "h2h1",
+      "g3h2"
+     ],
+     "fen_inicial": "2k5/p1p3p1/3b4/N1P3qp/2Q5/5rPn/PP3P1K/R4R2 b - - 0 25",
+     "lado": "b",
+     "rating": 2323,
+     "mate_em": 4,
+     "temas": [
+      "attraction",
+      "mate",
+      "mateIn4",
+      "middlegame",
+      "sacrifice",
+      "veryLong"
+     ],
+     "url": "https://lichess.org/training/gs5EM"
+    },
+    {
+     "id": "7bG7z",
+     "fen": "r1bqr3/ppp1kp2/2n2b2/3p3Q/3P4/2PB3P/PP1N1PP1/4RK1R b - - 7 16",
+     "jogadas": [
+      "e7d6",
+      "d2c4",
+      "d5c4",
+      "h5c5",
+      "d6d7",
+      "c5d5"
+     ],
+     "fen_inicial": "r1bqr3/ppp2p2/2nk1b2/3p3Q/3P4/2PB3P/PP1N1PP1/4RK1R w - - 8 17",
+     "lado": "w",
+     "rating": 2343,
+     "mate_em": 3,
+     "temas": [
+      "long",
+      "mate",
+      "mateIn3",
+      "middlegame",
+      "sacrifice"
+     ],
+     "url": "https://lichess.org/training/7bG7z"
+    },
+    {
+     "id": "NOsKS",
+     "fen": "2k5/1ppnN1p1/p2p4/5P2/3bP1p1/PQ4q1/rP2KR2/8 b - - 1 27",
+     "jogadas": [
+      "c8b8",
+      "e7c6",
+      "b8c8",
+      "b3g8",
+      "d7f8",
+      "g8f8",
+      "c8d7",
+      "c6b8"
+     ],
+     "fen_inicial": "1k6/1ppnN1p1/p2p4/5P2/3bP1p1/PQ4q1/rP2KR2/8 w - - 2 28",
+     "lado": "w",
+     "rating": 2348,
+     "mate_em": 4,
+     "temas": [
+      "fork",
+      "mate",
+      "mateIn4",
+      "middlegame",
+      "pin",
+      "veryLong"
+     ],
+     "url": "https://lichess.org/training/NOsKS"
+    },
+    {
+     "id": "5vlyO",
+     "fen": "4r1k1/1p1B3p/p2p2p1/3P4/5P1n/P1Q1q2P/1P4r1/2R2R1K w - - 2 31",
+     "jogadas": [
+      "d7e8",
+      "g2h2",
+      "h1h2",
+      "e3e2",
+      "f1f2",
+      "e2f2",
+      "h2h1",
+      "f2g2"
+     ],
+     "fen_inicial": "4B1k1/1p5p/p2p2p1/3P4/5P1n/P1Q1q2P/1P4r1/2R2R1K b - - 0 31",
+     "lado": "b",
+     "rating": 2368,
+     "mate_em": 4,
+     "temas": [
+      "attraction",
+      "exposedKing",
+      "fork",
+      "mate",
+      "mateIn4",
+      "middlegame",
+      "sacrifice",
+      "veryLong"
+     ],
+     "url": "https://lichess.org/training/5vlyO"
+    },
+    {
+     "id": "XmM1T",
+     "fen": "6k1/7p/2q3pn/6K1/1QP5/4n1P1/4N3/4R3 w - - 0 40",
+     "jogadas": [
+      "g5h6",
+      "e3g4",
+      "h6g5",
+      "c6f6",
+      "g5g4",
+      "f6f5",
+      "g4h4",
+      "f5h5"
+     ],
+     "fen_inicial": "6k1/7p/2q3pK/8/1QP5/4n1P1/4N3/4R3 b - - 0 40",
+     "lado": "b",
+     "rating": 2376,
+     "mate_em": 4,
+     "temas": [
+      "endgame",
+      "mate",
+      "mateIn4",
+      "sacrifice",
+      "veryLong"
+     ],
+     "url": "https://lichess.org/training/XmM1T"
+    },
+    {
+     "id": "kKoQe",
+     "fen": "6k1/p5p1/7p/5Q2/4p3/2P1PnqP/PP3rPN/6RK w - - 7 26",
+     "jogadas": [
+      "h2g4",
+      "g3g2",
+      "g1g2",
+      "f2f1",
+      "g2g1",
+      "f1g1"
+     ],
+     "fen_inicial": "6k1/p5p1/7p/5Q2/4p1N1/2P1PnqP/PP3rP1/6RK b - - 8 26",
+     "lado": "b",
+     "rating": 2441,
+     "mate_em": 3,
+     "temas": [
+      "arabianMate",
+      "endgame",
+      "long",
+      "mate",
+      "mateIn3",
+      "sacrifice"
+     ],
+     "url": "https://lichess.org/training/kKoQe"
+    },
+    {
+     "id": "1kaJd",
+     "fen": "rnb2rk1/ppp1q1p1/1b1n1pN1/6BQ/3P4/8/PPP3PP/RN3RK1 b - - 3 13",
+     "jogadas": [
+      "e7e8",
+      "h5h8",
+      "g8f7",
+      "f1f6",
+      "g7f6",
+      "h8h7",
+      "f7e6",
+      "g6f4"
+     ],
+     "fen_inicial": "rnb1qrk1/ppp3p1/1b1n1pN1/6BQ/3P4/8/PPP3PP/RN3RK1 w - - 4 14",
+     "lado": "w",
+     "rating": 2481,
+     "mate_em": 4,
+     "temas": [
+      "kingsideAttack",
+      "mate",
+      "mateIn4",
+      "opening",
+      "sacrifice",
+      "veryLong"
+     ],
+     "url": "https://lichess.org/training/1kaJd"
+    },
+    {
+     "id": "RVEqu",
+     "fen": "5rk1/5p2/p2N2p1/B1pB3p/3b1Kb1/P2P2P1/2Q1Pn1P/2R5 w - - 0 27",
+     "jogadas": [
+      "e2e3",
+      "g6g5",
+      "f4g5",
+      "f2h3",
+      "g5h6",
+      "d4e3"
+     ],
+     "fen_inicial": "5rk1/5p2/p2N2p1/B1pB3p/3b1Kb1/P2PP1P1/2Q2n1P/2R5 b - - 0 27",
+     "lado": "b",
+     "rating": 2507,
+     "mate_em": 3,
+     "temas": [
+      "attraction",
+      "long",
+      "mate",
+      "mateIn3",
+      "middlegame"
+     ],
+     "url": "https://lichess.org/training/RVEqu"
+    },
+    {
+     "id": "CuSir",
+     "fen": "6k1/Q5b1/3p2p1/1PnP3p/2pp1P2/P2P2Pb/1N3K2/R1B4r w - - 1 30",
+     "jogadas": [
+      "b2c4",
+      "c5d3",
+      "f2f3",
+      "h1f1",
+      "f3e2",
+      "f1f2",
+      "e2d1",
+      "h3g4"
+     ],
+     "fen_inicial": "6k1/Q5b1/3p2p1/1PnP3p/2Np1P2/P2P2Pb/5K2/R1B4r b - - 0 30",
+     "lado": "b",
+     "rating": 2530,
+     "mate_em": 4,
+     "temas": [
+      "mate",
+      "mateIn4",
+      "middlegame",
+      "morphysMate",
+      "veryLong"
+     ],
+     "url": "https://lichess.org/training/CuSir"
+    },
+    {
+     "id": "Pk67P",
+     "fen": "r2qr1k1/pp2p2p/2p1Qpp1/3P2B1/2P4R/8/PP3P1P/5bK1 b - - 1 24",
+     "jogadas": [
+      "g8g7",
+      "g5h6",
+      "g7h8",
+      "e6f7",
+      "e8g8",
+      "f7h7",
+      "h8h7",
+      "h6f8"
+     ],
+     "fen_inicial": "r2qr3/pp2p1kp/2p1Qpp1/3P2B1/2P4R/8/PP3P1P/5bK1 w - - 2 25",
+     "lado": "w",
+     "rating": 2564,
+     "mate_em": 4,
+     "temas": [
+      "discoveredAttack",
+      "discoveredCheck",
+      "master",
+      "masterVsMaster",
+      "mate",
+      "mateIn4",
+      "middlegame",
+      "pillsburysMate",
+      "sacrifice",
+      "veryLong"
+     ],
+     "url": "https://lichess.org/training/Pk67P"
+    }
+   ]
+  }
+ ]
+}
