@@ -185,6 +185,8 @@
   #moves button.mv.var .san{font-style:italic}
   #moves .sym{font-weight:700;display:inline-flex;align-items:center}
   #moves .sym svg{width:14px;height:14px}
+  #moves .decdiv{grid-column:1 / -1;margin:6px 2px 4px;padding:5px 8px;border-top:1px dashed var(--line2);border-bottom:1px dashed var(--line2);color:var(--mut);font-size:12px;text-align:center;background:rgba(80,78,72,.25);border-radius:6px}
+  #moves .san.cls-decided{color:var(--mut)}
   .cls-book{color:var(--c-book)} .cls-best{color:var(--c-best)} .cls-excellent{color:var(--c-excellent)} .cls-good{color:var(--c-good)}
   .cls-inaccuracy{color:var(--c-inaccuracy)} .cls-mistake{color:var(--c-mistake)} .cls-miss{color:var(--c-miss)} .cls-blunder{color:var(--c-blunder)}
     .cls-forced{color:var(--c-forced)} .cls-decided{color:var(--c-decided)}
@@ -332,7 +334,7 @@
         .chip.fam.free{border-style:dashed}
         #abeGo{min-width:120px}
         #decNote{margin-top:6px;font-size:12.5px}
-        .badge.decided,.badge.forced{color:#fff}
+        .badge.forced{color:#fff}
         [hidden]{display:none!important}
   </style>
 </head>
@@ -341,7 +343,7 @@
   <div class="brand">
     <span class="logo">&#9822;&#xFE0E;</span>
     <h1>Analisador de Partidas de Xadrez</h1>
-    <span class="ver">v1.1</span>
+    <span class="ver">v1.2</span>
       <a class="apkbtn" id="apkBtn" href="https://github.com/davissribeiro/analisador-xadrez/releases/latest" target="_blank" rel="noopener" title="Abre a página de versões no GitHub; baixe o Analisador.apk de lá"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>Baixar app</a>
   </div>
   <div id="engStatus"><span class="dot wait" id="engDot"></span><span id="engTxt">Carregando motor Stockfish...</span></div>
@@ -562,7 +564,7 @@
         <div class="card"><canvas id="graph"></canvas><div class="muted" id="decNote" hidden></div></div>
         <div class="card">
           <table class="sumtbl" id="sumtbl"></table>
-          <div class="muted fnote">Classificação pelos limites de pontos esperados do Chess.com (2 / 5 / 10 / 20 pontos de chance de vitória). Livro vem das aberturas do Lichess (só lances com perda de até 5). Forçado = único lance legal. Decidida = a partida já estava em +10 ou mate antes do lance. Chance perdida, precisão e Decidida são aproximações minhas, então os números não batem exatamente com os do Chess.com.</div>
+          <div class="muted fnote">Classificação pelos limites de pontos esperados do Chess.com (2 / 5 / 10 / 20 pontos de chance de vitória). Livro vem das aberturas do Lichess (só lances com perda de até 5). Forçado = único lance legal. Decidida = lances depois que a partida já estava em +10 ou mate (sem ícone; só os que mudam o jogo continuam marcados). Chance perdida, precisão e Decidida são aproximações minhas, então os números não batem exatamente com os do Chess.com.</div>
         </div>
       </div>
     </div>
@@ -580,7 +582,7 @@
 // ============================================================ PURE
 const CLS = {
   book:       {label:'Livro',          sym:'',       color:'var(--c-book)'},
-  forced:     {label:'Forçado',        sym:'\u25A1', color:'var(--c-forced)'},
+  forced:     {label:'Forçado',        sym:'', color:'var(--c-forced)'},
     best:       {label:'Melhor',         sym:'\u2605', color:'var(--c-best)'},
     excellent:  {label:'Ótimo',          sym:'',       color:'var(--c-excellent)'},
     good:       {label:'Bom',            sym:'\u2713', color:'var(--c-good)'},
@@ -588,7 +590,7 @@ const CLS = {
   mistake:    {label:'Erro',           sym:'?',      color:'var(--c-mistake)'},
   miss:       {label:'Chance perdida', sym:'\u2715', color:'var(--c-miss)'},
   blunder:    {label:'Erro grave',     sym:'??',     color:'var(--c-blunder)'},
-    decided:    {label:'Decidida',       sym:'\u2248', color:'var(--c-decided)'}
+    decided:    {label:'Decidida',       sym:'', color:'var(--c-decided)'}
   };
 const CLS_ORDER = ['book','forced','best','excellent','good','inaccuracy','mistake','miss','blunder','decided'];
 // chance perdida (a): o adversario errou no lance anterior (>=10 pts), voce tinha >=60% e caiu para <=60%
@@ -660,7 +662,7 @@ function rawMove(L, i){
         else if (L.fens && typeof isForcedFen === 'function' && isForcedFen(L.fens[i])) cls = 'forced';
         else if (mateMissed(a, b, L.moves[i].color)){ cls = 'miss'; why = 'mate'; }
         else if (mateLost(a, b, L.moves[i].color)){ cls = 'miss'; why = 'mate3'; }
-        else if (isDec(a) && isDec(b) && decSign(a) === decSign(b)){ if (!r.isBest) cls = 'decided'; why = 'dec'; }
+        else if (isDec(a) && isDec(b) && decSign(a) === decSign(b)){ cls = (b.term === 'mate') ? 'best' : 'decided'; why = 'dec'; }
         else if (cls === 'mistake' || cls === 'blunder'){
       const p = i > 0 ? rawMove(L, i - 1) : null;
       if (p && p.loss >= MISS.oppLoss && r.before >= MISS.before && r.after <= MISS.after){ cls = 'miss'; why = 'opp'; }
@@ -708,13 +710,14 @@ const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const GLYPH = {k:'\u265A',q:'\u265B',r:'\u265C',b:'\u265D',n:'\u265E',p:'\u265F'};
 const FILES = 'abcdefgh';
-const HL = {book:'rgba(168,136,101,.65)', forced:'rgba(154,163,173,.55)', best:'rgba(129,182,76,.5)', excellent:'rgba(150,188,75,.45)', good:'rgba(168,201,138,.45)', inaccuracy:'rgba(242,194,48,.6)', mistake:'rgba(232,135,42,.62)', miss:'rgba(255,119,105,.6)', blunder:'rgba(210,58,53,.6)', decided:'rgba(141,138,130,.5)'};
-const BADGE = {book:1, forced:1, best:1, excellent:1, good:1, inaccuracy:1, mistake:1, miss:1, blunder:1, decided:1};
-const ARROW_CLS = ['inaccuracy','mistake','miss','blunder','decided'];
+const HL = {book:'rgba(168,136,101,.65)', forced:'rgba(154,163,173,.55)', best:'rgba(129,182,76,.5)', excellent:'rgba(150,188,75,.45)', good:'rgba(168,201,138,.45)', inaccuracy:'rgba(242,194,48,.6)', mistake:'rgba(232,135,42,.62)', miss:'rgba(255,119,105,.6)', blunder:'rgba(210,58,53,.6)'};
+const BADGE = {book:1, forced:1, best:1, excellent:1, good:1, inaccuracy:1, mistake:1, miss:1, blunder:1};
+const ARROW_CLS = ['inaccuracy','mistake','miss','blunder'];
 const BOOK_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"><path d="M2.5 5.5c3.2-1.6 6.5-1.4 9.5.8 3-2.2 6.3-2.4 9.5-.8V19c-3.2-1.6-6.5-1.4-9.5.8-3-2.2-6.3-2.4-9.5-.8z"/><path d="M12 6.3v13.5"/></svg>';
 const STAR_SVG = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.8l2.8 6 6.5.7-4.9 4.4 1.4 6.4L12 17l-5.8 3.3 1.4-6.4-4.9-4.4 6.5-.7z"/></svg>';
   const THUMB_SVG = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M2 10h4v11H2zM8 21h9.2c.9 0 1.7-.6 1.9-1.5l1.8-7A2 2 0 0 0 19 10h-5.3l.8-4a1.8 1.8 0 0 0-3.3-1.2L8 10z"/></svg>';
-  function symHtml(k){ return k === 'book' ? BOOK_SVG : k === 'best' ? STAR_SVG : k === 'excellent' ? THUMB_SVG : CLS[k].sym; }
+  const LOCK_SVG = '<svg viewBox="0 0 24 24" fill="currentColor"><path fill-rule="evenodd" d="M7 10V7.5a5 5 0 0 1 10 0V10h1.2c.9 0 1.6.7 1.6 1.6v8.2c0 .9-.7 1.6-1.6 1.6H5.8c-.9 0-1.6-.7-1.6-1.6v-8.2c0-.9.7-1.6 1.6-1.6zm2.6 0h4.8V7.5a2.4 2.4 0 0 0-4.8 0zM12 13.6a1.7 1.7 0 0 0-.9 3.1V19h1.8v-2.3a1.7 1.7 0 0 0-.9-3.1z"/></svg>';
+    function symHtml(k){ return k === 'book' ? BOOK_SVG : k === 'best' ? STAR_SVG : k === 'excellent' ? THUMB_SVG : k === 'forced' ? LOCK_SVG : CLS[k].sym; }
   // lance forcado = so existe um lance legal na posicao
   const forcedMemo = new Map();
   function isForcedFen(fen){
@@ -1383,12 +1386,16 @@ function renderMoves(){
     const isVar = state.main && k >= state.varBase;
     return '<button class="mv' + (state.ply === k + 1 ? ' cur' : '') + (isVar ? ' var' : '') + '" data-ply="' + (k + 1) + '"><span class="san ' + cls + '">' + esc(m.san) + '</span><span class="sym ' + cls + '">' + sym + '</span></button>';
   };
-  if (state.moves.length && state.moves[0].color === 'b'){
-    parts.push('<div class="n">' + num + '.</div><div></div>' + cell(0));
-    i = 1; num++;
-  }
-  for (; i < state.moves.length; i += 2){
-    parts.push('<div class="n">' + num + '.</div>' + cell(i) + (i + 1 < state.moves.length ? cell(i + 1) : '<div></div>'));
+  const dsv = state.main ? -1 : decStart();
+    const divider = n => '<div class="decdiv">Partida decidida a partir do lance ' + n + ' · daqui em diante só os lances que mudam o jogo são marcados</div>';
+    if (state.moves.length && state.moves[0].color === 'b'){
+      if (dsv === 0) parts.push(divider(num + '...'));
+      parts.push('<div class="n">' + num + '.</div><div></div>' + cell(0));
+      i = 1; num++;
+    }
+    for (; i < state.moves.length; i += 2){
+      if (dsv >= 0 && (dsv === i || dsv === i + 1)) parts.push(divider(num + (dsv === i ? '.' : '...')));
+      parts.push('<div class="n">' + num + '.</div>' + cell(i) + (i + 1 < state.moves.length ? cell(i + 1) : '<div></div>'));
     num++;
   }
   const box = $('#moves');
@@ -1510,7 +1517,7 @@ function renderComment(){
     if (di < 0 || state.train){ el.hidden = true; return; }
     const n = Math.floor(di / 2) + 1, w = decSign(ML().evals[di]) > 0 ? 'brancas' : 'pretas';
     el.hidden = false;
-    el.textContent = 'Partida decidida a favor das ' + w + ' a partir do lance ' + n + (di % 2 === 0 ? '' : '...') + ' (área escura do gráfico). Dali em diante os lances são marcados como "Decidida" e a classificação é só indicativa.';
+    el.textContent = 'Partida decidida a favor das ' + w + ' a partir do lance ' + n + (di % 2 === 0 ? '' : '...') + ' (área escura do gráfico). Dali em diante só ficam marcados os lances que mudam o jogo (chance perdida, erro que tira a vitória, forçado e o mate); o resto aparece em cinza, como "Decidida".';
   }
   function bestAltAvailable(){
   if (state.ply < 1) return false;
