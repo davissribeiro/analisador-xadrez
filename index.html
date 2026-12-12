@@ -185,6 +185,8 @@
   #moves button.mv.var .san{font-style:italic}
   #moves .sym{font-weight:700;display:inline-flex;align-items:center}
   #moves .sym svg{width:14px;height:14px}
+  #moves .decdiv.flip{border-color:#c9a23a;background:rgba(201,162,58,.16);color:#e6cf8a}
+  #moves .decdiv.open{border-style:dotted;background:transparent}
   #moves .decdiv{grid-column:1 / -1;margin:6px 2px 4px;padding:5px 8px;border-top:1px dashed var(--line2);border-bottom:1px dashed var(--line2);color:var(--mut);font-size:12px;text-align:center;background:rgba(80,78,72,.25);border-radius:6px}
   #moves .san.cls-decided{color:var(--mut)}
   .cls-book{color:var(--c-book)} .cls-best{color:var(--c-best)} .cls-excellent{color:var(--c-excellent)} .cls-good{color:var(--c-good)}
@@ -334,7 +336,7 @@
         .chip.fam.free{border-style:dashed}
         #abeGo{min-width:120px}
         #decNote{margin-top:6px;font-size:12.5px}
-        .badge.forced{color:#fff}
+        .badge.forced,.badge.decided{color:#fff}
         [hidden]{display:none!important}
   </style>
 </head>
@@ -343,7 +345,7 @@
   <div class="brand">
     <span class="logo">&#9822;&#xFE0E;</span>
     <h1>Analisador de Partidas de Xadrez</h1>
-    <span class="ver">v1.2</span>
+    <span class="ver">v1.3</span>
       <a class="apkbtn" id="apkBtn" href="https://github.com/davissribeiro/analisador-xadrez/releases/latest" target="_blank" rel="noopener" title="Abre a página de versões no GitHub; baixe o Analisador.apk de lá"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>Baixar app</a>
   </div>
   <div id="engStatus"><span class="dot wait" id="engDot"></span><span id="engTxt">Carregando motor Stockfish...</span></div>
@@ -590,7 +592,7 @@ const CLS = {
   mistake:    {label:'Erro',           sym:'?',      color:'var(--c-mistake)'},
   miss:       {label:'Chance perdida', sym:'\u2715', color:'var(--c-miss)'},
   blunder:    {label:'Erro grave',     sym:'??',     color:'var(--c-blunder)'},
-    decided:    {label:'Decidida',       sym:'', color:'var(--c-decided)'}
+    decided:    {label:'Decidida',       sym:'\u2248', color:'var(--c-decided)'}
   };
 const CLS_ORDER = ['book','forced','best','excellent','good','inaccuracy','mistake','miss','blunder','decided'];
 // chance perdida (a): o adversario errou no lance anterior (>=10 pts), voce tinha >=60% e caiu para <=60%
@@ -710,8 +712,8 @@ const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const GLYPH = {k:'\u265A',q:'\u265B',r:'\u265C',b:'\u265D',n:'\u265E',p:'\u265F'};
 const FILES = 'abcdefgh';
-const HL = {book:'rgba(168,136,101,.65)', forced:'rgba(154,163,173,.55)', best:'rgba(129,182,76,.5)', excellent:'rgba(150,188,75,.45)', good:'rgba(168,201,138,.45)', inaccuracy:'rgba(242,194,48,.6)', mistake:'rgba(232,135,42,.62)', miss:'rgba(255,119,105,.6)', blunder:'rgba(210,58,53,.6)'};
-const BADGE = {book:1, forced:1, best:1, excellent:1, good:1, inaccuracy:1, mistake:1, miss:1, blunder:1};
+const HL = {book:'rgba(168,136,101,.65)', forced:'rgba(154,163,173,.55)', best:'rgba(129,182,76,.5)', excellent:'rgba(150,188,75,.45)', good:'rgba(168,201,138,.45)', inaccuracy:'rgba(242,194,48,.6)', mistake:'rgba(232,135,42,.62)', miss:'rgba(255,119,105,.6)', blunder:'rgba(210,58,53,.6)', decided:'rgba(141,138,130,.5)'};
+const BADGE = {book:1, forced:1, best:1, excellent:1, good:1, inaccuracy:1, mistake:1, miss:1, blunder:1, decided:1};
 const ARROW_CLS = ['inaccuracy','mistake','miss','blunder'];
 const BOOK_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"><path d="M2.5 5.5c3.2-1.6 6.5-1.4 9.5.8 3-2.2 6.3-2.4 9.5-.8V19c-3.2-1.6-6.5-1.4-9.5.8-3-2.2-6.3-2.4-9.5-.8z"/><path d="M12 6.3v13.5"/></svg>';
 const STAR_SVG = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.8l2.8 6 6.5.7-4.9 4.4 1.4 6.4L12 17l-5.8 3.3 1.4-6.4-4.9-4.4 6.5-.7z"/></svg>';
@@ -1386,15 +1388,20 @@ function renderMoves(){
     const isVar = state.main && k >= state.varBase;
     return '<button class="mv' + (state.ply === k + 1 ? ' cur' : '') + (isVar ? ' var' : '') + '" data-ply="' + (k + 1) + '"><span class="san ' + cls + '">' + esc(m.san) + '</span><span class="sym ' + cls + '">' + sym + '</span></button>';
   };
-  const dsv = state.main ? -1 : decStart();
-    const divider = n => '<div class="decdiv">Partida decidida a partir do lance ' + n + ' · daqui em diante só os lances que mudam o jogo são marcados</div>';
-    if (state.moves.length && state.moves[0].color === 'b'){
-      if (dsv === 0) parts.push(divider(num + '...'));
-      parts.push('<div class="n">' + num + '.</div><div></div>' + cell(0));
-      i = 1; num++;
-    }
-    for (; i < state.moves.length; i += 2){
-      if (dsv >= 0 && (dsv === i || dsv === i + 1)) parts.push(divider(num + (dsv === i ? '.' : '...')));
+  const divs = {};
+      const addDiv = (ply, html) => { if (ply < state.moves.length) (divs[ply] = divs[ply] || []).push(html); };
+      if (!state.main) decRuns().forEach(r => {
+        addDiv(r.start, '<div class="decdiv' + (r.flip ? ' flip' : '') + '">' + (r.flip ? 'Virada! ' : '') + 'Partida decidida a favor das ' + sideName(r.side) + ' a partir do lance ' + plyLabel(r.start) + ' · daqui em diante só os lances que mudam o jogo são marcados</div>');
+        if (!r.toEnd) addDiv(r.end, '<div class="decdiv open">No lance ' + plyLabel(r.end) + ' a vantagem caiu abaixo de +10: a partida volta a ficar em aberto e a classificação normal volta</div>');
+      });
+      const rowDivs = (a, b) => (divs[a] || []).concat(b !== null && divs[b] ? divs[b] : []).join('');
+      if (state.moves.length && state.moves[0].color === 'b'){
+        parts.push(rowDivs(0, null));
+        parts.push('<div class="n">' + num + '.</div><div></div>' + cell(0));
+        i = 1; num++;
+      }
+      for (; i < state.moves.length; i += 2){
+        parts.push(rowDivs(i, i + 1));
       parts.push('<div class="n">' + num + '.</div>' + cell(i) + (i + 1 < state.moves.length ? cell(i + 1) : '<div></div>'));
     num++;
   }
@@ -1447,6 +1454,7 @@ function renderComment(){
           html += '<div class="note">' + t + '</div>';
         }
       if (inf.cls === 'decided') html += '<div class="note">Partida já decidida antes deste lance (vantagem de +10 ou mate). Daqui em diante a classificação é só indicativa: quase nenhum lance muda o resultado.</div>';
+        { const rr = state.main ? null : decRuns().find(r => r.flip && r.start === p - 1); if (rr) html += '<div class="note"><strong>Virada:</strong> a partida tinha estado decidida a favor das ' + sideName(rr.side === 'w' ? 'b' : 'w') + ' e agora está decidida a favor das ' + sideName(rr.side) + '.</div>'; }
         const bs = uciToSan(state.fens[p - 1], a.best);
         html += '<div class="note">Melhor era <strong>' + esc(bs) + '</strong> (' + fmtEval(a) + ')';
       if (inf.loss > 5) html += ' &middot; perdeu ' + inf.loss.toFixed(0) + ' pontos percentuais de chance';
@@ -1486,11 +1494,10 @@ function renderComment(){
     g.strokeStyle = '#b4b4ae'; g.lineWidth = 1; g.stroke();
   }
   g.strokeStyle = 'rgba(0,0,0,.35)'; g.setLineDash([4, 4]); g.beginPath(); g.moveTo(0, H/2); g.lineTo(W, H/2); g.stroke(); g.setLineDash([]);
-    const di = decStart();
-    if (di >= 0){
-      g.fillStyle = 'rgba(80,78,72,.45)'; g.fillRect(X(di), 0, W - X(di), H);
-      g.strokeStyle = 'rgba(255,255,255,.35)'; g.setLineDash([3, 3]); g.beginPath(); g.moveTo(X(di), 0); g.lineTo(X(di), H); g.stroke(); g.setLineDash([]);
-    }
+    decRuns().forEach(r => {
+        g.fillStyle = r.flip ? 'rgba(150,120,40,.35)' : 'rgba(80,78,72,.45)'; g.fillRect(X(r.start), 0, X(r.end) - X(r.start), H);
+        g.strokeStyle = 'rgba(255,255,255,.35)'; g.setLineDash([3, 3]); g.beginPath(); g.moveTo(X(r.start), 0); g.lineTo(X(r.start), H); g.stroke(); g.setLineDash([]);
+      });
   const colors = {inaccuracy:'#f2c230', mistake:'#e8872a', miss:'#ff7769', blunder:'#d23a35'};
   state.moves.forEach((m, i) => {
     const inf = moveInfo(i);
@@ -1502,24 +1509,33 @@ function renderComment(){
   g.strokeStyle = '#4da3ff'; g.lineWidth = 2; g.beginPath(); g.moveTo(X(state.ply), 0); g.lineTo(X(state.ply), H); g.stroke();
 }
 // primeira posicao da partida em que o jogo ja esta decidido e continua decidido (do mesmo lado) ate o fim
-  function decStart(){
-    const L = ML(), E = L.evals;
-    if (!E.length || !E[E.length - 1]) return -1;
-    let i = E.length - 1;
-    if (!isDec(E[i])) return -1;
-    const s = decSign(E[i]);
-    while (i > 0 && isDec(E[i - 1]) && decSign(E[i - 1]) === s) i--;
-    return i >= E.length - 1 ? -1 : i;
-  }
-  function renderDecNote(){
-    const el = $('#decNote'); if (!el) return;
-    const di = decStart();
-    if (di < 0 || state.train){ el.hidden = true; return; }
-    const n = Math.floor(di / 2) + 1, w = decSign(ML().evals[di]) > 0 ? 'brancas' : 'pretas';
-    el.hidden = false;
-    el.textContent = 'Partida decidida a favor das ' + w + ' a partir do lance ' + n + (di % 2 === 0 ? '' : '...') + ' (área escura do gráfico). Dali em diante só ficam marcados os lances que mudam o jogo (chance perdida, erro que tira a vitória, forçado e o mate); o resto aparece em cinza, como "Decidida".';
-  }
-  function bestAltAvailable(){
+  // trechos em que a partida esta decidida (+10 ou mate) sempre a favor do mesmo lado; numa virada ha mais de um
+    function decRuns(){
+      const E = ML().evals, runs = [];
+      let i = 0;
+      while (i < E.length){
+        if (!E[i] || !isDec(E[i])){ i++; continue; }
+        const s = decSign(E[i]); let j = i;
+        while (j + 1 < E.length && E[j + 1] && isDec(E[j + 1]) && decSign(E[j + 1]) === s) j++;
+        if (j > i) runs.push({start: i, end: j, side: s > 0 ? 'w' : 'b', toEnd: j === E.length - 1});
+        i = j + 1;
+      }
+      runs.forEach((r, k) => { r.flip = k > 0 && runs[k - 1].side !== r.side; });
+      return runs;
+    }
+    function decStart(){ const r = decRuns(); return r.length ? r[r.length - 1].start : -1; }
+    function plyLabel(i){ return (Math.floor(i / 2) + 1) + (i % 2 === 0 ? '.' : '...'); }
+    function sideName(c){ return c === 'w' ? 'brancas' : 'pretas'; }
+    function renderDecNote(){
+      const el = $('#decNote'); if (!el) return;
+      const runs = decRuns();
+      if (!runs.length || state.train){ el.hidden = true; return; }
+      const parts = runs.map(r => (r.flip ? 'virada: decidida a favor das ' : 'decidida a favor das ') + sideName(r.side) + ' a partir do lance ' + plyLabel(r.start) +
+        (r.toEnd ? '' : ' (até o lance ' + plyLabel(r.end) + ', quando a vantagem caiu)'));
+      el.hidden = false;
+      el.textContent = ('Partida ' + parts.join('; depois, ') + '.').replace(/\.\.$/, '.') + ' Nas áreas escuras do gráfico só ficam marcados os lances que mudam o jogo; o resto aparece como "Decidida" (≈).';
+    }
+    function bestAltAvailable(){
   if (state.ply < 1) return false;
   const inf = moveInfo(state.ply - 1), a = state.evals[state.ply - 1];
   return !!(inf && !inf.isBest && inf.cls !== 'book' && inf.cls !== 'forced' && a && a.best);
