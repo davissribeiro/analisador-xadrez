@@ -11,7 +11,7 @@
     --accent:#81b64c; --accent-hi:#92c75d; --accent-ink:#0f1a07;
     --light:#ebecd0; --dark:#739552;
     --c-book:#a88865; --c-best:#81b64c; --c-excellent:#96bc4b; --c-good:#a8c98a;
-    --c-inaccuracy:#f2c230; --c-mistake:#e8872a; --c-miss:#ff7769; --c-blunder:#d23a35;
+    --c-inaccuracy:#f2c230; --c-mistake:#e8872a; --c-miss:#ff7769; --c-blunder:#d23a35; --c-forced:#9aa3ad; --c-decided:#8d8a82;
     --r:12px;
     --shadow:0 8px 24px rgba(0,0,0,.35);
     --bw:min(clamp(340px, calc(100vh - 205px), 900px), calc(100vw - 660px));
@@ -187,6 +187,7 @@
   #moves .sym svg{width:14px;height:14px}
   .cls-book{color:var(--c-book)} .cls-best{color:var(--c-best)} .cls-excellent{color:var(--c-excellent)} .cls-good{color:var(--c-good)}
   .cls-inaccuracy{color:var(--c-inaccuracy)} .cls-mistake{color:var(--c-mistake)} .cls-miss{color:var(--c-miss)} .cls-blunder{color:var(--c-blunder)}
+    .cls-forced{color:var(--c-forced)} .cls-decided{color:var(--c-decided)}
   #hList{margin-top:12px;display:flex;flex-direction:column;gap:6px;max-height:380px;overflow:auto;padding-right:2px}
   .hitem .x{padding:3px 10px;font-size:13px;color:var(--mut)}
   .hitem .x:hover{color:#ff8a80;border-color:#ff8a80}
@@ -326,7 +327,13 @@
       .cmprow .cmpmv{font-weight:700;min-width:70px}
       .cmprow .cmpcls{font-weight:600}
       .cmprow .cmpmeta{flex:1 1 100%;font-size:12.5px;color:var(--mut)}
-      [hidden]{display:none!important}
+      .chip.fam.on{background:linear-gradient(180deg,#8fc457,#76a843);color:var(--accent-ink);border-color:#5f8a33}
+        .chip.fam.on .muted{color:#2c3d17}
+        .chip.fam.free{border-style:dashed}
+        #abeGo{min-width:120px}
+        #decNote{margin-top:6px;font-size:12.5px}
+        .badge.decided,.badge.forced{color:#fff}
+        [hidden]{display:none!important}
   </style>
 </head>
 <body>
@@ -334,8 +341,8 @@
   <div class="brand">
     <span class="logo">&#9822;&#xFE0E;</span>
     <h1>Analisador de Partidas de Xadrez</h1>
-    <span class="ver">v1.0</span>
-      <a class="apkbtn" id="apkBtn" href="https://github.com/davissribeiro/analisador-xadrez/releases/latest/download/Analisador.apk" rel="noopener" title="Baixar o app para Android (APK)"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>Baixar app</a>
+    <span class="ver">v1.1</span>
+      <a class="apkbtn" id="apkBtn" href="https://github.com/davissribeiro/analisador-xadrez/releases/latest" target="_blank" rel="noopener" title="Abre a página de versões no GitHub; baixe o Analisador.apk de lá"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>Baixar app</a>
   </div>
   <div id="engStatus"><span class="dot wait" id="engDot"></span><span id="engTxt">Carregando motor Stockfish...</span></div>
 </header>
@@ -445,17 +452,21 @@
       <div id="gameList"></div>
         </div>
         <div id="tab-abe" hidden>
-          <div class="muted">Treino de abertura: escolha a cor e a abertura. Você joga os seus lances de memória e o adversário responde pela linha. Se errar, a peça volta e aparece o aviso. Os nomes e as linhas vêm do banco de aberturas do Lichess (em inglês, domínio público); os resultados ficam neste navegador e entram no Exportar/Importar.</div>
-          <div class="row" style="margin-top:10px">
-            <div class="seg" id="abeColor"><button data-c="w" class="on">Brancas</button><button data-c="b">Pretas</button></div>
-            <input type="text" id="abeQ" placeholder="Buscar abertura (ex.: Sicilian, Italian, London, B90)" autocomplete="off">
+            <div class="muted">Treino de abertura: escolha a cor e uma família (ex.: Sicilian Defense). Qualquer lance do livro dentro da família vale; o adversário responde com um lance do livro sorteado (os mais comuns saem mais), então cada treino segue uma variante diferente, e o nome da abertura vai se afunilando conforme os lances. Nomes e linhas do banco de aberturas do Lichess (em inglês, domínio público).</div>
+            <div class="row" style="margin-top:10px">
+              <div class="seg" id="abeColor"><button data-c="w" class="on">Brancas</button><button data-c="b">Pretas</button></div>
+              <input type="text" id="abeQ" placeholder="Filtrar famílias (ex.: Sicilian, Italian, London)" autocomplete="off">
+            </div>
+            <div class="row" style="margin-top:10px">
+              <button class="primary" id="abeGo" disabled>Treinar</button>
+              <span class="muted" id="abeSel"></span>
+            </div>
+            <div id="abeStatus" class="muted" style="margin-top:8px"></div>
+            <button id="abeRetry" hidden style="margin-top:8px">Tentar carregar a lista de novo</button>
+            <details id="abeMineBox" hidden><summary id="abeMineSum">Treinos feitos</summary><div id="abeMine"></div></details>
+            <div id="abeList"></div>
           </div>
-          <div id="abeStatus" class="muted" style="margin-top:8px"></div>
-          <button id="abeRetry" hidden style="margin-top:8px">Tentar carregar a lista de novo</button>
-          <details id="abeMineBox" hidden><summary id="abeMineSum">Treinos feitos</summary><div id="abeMine"></div></details>
-          <div id="abeList"></div>
-        </div>
-        <div id="tab-fin" hidden>
+          <div id="tab-fin" hidden>
           <div class="muted">Treino de finalização: o adversário joga e você precisa achar o mate forçado. Os puzzles são do banco do Lichess (domínio público). Os resultados ficam neste navegador e entram no Exportar/Importar.</div>
           <div id="finStatus" class="muted" style="margin-top:8px"></div>
           <div id="finLevels"></div>
@@ -548,10 +559,10 @@
             <a id="trLink" href="#" target="_blank" rel="noopener" hidden>Abrir este puzzle no Lichess</a>
           </div>
           <div class="card" id="comment"></div>
-        <div class="card"><canvas id="graph"></canvas></div>
+        <div class="card"><canvas id="graph"></canvas><div class="muted" id="decNote" hidden></div></div>
         <div class="card">
           <table class="sumtbl" id="sumtbl"></table>
-          <div class="muted fnote">Classificação pelos limites de pontos esperados do Chess.com (2 / 5 / 10 / 20 pontos de chance de vitória). Livro vem das aberturas do Lichess; chance perdida e precisão são aproximações minhas, então os números não batem exatamente com os do Chess.com.</div>
+          <div class="muted fnote">Classificação pelos limites de pontos esperados do Chess.com (2 / 5 / 10 / 20 pontos de chance de vitória). Livro vem das aberturas do Lichess (só lances com perda de até 5). Forçado = único lance legal. Decidida = a partida já estava em +10 ou mate antes do lance. Chance perdida, precisão e Decidida são aproximações minhas, então os números não batem exatamente com os do Chess.com.</div>
         </div>
       </div>
     </div>
@@ -569,15 +580,17 @@
 // ============================================================ PURE
 const CLS = {
   book:       {label:'Livro',          sym:'',       color:'var(--c-book)'},
-  best:       {label:'Melhor',         sym:'\u2713', color:'var(--c-best)'},
-  excellent:  {label:'Ótimo',          sym:'',       color:'var(--c-excellent)'},
-  good:       {label:'Bom',            sym:'',       color:'var(--c-good)'},
+  forced:     {label:'Forçado',        sym:'\u25A1', color:'var(--c-forced)'},
+    best:       {label:'Melhor',         sym:'\u2605', color:'var(--c-best)'},
+    excellent:  {label:'Ótimo',          sym:'',       color:'var(--c-excellent)'},
+    good:       {label:'Bom',            sym:'\u2713', color:'var(--c-good)'},
   inaccuracy: {label:'Imprecisão',     sym:'?!',     color:'var(--c-inaccuracy)'},
   mistake:    {label:'Erro',           sym:'?',      color:'var(--c-mistake)'},
   miss:       {label:'Chance perdida', sym:'\u2715', color:'var(--c-miss)'},
-  blunder:    {label:'Erro grave',     sym:'??',     color:'var(--c-blunder)'}
-};
-const CLS_ORDER = ['book','best','excellent','good','inaccuracy','mistake','miss','blunder'];
+  blunder:    {label:'Erro grave',     sym:'??',     color:'var(--c-blunder)'},
+    decided:    {label:'Decidida',       sym:'\u2248', color:'var(--c-decided)'}
+  };
+const CLS_ORDER = ['book','forced','best','excellent','good','inaccuracy','mistake','miss','blunder','decided'];
 // chance perdida (a): o adversario errou no lance anterior (>=10 pts), voce tinha >=60% e caiu para <=60%
 // chance perdida (b): posicao muito ganha (>=85%) que cai para perto de igual (40% a 55%), mesmo sem erro anterior do adversario
 const MISS = {oppLoss:10, before:60, after:60, bigBefore:85, bigAfterMin:40, bigAfterMax:55};
@@ -626,20 +639,36 @@ function rawMove(L, i){
   const isBest = (!!a.best && a.best === uci) || b.term === 'mate';
   return {loss, before, after, isBest};
 }
-function moveInfoOf(L, i, bookN){
-  const r = rawMove(L, i);
-  if (!r) return null;
-  let cls = classify(r.loss, r.isBest), why = '';
-    if (i < bookN) cls = 'book';
-      else if (mateMissed(L.evals[i], L.evals[i + 1], L.moves[i].color)){ cls = 'miss'; why = 'mate'; }
-      else if (cls === 'mistake' || cls === 'blunder'){
+// posicao "decidida": +10 ou mais (em centipeoes, do lado de quem esta ganhando) ou mate forcado
+  const DECIDED_CP = 1000, BOOK_MAX_LOSS = 5;
+  function isDec(e){ return !!e && (e.term === 'mate' || (e.mate !== null && e.mate !== undefined) || Math.abs(e.cp) >= DECIDED_CP); }
+  function decSign(e){ return (e.mate !== null && e.mate !== undefined && e.mate !== 0) ? Math.sign(e.mate) : Math.sign(e.cp); }
+  // tinha mate em ate 3 e, depois do lance, nao tem mais mate (a posicao pode continuar ganha)
+  function mateLost(a, b, color){
+    if (!a || !b || a.mate === null || a.mate === undefined || a.mate === 0) return false;
+    const mine = color === 'w' ? 1 : -1;
+    if (Math.sign(a.mate) !== mine || Math.abs(a.mate) > 3) return false;
+    if (b.term === 'mate') return false;
+    return b.mate === null || b.mate === undefined;
+  }
+  function moveInfoOf(L, i, bookN){
+    const r = rawMove(L, i);
+    if (!r) return null;
+    let cls = classify(r.loss, r.isBest), why = '';
+    const a = L.evals[i], b = L.evals[i + 1];
+      if (i < bookN && r.loss <= BOOK_MAX_LOSS) cls = 'book';
+        else if (L.fens && typeof isForcedFen === 'function' && isForcedFen(L.fens[i])) cls = 'forced';
+        else if (mateMissed(a, b, L.moves[i].color)){ cls = 'miss'; why = 'mate'; }
+        else if (mateLost(a, b, L.moves[i].color)){ cls = 'miss'; why = 'mate3'; }
+        else if (isDec(a) && isDec(b) && decSign(a) === decSign(b)){ if (!r.isBest) cls = 'decided'; why = 'dec'; }
+        else if (cls === 'mistake' || cls === 'blunder'){
       const p = i > 0 ? rawMove(L, i - 1) : null;
       if (p && p.loss >= MISS.oppLoss && r.before >= MISS.before && r.after <= MISS.after){ cls = 'miss'; why = 'opp'; }
       else if (r.before >= MISS.bigBefore && r.after >= MISS.bigAfterMin && r.after <= MISS.bigAfterMax){ cls = 'miss'; why = 'big'; }
     }
     return {loss: r.loss, before: r.before, after: r.after, cls: cls, isBest: r.isBest, why: why};
 }
-// precisao: mesmo metodo do Lichess (media ponderada pela volatilidade + media harmonica)
+// precisao: media ponderada pela volatilidade (metodo do Lichess sem a media harmonica)
 function gameAccuracy(L){
   let n = L.evals.findIndex(e => !e);
   if (n < 0) n = L.evals.length;
@@ -659,16 +688,17 @@ function gameAccuracy(L){
   const acc = {w: [], b: []};
   for (let i = 0; i < n - 1; i++){
     const m = L.moves[i]; if (!m) continue;
-    const bef = m.color === 'w' ? wp[i] : 100 - wp[i];
+      if (L.fens && typeof isForcedFen === 'function' && isForcedFen(L.fens[i])) continue;
+      const bef = m.color === 'w' ? wp[i] : 100 - wp[i];
     const aft = m.color === 'w' ? wp[i + 1] : 100 - wp[i + 1];
     const a = aft >= bef ? 100 : Math.max(0, Math.min(100, 103.1668100711649 * Math.exp(-0.04354415386753951 * (bef - aft)) - 3.166924740191411 + 1));
     acc[m.color].push({a: a, w: weights[i] !== undefined ? weights[i] : 1});
   }
   const fin = list => {
     if (!list.length) return null;
-    let sw = 0, sa = 0, inv = 0;
-    list.forEach(x => { sw += x.w; sa += x.a * x.w; inv += 1 / Math.max(x.a, 1); });
-    return (sa / sw + list.length / inv) / 2;
+    let sw = 0, sa = 0;
+      list.forEach(x => { sw += x.w; sa += x.a * x.w; });
+      return sa / sw;          // media ponderada; a parte harmonica do Lichess derrubava demais a nota quando havia 1 erro enorme
   };
   return {w: fin(acc.w), b: fin(acc.b)};
 }
@@ -678,11 +708,24 @@ const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const GLYPH = {k:'\u265A',q:'\u265B',r:'\u265C',b:'\u265D',n:'\u265E',p:'\u265F'};
 const FILES = 'abcdefgh';
-const HL = {book:'rgba(168,136,101,.65)', inaccuracy:'rgba(242,194,48,.6)', mistake:'rgba(232,135,42,.62)', miss:'rgba(255,119,105,.6)', blunder:'rgba(210,58,53,.6)'};
-const BADGE = {book:1, best:1, inaccuracy:1, mistake:1, miss:1, blunder:1};
-const ARROW_CLS = ['inaccuracy','mistake','miss','blunder'];
+const HL = {book:'rgba(168,136,101,.65)', forced:'rgba(154,163,173,.55)', best:'rgba(129,182,76,.5)', excellent:'rgba(150,188,75,.45)', good:'rgba(168,201,138,.45)', inaccuracy:'rgba(242,194,48,.6)', mistake:'rgba(232,135,42,.62)', miss:'rgba(255,119,105,.6)', blunder:'rgba(210,58,53,.6)', decided:'rgba(141,138,130,.5)'};
+const BADGE = {book:1, forced:1, best:1, excellent:1, good:1, inaccuracy:1, mistake:1, miss:1, blunder:1, decided:1};
+const ARROW_CLS = ['inaccuracy','mistake','miss','blunder','decided'];
 const BOOK_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"><path d="M2.5 5.5c3.2-1.6 6.5-1.4 9.5.8 3-2.2 6.3-2.4 9.5-.8V19c-3.2-1.6-6.5-1.4-9.5.8-3-2.2-6.3-2.4-9.5-.8z"/><path d="M12 6.3v13.5"/></svg>';
-function symHtml(k){ return k === 'book' ? BOOK_SVG : CLS[k].sym; }
+const STAR_SVG = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.8l2.8 6 6.5.7-4.9 4.4 1.4 6.4L12 17l-5.8 3.3 1.4-6.4-4.9-4.4 6.5-.7z"/></svg>';
+  const THUMB_SVG = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M2 10h4v11H2zM8 21h9.2c.9 0 1.7-.6 1.9-1.5l1.8-7A2 2 0 0 0 19 10h-5.3l.8-4a1.8 1.8 0 0 0-3.3-1.2L8 10z"/></svg>';
+  function symHtml(k){ return k === 'book' ? BOOK_SVG : k === 'best' ? STAR_SVG : k === 'excellent' ? THUMB_SVG : CLS[k].sym; }
+  // lance forcado = so existe um lance legal na posicao
+  const forcedMemo = new Map();
+  function isForcedFen(fen){
+    if (!fen) return false;
+    if (forcedMemo.has(fen)) return forcedMemo.get(fen);
+    let v = false;
+    try{ v = new Chess(fen).moves().length === 1; }catch(e){ return false; }
+    if (forcedMemo.size > 2000) forcedMemo.clear();
+    forcedMemo.set(fen, v);
+    return v;
+  }
 
 const state = {
   fens:[], moves:[], evals:[], headers:{}, ply:0, flip:false,
@@ -1289,7 +1332,8 @@ function renderArrows(){
     const e = state.evals[state.ply];
     if (e && e.best) svg += arrowSvg(e.best.slice(0,2), e.best.slice(2,4), '#4da3ff');
   }
-  if (state.train && state.train.hintArrow && !state.train.free){
+  if (state.train && state.train.kind === 'abe') svg += abeOptArrows(state.train);
+    if (state.train && state.train.hintArrow && !state.train.free){
         const u = trainExpected(state.train);
         if (u) svg += arrowSvg(u.slice(0, 2), u.slice(2, 4), '#4da3ff');
       }
@@ -1378,8 +1422,10 @@ function renderComment(){
   if (inf){
     const a = state.evals[p - 1];
     if (inf.cls === 'book'){
-      html += '<div class="note">Lance de livro: faz parte da teoria de abertura.</div>';
-    } else if (inf.isBest){
+        html += '<div class="note">Lance de livro: faz parte da teoria de abertura.</div>';
+      } else if (inf.cls === 'forced'){
+        html += '<div class="note">Lance forçado: era o único lance legal. Não entra na precisão.</div>';
+      } else if (inf.isBest){
       html += '<div class="note">Foi o lance preferido do motor.</div>';
     } else {
       if (inf.cls === 'miss'){
@@ -1387,12 +1433,15 @@ function renderComment(){
           if (inf.why === 'mate'){
             const bm = state.evals[p], mine = m.color === 'w' ? 1 : -1;
             t = 'Você tinha mate em 1 e jogou outro lance' + (bm && bm.mate !== null && bm.mate !== undefined && Math.sign(bm.mate) === mine ? '; agora o mate leva ' + Math.abs(bm.mate) + ' lances.' : ', e o mate deixou de existir.');
-          } else if (inf.why === 'big') t = 'Você tinha uma posição ganha e este lance deixou a vitória escapar.';
+          } else if (inf.why === 'mate3'){
+              t = 'Você tinha mate em ' + Math.abs(state.evals[p - 1].mate) + ' e este lance deixou o mate escapar. A posição continua ganha, mas o caminho direto sumiu.';
+            } else if (inf.why === 'big') t = 'Você tinha uma posição ganha e este lance deixou a vitória escapar.';
           else t = 'O adversário errou no lance anterior e este lance deixou a vantagem escapar.';
           html += '<div class="note">' + t + '</div>';
         }
-      const bs = uciToSan(state.fens[p - 1], a.best);
-      html += '<div class="note">Melhor era <strong>' + esc(bs) + '</strong> (' + fmtEval(a) + ')';
+      if (inf.cls === 'decided') html += '<div class="note">Partida já decidida antes deste lance (vantagem de +10 ou mate). Daqui em diante a classificação é só indicativa: quase nenhum lance muda o resultado.</div>';
+        const bs = uciToSan(state.fens[p - 1], a.best);
+        html += '<div class="note">Melhor era <strong>' + esc(bs) + '</strong> (' + fmtEval(a) + ')';
       if (inf.loss > 5) html += ' &middot; perdeu ' + inf.loss.toFixed(0) + ' pontos percentuais de chance';
       html += '</div>';
       const line = pvToSan(state.fens[p - 1], a.pv || [], 6);
@@ -1430,6 +1479,11 @@ function renderComment(){
     g.strokeStyle = '#b4b4ae'; g.lineWidth = 1; g.stroke();
   }
   g.strokeStyle = 'rgba(0,0,0,.35)'; g.setLineDash([4, 4]); g.beginPath(); g.moveTo(0, H/2); g.lineTo(W, H/2); g.stroke(); g.setLineDash([]);
+    const di = decStart();
+    if (di >= 0){
+      g.fillStyle = 'rgba(80,78,72,.45)'; g.fillRect(X(di), 0, W - X(di), H);
+      g.strokeStyle = 'rgba(255,255,255,.35)'; g.setLineDash([3, 3]); g.beginPath(); g.moveTo(X(di), 0); g.lineTo(X(di), H); g.stroke(); g.setLineDash([]);
+    }
   const colors = {inaccuracy:'#f2c230', mistake:'#e8872a', miss:'#ff7769', blunder:'#d23a35'};
   state.moves.forEach((m, i) => {
     const inf = moveInfo(i);
@@ -1440,10 +1494,28 @@ function renderComment(){
   });
   g.strokeStyle = '#4da3ff'; g.lineWidth = 2; g.beginPath(); g.moveTo(X(state.ply), 0); g.lineTo(X(state.ply), H); g.stroke();
 }
-function bestAltAvailable(){
+// primeira posicao da partida em que o jogo ja esta decidido e continua decidido (do mesmo lado) ate o fim
+  function decStart(){
+    const L = ML(), E = L.evals;
+    if (!E.length || !E[E.length - 1]) return -1;
+    let i = E.length - 1;
+    if (!isDec(E[i])) return -1;
+    const s = decSign(E[i]);
+    while (i > 0 && isDec(E[i - 1]) && decSign(E[i - 1]) === s) i--;
+    return i >= E.length - 1 ? -1 : i;
+  }
+  function renderDecNote(){
+    const el = $('#decNote'); if (!el) return;
+    const di = decStart();
+    if (di < 0 || state.train){ el.hidden = true; return; }
+    const n = Math.floor(di / 2) + 1, w = decSign(ML().evals[di]) > 0 ? 'brancas' : 'pretas';
+    el.hidden = false;
+    el.textContent = 'Partida decidida a favor das ' + w + ' a partir do lance ' + n + (di % 2 === 0 ? '' : '...') + ' (área escura do gráfico). Dali em diante os lances são marcados como "Decidida" e a classificação é só indicativa.';
+  }
+  function bestAltAvailable(){
   if (state.ply < 1) return false;
   const inf = moveInfo(state.ply - 1), a = state.evals[state.ply - 1];
-  return !!(inf && !inf.isBest && inf.cls !== 'book' && a && a.best);
+  return !!(inf && !inf.isBest && inf.cls !== 'book' && inf.cls !== 'forced' && a && a.best);
 }
 function renderVarBar(){
   const bar = $('#varbar');
@@ -1455,7 +1527,7 @@ function renderVarBar(){
 }
 function renderAll(){
   if (!state.fens.length) return;
-  renderBoard(); renderEvalBar(); renderPlayers(); renderSummary(); renderMoves(); renderComment(); renderGraph(); renderVarBar();
+  renderBoard(); renderEvalBar(); renderPlayers(); renderSummary(); renderMoves(); renderComment(); renderGraph(); renderVarBar(); renderDecNote();
   const e = state.evals[state.ply];
   $('#bBest').disabled = boardLocked() || !bestAltAvailable();
   $('#bHint').disabled = state.train ? !trainCanHint() : !(e && e.best);
@@ -2555,9 +2627,9 @@ function cleanAna(a){
 
   // ------------------------------------------------------------ treinos: finalização (puzzles de mate do Lichess, CC0) e abertura (banco de aberturas do Lichess, CC0)
   const pz = {data: null, recs: new Map(), meta: null, loading: null, tried: false, view: 0, todo: false, note: ''};
-  const ot = {recs: new Map(), q: '', color: 'w'};
+  const ot = {recs: new Map(), q: '', color: 'w', fam: ''};
   try{ pz.todo = localStorage.getItem('pz:todo') === '1'; }catch(e){}
-  try{ if (localStorage.getItem('ot:color') === 'b') ot.color = 'b'; }catch(e){}
+  try{ if (localStorage.getItem('ot:color') === 'b') ot.color = 'b'; ot.fam = localStorage.getItem('ot:fam') || ''; }catch(e){}
   // sol0 = pausa antes do 1o lance da solucao; sol = pausa entre os lances da solucao
   const TRAIN_DELAY = {first: 600, opp: 450, sol0: 1000, sol: 1600};
   const TRAIN_THEMES = {
@@ -2768,7 +2840,10 @@ function cleanAna(a){
   }
   function trainExpected(t){
     t = t || state.train; if (!t) return '';
-    if (t.kind === 'abe') return t.moves[t.idx] ? t.moves[t.idx].uci : '';
+    if (t.kind === 'abe'){
+        if (!t.hintUci){ const k = abeKids(t); if (k.length) t.hintUci = abeUci(k[Math.floor(Math.random() * k.length)]); }
+        return t.hintUci;
+      }
     return t.pz.jogadas[t.idx] || '';
   }
   function trainApply(uci){
@@ -2817,7 +2892,7 @@ function cleanAna(a){
   function trainRestart(){
     const t = state.train; if (!t) return;
     trainPending();
-    if (t.kind === 'abe') openingBegin({name: t.name, eco: t.eco, toks: t.toks}, t.me);
+    if (t.kind === 'abe') openingBegin(t.fam, t.me);
     else trainBegin({p: t.pz, n: {id: t.nivel}}, t.lvl, t.from);
   }
   function trainNext(){
@@ -2850,16 +2925,19 @@ function cleanAna(a){
   function renderTrain(){
     const t = state.train; if (!t) return;
     const finished = t.status === 'done' || t.status === 'sol', playing = t.status === 'sol' && t.busy;
-    if (t.kind === 'abe'){
-      $('#trTitle').textContent = 'Abertura';
-      $('#trSub').textContent = t.eco;
-      $('#trInfo').textContent = t.name + ' · você joga de ' + (t.me === 'w' ? 'brancas' : 'pretas') + ' · seus lances: ' + openingMineDone(t) + '/' + t.mineTotal;
-      $('#trSolTxt').textContent = t.sol || '';
-      $('#trLink').hidden = true; $('#trNext').hidden = true;
-      $('#trSol').hidden = false; $('#trSol').textContent = finished ? 'Rever a linha' : 'Ver a linha'; $('#trSol').disabled = playing;
-      $('#trRestart').disabled = t.status === 'intro'; $('#trRestart').classList.toggle('primary', t.status === 'done');
-      return;
-    }
+      if (t.kind === 'abe'){
+        $('#trTitle').textContent = 'Abertura';
+        $('#trSub').textContent = (t.fam || FREE) + ' · ' + (t.me === 'w' ? 'brancas' : 'pretas');
+        const key = t.toks.join(' '), rem = key ? (t.tree.weight.get(key) || 0) : t.total;
+        $('#trInfo').textContent = (t.name && t.name !== t.fam ? 'Abertura: ' + t.name + ' · ' : '') + rem + (rem === 1 ? ' linha possível' : ' linhas possíveis') + ' daqui · seus lances: ' + t.mine;
+        $('#trSolTxt').textContent = t.toks.length ? 'Lances: ' + lineText(t.toks, 80) : '';
+        $('#trLink').hidden = true; $('#trNext').hidden = true;
+        $('#trSol').hidden = t.status !== 'playing'; $('#trSol').textContent = t.showOpts ? 'Esconder opções' : 'Opções do livro'; $('#trSol').disabled = !trainCanMove();
+        $('#trRestart').textContent = t.status === 'done' ? 'Outra linha' : 'Reiniciar';
+        $('#trRestart').disabled = t.status === 'intro'; $('#trRestart').classList.toggle('primary', t.status === 'done');
+        return;
+      }
+      $('#trRestart').textContent = 'Reiniciar';
     const p = t.pz, stt = pz.data ? pz.data.niveis.find(n => n.id === t.nivel) : null;
     $('#trTitle').textContent = 'Finalização';
     $('#trSub').textContent = (stt ? stt.nome : '') + (t.from ? ' · #' + (t.from.idx + 1) : '');
@@ -3042,200 +3120,219 @@ function cleanAna(a){
     setTimeout(step, TRAIN_DELAY.sol0);
   }
 
-  // ---- aba Abertura
-  function famOf(n){ return String(n).split(':')[0].trim(); }
-  function lineText(toks, n){
-    let s = '';
-    const lim = Math.min(n, toks.length);
-    for (let i = 0; i < lim; i++) s += (i % 2 === 0 ? (s ? ' ' : '') + (i / 2 + 1) + '. ' : ' ') + toks[i];
-    return s + (toks.length > lim ? ' ...' : '');
-  }
-  function otId(toks, color){ return 'o:' + color + ':' + hash(toks.join(' ')); }
-  function openingMineDone(t){
-    let n = 0;
-    for (let i = 0; i < t.idx && i < t.moves.length; i++) if ((i % 2 === 0) === (t.me === 'w')) n++;
-    return n;
-  }
-  function abeMsg(t, isErr){ const el = $('#abeStatus'); el.textContent = t; el.className = isErr ? 'err' : 'muted'; }
-  function abeResults(){
-    const q = ot.q.trim().toLowerCase();
-    if (!q) return null;
-    const parts = q.split(/\s+/);
-    return book.entries.filter(e => { const s = (e.name + ' ' + e.eco).toLowerCase(); return parts.every(p => s.indexOf(p) >= 0); });
-  }
-  function otDate(ts){ try{ return new Date(ts).toLocaleDateString('pt-BR'); }catch(e){ return ''; } }
-  function renderAbe(){
-    const root = $('#tab-abe'); if (!root || root.hidden) return;
-    const st = $('#abeStatus'), list = $('#abeList');
-    $$('#abeColor button').forEach(b => b.classList.toggle('on', b.dataset.c === ot.color));
-    renderAbeMine();
-    if (!book.entries){
-      st.textContent = 'A lista de aberturas ainda não carregou. Ela vem do banco do Lichess e precisa de internet na primeira vez.';
-      st.className = 'err'; list.innerHTML = ''; $('#abeRetry').hidden = false;
-      return;
+    // ---- aba Abertura: treino por familia (qualquer lance do livro dentro da familia vale)
+    function famOf(n){ return String(n).split(':')[0].trim(); }
+    function lineText(toks, n){
+      let s = '';
+      const lim = Math.min(n, toks.length);
+      for (let i = 0; i < lim; i++) s += (i % 2 === 0 ? (s ? ' ' : '') + (i / 2 + 1) + '. ' : ' ') + toks[i];
+      return s + (toks.length > lim ? ' ...' : '');
     }
-    $('#abeRetry').hidden = true;
-    st.className = 'muted';
-    const res = abeResults();
-    if (!res){
-      const fam = new Map();
-      book.entries.forEach(e => { const f = famOf(e.name); fam.set(f, (fam.get(f) || 0) + 1); });
-      const names = [...fam.keys()].sort((a, b) => a.localeCompare(b));
-      st.textContent = book.entries.length + ' linhas de abertura em ' + names.length + ' famílias. Escolha uma família ou use a busca.';
-      list.innerHTML = '<div class="famlist">' + names.map(n => '<button class="chip fam" data-fam="' + esc(n) + '">' + esc(n) + ' <span class="muted">(' + fam.get(n) + ')</span></button>').join('') + '</div>';
-      return;
+    const FREE = 'Modo livre';
+    function famId(fam, color){ return 'o:' + color + ':' + hash('fam|' + (fam || '*')); }
+    let famCache = null;
+    function famIndex(){
+      if (famCache && famCache.v === book.v) return famCache.m;
+      const m = new Map();
+      (book.entries || []).forEach(e => { const f = famOf(e.name); if (!m.has(f)) m.set(f, []); m.get(f).push(e); });
+      famCache = {v: book.v, m: m};
+      return m;
     }
-    const shown = res.slice(0, 100);
-    st.textContent = res.length ? res.length + ' linha(s) encontrada(s)' + (res.length > shown.length ? '; mostrando as 100 primeiras, refine a busca.' : '.') : 'Nenhuma abertura encontrada para essa busca.';
-    list.innerHTML = '<div class="fhead"><button data-clear="1">Ver todas as famílias</button></div>' + shown.map(e => {
-      const id = otId(e.toks, ot.color), r = ot.recs.get(id);
-      const ok = ot.color === 'w' || e.toks.length >= 2;
-      return '<div class="abrow"><div class="ab-main"><strong>' + esc(e.name) + '</strong><div class="ab-tags"><span class="tag">' + esc(e.eco) + '</span><span class="tag">' + e.toks.length + (e.toks.length === 1 ? ' lance' : ' lances') + '</span></div>' +
-        '<div class="muted ab-line">' + esc(lineText(e.toks, 14)) + '</div>' +
-        (r ? '<div class="muted">Já treinada: ' + r.tent + (r.tent === 1 ? ' vez' : ' vezes') + ', ' + r.prim + ' sem erro</div>' : '') + '</div>' +
-        '<button class="primary" data-i="' + e.i + '"' + (ok ? '' : ' disabled title="Essa linha não tem lances das pretas"') + '>Treinar</button></div>';
-    }).join('');
-  }
-  function renderAbeMine(){
-    const box = $('#abeMineBox'), inner = $('#abeMine');
-    const recs = [...ot.recs.values()].sort((a, b) => b.ultima - a.ultima);
-    box.hidden = !recs.length;
-    if (!recs.length){ inner.innerHTML = ''; return; }
-    $('#abeMineSum').textContent = 'Treinos feitos (' + recs.length + ')';
-    inner.innerHTML = recs.map(r => '<div class="abrow"><div class="ab-main"><strong>' + esc(r.name) + '</strong><div class="ab-tags"><span class="tag">' + esc(r.eco) + '</span><span class="tag">' + (r.color === 'w' ? 'Brancas' : 'Pretas') + '</span></div>' +
-      '<div class="muted">' + r.tent + (r.tent === 1 ? ' tentativa' : ' tentativas') + ' · ' + r.prim + ' sem erro · última: ' + esc(otDate(r.ultima)) + ' · ' +
-      r.hist.split('').map(ch => '<span class="hl hl' + ch + '" title="' + (ch === 'P' ? 'Sem erros' : ch === 'R' ? 'Completou com erro ou dica' : 'Desistiu') + '">' + ch + '</span>').join('') + '</div></div>' +
-      '<button data-ot="' + esc(r.id) + '">Treinar de novo</button></div>').join('');
-  }
-  $('#abeQ').addEventListener('input', e => { ot.q = e.target.value; renderAbe(); });
-  $('#abeColor').addEventListener('click', e => {
-    const b = e.target.closest('button[data-c]'); if (!b) return;
-    ot.color = b.dataset.c; try{ localStorage.setItem('ot:color', ot.color); }catch(err){}
-    renderAbe();
-  });
-  $('#abeList').addEventListener('click', e => {
-    const b = e.target.closest('button'); if (!b) return;
-    if (b.dataset.fam){ ot.q = b.dataset.fam; $('#abeQ').value = ot.q; renderAbe(); return; }
-    if (b.dataset.clear){ ot.q = ''; $('#abeQ').value = ''; renderAbe(); return; }
-    if (b.dataset.i !== undefined && book.entries){
-      const en = book.entries[+b.dataset.i];
-      if (en) abeStart({name: en.name, eco: en.eco, toks: en.toks}, ot.color);
+    function buildTree(entries){
+      const kids = new Map(), weight = new Map();
+      entries.forEach(e => {
+        let key = '';
+        e.toks.forEach(t => {
+          if (!kids.has(key)) kids.set(key, new Set());
+          kids.get(key).add(t);
+          key = key ? key + ' ' + t : t;
+          weight.set(key, (weight.get(key) || 0) + 1);
+        });
+      });
+      return {kids: kids, weight: weight};
     }
-  });
-  $('#abeMine').addEventListener('click', e => {
-    const b = e.target.closest('button[data-ot]'); if (!b) return;
-    const r = ot.recs.get(b.dataset.ot);
-    if (r) abeStart({name: r.name, eco: r.eco, toks: r.line.split(' ')}, r.color);
-  });
-  $('#abeRetry').onclick = () => { abeMsg('Carregando a lista de aberturas...'); loadBook(); };
-  async function abeStart(o, color){
-    if (!(await trainGate(t => abeMsg(t, true)))) return;
-    if (!openingBegin(o, color)) abeMsg('Não consegui abrir essa linha (algum lance não foi reconhecido).', true);
-    else goViewer();
-  }
-  function openingBegin(o, color){
-    let c;
-    try{ c = new Chess(); }catch(e){ return false; }
-    const startFen = c.fen(), moves = [];
-    for (const san of o.toks){
-      let mv = null;
-      try{ mv = c.move(san); }catch(e){}
-      if (!mv){ try{ mv = c.move(san, {sloppy: true}); }catch(e){} }
-      if (!mv) return false;
-      moves.push({san: mv.san, uci: mv.from + mv.to + (mv.promotion || ''), n: normSan(mv.san)});
+    function abeMsg(t, isErr){ const el = $('#abeStatus'); el.textContent = t; el.className = isErr ? 'err' : 'muted'; }
+    function otDate(ts){ try{ return new Date(ts).toLocaleDateString('pt-BR'); }catch(e){ return ''; } }
+    function famLabel(f){ return f === '*' ? FREE + ' (qualquer abertura)' : f; }
+    function renderAbe(){
+      const root = $('#tab-abe'); if (!root || root.hidden) return;
+      const st = $('#abeStatus'), list = $('#abeList');
+      $$('#abeColor button').forEach(b => b.classList.toggle('on', b.dataset.c === ot.color));
+      renderAbeMine();
+      if (!book.entries){
+        st.textContent = 'A lista de aberturas ainda não carregou. Ela vem do banco do Lichess e precisa de internet na primeira vez.';
+        st.className = 'err'; list.innerHTML = ''; $('#abeRetry').hidden = false; $('#abeGo').disabled = true; $('#abeSel').textContent = '';
+        return;
+      }
+      $('#abeRetry').hidden = true;
+      const m = famIndex();
+      if (ot.fam && ot.fam !== '*' && !m.has(ot.fam)) ot.fam = '';
+      const q = ot.q.trim().toLowerCase();
+      const fams = [...m.keys()].filter(f => !q || f.toLowerCase().indexOf(q) >= 0).sort((a, b) => (m.get(b).length - m.get(a).length) || a.localeCompare(b));
+      st.className = 'muted';
+      st.textContent = m.size + ' famílias e ' + book.entries.length + ' linhas no livro' + (q ? ' · ' + fams.length + ' família(s) com "' + ot.q.trim() + '"' : '') + '. As mais usadas aparecem primeiro.';
+      list.innerHTML = '<div class="famlist">' +
+        (q ? '' : '<button class="chip fam free' + (ot.fam === '*' ? ' on' : '') + '" data-fam="*">' + FREE + ' <span class="muted">(qualquer abertura)</span></button>') +
+        fams.map(f => '<button class="chip fam' + (ot.fam === f ? ' on' : '') + '" data-fam="' + esc(f) + '">' + esc(f) + ' <span class="muted">(' + m.get(f).length + ')</span></button>').join('') +
+        (fams.length ? '' : '<span class="muted">Nenhuma família com esse nome.</span>') + '</div>';
+      const n = ot.fam === '*' ? book.entries.length : ot.fam ? m.get(ot.fam).length : 0;
+      $('#abeSel').textContent = ot.fam ? famLabel(ot.fam) + ' · ' + n + ' linhas · você joga de ' + (ot.color === 'w' ? 'brancas' : 'pretas') : 'Escolha uma família abaixo.';
+      $('#abeGo').disabled = !ot.fam;
     }
-    const mineTotal = moves.filter((m, i) => (i % 2 === 0) === (color === 'w')).length;
-    if (!moves.length || !mineTotal) return false;
-    const t = {kind: 'abe', name: o.name, eco: o.eco || '', toks: o.toks.slice(), moves: moves, me: color, idx: 0, mineTotal: mineTotal, errs: 0, hints: 0, usedSol: false,
-      status: 'intro', busy: true, hintSq: null, hintArrow: false, recorded: false, sol: '', id: otId(o.toks, color), startFen: startFen, lvl: 0, from: null};
-    trainSetup(t, startFen, color, {White: color === 'w' ? 'Você' : 'Livro de aberturas', Black: color === 'b' ? 'Você' : 'Livro de aberturas'});
-    trMsg(color === 'b' ? 'O adversário abre o jogo...' : 'Prepare-se: você começa.', 'info');
-    renderAll();
-    const tok = t.tok;
-    setTimeout(() => {
-      if (state.train !== t || t.tok !== tok) return;
-      if (color === 'b'){ trainApply(moves[0].uci); t.idx = 1; }
-      t.status = 'playing'; t.busy = false; openingPrompt(); renderAll();
-    }, TRAIN_DELAY.first);
-    return true;
-  }
-  function openingPrompt(){
-    const t = state.train; if (!t) return;
-    trMsg('Sua vez (' + (t.me === 'w' ? 'brancas' : 'pretas') + '): jogue o próximo lance da linha. Seus lances: ' + openingMineDone(t) + '/' + t.mineTotal + '.', 'info');
-  }
-  function openingMove(from, to, promo){
-    const t = state.train;
-    if (!t || t.kind !== 'abe' || t.status !== 'playing' || t.busy || sideToMove() !== t.me) return;
-    let c, mv;
-    try{ c = new Chess(state.fens[state.ply]); mv = c.move({from: from, to: to, promotion: promo}); }catch(e){}
-    if (!mv){ clearSel(); renderBoard(); return; }
-    const uci = from + to + (promo || ''), exp = t.moves[t.idx], tok = t.tok;
-    if (exp && exp.uci === uci){
-      trainApply(uci); t.idx++;
-      if (t.idx >= t.moves.length){ openingDone(); return; }
-      t.busy = true; trMsg('Certo! O adversário responde...', 'ok'); renderAll();
+    function renderAbeMine(){
+      const box = $('#abeMineBox'), inner = $('#abeMine');
+      const recs = [...ot.recs.values()].sort((a, b) => b.ultima - a.ultima);
+      box.hidden = !recs.length;
+      if (!recs.length){ inner.innerHTML = ''; return; }
+      $('#abeMineSum').textContent = 'Treinos feitos (' + recs.length + ')';
+      inner.innerHTML = recs.map(r => '<div class="abrow"><div class="ab-main"><strong>' + esc(r.name) + '</strong><div class="ab-tags">' + (r.eco ? '<span class="tag">' + esc(r.eco) + '</span>' : '') + '<span class="tag">' + (r.color === 'w' ? 'Brancas' : 'Pretas') + '</span></div>' +
+        '<div class="muted">' + r.tent + (r.tent === 1 ? ' tentativa' : ' tentativas') + ' · ' + r.prim + ' sem erro · última: ' + esc(otDate(r.ultima)) + ' · ' +
+        r.hist.split('').map(ch => '<span class="hl hl' + ch + '" title="' + (ch === 'P' ? 'Sem erros' : ch === 'R' ? 'Completou com erro ou dica' : 'Desistiu') + '">' + ch + '</span>').join('') + '</div></div>' +
+        '<button data-ot="' + esc(r.id) + '">Treinar de novo</button></div>').join('');
+    }
+    $('#abeQ').addEventListener('input', e => { ot.q = e.target.value; renderAbe(); });
+    $('#abeColor').addEventListener('click', e => {
+      const b = e.target.closest('button[data-c]'); if (!b) return;
+      ot.color = b.dataset.c; try{ localStorage.setItem('ot:color', ot.color); }catch(err){}
+      renderAbe();
+    });
+    $('#abeList').addEventListener('click', e => {
+      const b = e.target.closest('button[data-fam]'); if (!b) return;
+      ot.fam = ot.fam === b.dataset.fam ? '' : b.dataset.fam;
+      try{ localStorage.setItem('ot:fam', ot.fam); }catch(err){}
+      renderAbe();
+    });
+    $('#abeGo').onclick = () => { if (ot.fam) abeStart(ot.fam === '*' ? null : ot.fam, ot.color); };
+    $('#abeMine').addEventListener('click', e => {
+      const b = e.target.closest('button[data-ot]'); if (!b) return;
+      const r = ot.recs.get(b.dataset.ot); if (!r) return;
+      const fam = r.name === FREE ? null : famOf(r.name);
+      if (fam && !famIndex().has(fam)){ abeMsg('Essa família não está mais no livro de aberturas.', true); return; }
+      abeStart(fam, r.color);
+    });
+    $('#abeRetry').onclick = () => { abeMsg('Carregando a lista de aberturas...'); loadBook(); };
+    async function abeStart(fam, color){
+      if (!(await trainGate(t => abeMsg(t, true)))) return;
+      if (!openingBegin(fam, color)) abeMsg('Não consegui abrir esse treino.', true);
+      else goViewer();
+    }
+    function abeKids(t){ const s = t.tree.kids.get(t.toks.join(' ')); return s ? [...s] : []; }
+    function abeUci(san){
+      try{
+        const c = new Chess(state.fens[state.ply]);
+        const m = c.moves({verbose: true}).find(x => normSan(x.san) === san);
+        return m ? m.from + m.to + (m.promotion || '') : '';
+      }catch(e){ return ''; }
+    }
+    function abeName(t){
+      let key = '', best = '';
+      t.toks.forEach((x, k) => {
+        key += (k ? ' ' : '') + x;
+        const nm = book.names.get(key);
+        if (nm && (!t.fam || famOf(nm) === t.fam)) best = nm;
+      });
+      if (best) t.name = best;
+    }
+    function openingBegin(fam, color){
+      if (!book.entries) return false;
+      const ents = fam ? (famIndex().get(fam) || []) : book.entries;
+      if (!ents.length) return false;
+      let c;
+      try{ c = new Chess(); }catch(e){ return false; }
+      const t = {kind: 'abe', fam: fam, tree: buildTree(ents), total: ents.length, toks: [], me: color, errs: 0, hints: 0, usedSol: false,
+        status: 'intro', busy: true, hintSq: null, hintArrow: false, hintUci: '', recorded: false, sol: '', id: famId(fam, color),
+        startFen: c.fen(), lvl: 0, from: null, name: fam || '', mine: 0, posErrs: 0, showOpts: false};
+      trainSetup(t, c.fen(), color, {White: color === 'w' ? 'Você' : 'Livro de aberturas', Black: color === 'b' ? 'Você' : 'Livro de aberturas'});
+      trMsg(color === 'b' ? 'O adversário abre o jogo...' : 'Prepare-se: você começa.', 'info');
+      renderAll();
+      const tok = t.tok;
       setTimeout(() => {
         if (state.train !== t || t.tok !== tok) return;
-        trainApply(t.moves[t.idx].uci); t.idx++;
-        if (t.idx >= t.moves.length){ openingDone(); return; }
-        t.busy = false; trMsg('Certo! Seus lances: ' + openingMineDone(t) + '/' + t.mineTotal + '. Continue.', 'ok'); renderAll();
-      }, TRAIN_DELAY.opp);
-      return;
+        if (color === 'b' && !openingOpp(t)) return;
+        t.status = 'playing'; t.busy = false; openingPrompt(); renderAll();
+      }, TRAIN_DELAY.first);
+      return true;
     }
-    const key = t.moves.slice(0, t.idx).map(m => m.n).concat([normSan(mv.san)]).join(' ');
-    const other = book.pfx ? book.pfx.get(key) : null;
-    t.errs++; playSound('err'); clearSel(); renderBoard();
-    trMsg(other ? 'Esse lance existe no livro (' + other + '), mas não faz parte desta linha. Tente de novo.' : 'Esse não é o lance desta linha. Tente de novo ou use a Dica.', 'err');
-    renderAll();
-  }
-  function openingDone(){
-    const t = state.train; if (!t) return;
-    t.status = 'done'; t.busy = false;
-    const clean = !t.errs && !t.hints && !t.usedSol;
-    trainRecord(clean ? 'P' : 'R');
-    setTimeout(() => { if (state.train === t) playSound('win'); }, 260);
-    t.sol = 'Linha: ' + lineText(t.toks, 80);
-    trMsg(clean ? 'Linha completa, sem erros!' : 'Linha completa!' + (t.errs ? ' (' + t.errs + ' erro' + (t.errs > 1 ? 's' : '') + (t.hints ? ' e dica' : '') + ')' : ' (com dica)'), 'ok');
-    renderAll(); renderAbe();
-  }
-  async function openingRecord(kind){
-    const t = state.train; if (!t || t.recorded) return;
-    t.recorded = true;
-    const old = ot.recs.get(t.id) || {id: t.id, color: t.me, name: t.name, eco: t.eco, line: t.toks.join(' '), n: t.moves.length, tent: 0, prim: 0, resolv: 0, ultima: 0, hist: ''};
-    const r = Object.assign({}, old);
-    r.tent++; if (kind === 'P'){ r.prim++; r.resolv++; } else if (kind === 'R') r.resolv++;
-    r.ultima = Date.now(); r.hist = (r.hist + kind).slice(-12);
-    ot.recs.set(r.id, r);
-    await hist.ready;
-    await otSaveRecs([r]);
-    renderAbe(); renderHistory();
-  }
-  // a linha inteira, com pausa entre os lances
-  function openingShowLine(){
-    const t = state.train;
-    if (!t || (t.status === 'sol' && t.busy)) return;
-    if (t.status !== 'done' && t.status !== 'sol'){ t.usedSol = true; trainRecord('D'); }
-    t.tok++;
-    const tok = t.tok;
-    t.status = 'sol'; t.busy = true; t.hintSq = null; t.hintArrow = false; t.sol = '';
-    state.fens = [t.startFen]; state.moves = []; state.evals = [null]; state.ply = 0;
-    clearSel(); hidePromo(); clearDraw(); hideEndMsg(); state.endKey = '';
-    trMsg('Linha completa: acompanhe os lances, um de cada vez.', 'info');
-    renderAll();
-    let i = 0;
-    const step = () => {
-      if (state.train !== t || t.tok !== tok) return;
-      trainApply(t.moves[i].uci);
-      t.sol = 'Linha: ' + lineText(t.toks, i + 1);
-      const mine = (i % 2 === 0) === (t.me === 'w');
-      trMsg('Lance ' + (i + 1) + ' de ' + t.moves.length + ' (' + (mine ? 'seu' : 'do adversário') + '): ' + t.moves[i].san, 'info');
-      i++;
-      if (i < t.moves.length){ renderTrain(); setTimeout(step, TRAIN_DELAY.sol); }
-      else { t.busy = false; trMsg('Fim da linha: ' + t.name + '.', 'ok'); renderAll(); }
-    };
-    setTimeout(step, TRAIN_DELAY.sol0);
-  }
-
+    // o adversario sorteia um lance do livro (os que levam a mais linhas saem mais); devolve false se a linha acabou
+    function openingOpp(t){
+      const kids = abeKids(t);
+      if (!kids.length){ openingDone(); return false; }
+      const key = t.toks.join(' ');
+      const w = kids.map(k => t.tree.weight.get(key ? key + ' ' + k : k) || 1);
+      let r = Math.random() * w.reduce((a, b) => a + b, 0), pick = kids[0];
+      for (let i = 0; i < kids.length; i++){ r -= w[i]; if (r <= 0){ pick = kids[i]; break; } }
+      const u = abeUci(pick);
+      if (!u){ openingDone(); return false; }
+      trainApply(u); t.toks.push(pick); t.posErrs = 0; t.hintUci = ''; t.showOpts = false; abeName(t);
+      if (!abeKids(t).length){ openingDone(); return false; }
+      return true;
+    }
+    function openingPrompt(){
+      const t = state.train; if (!t) return;
+      trMsg('Sua vez (' + (t.me === 'w' ? 'brancas' : 'pretas') + '): jogue um lance do livro' + (t.fam ? ' da ' + t.fam : '') + '.', 'info');
+    }
+    function openingMove(from, to, promo){
+      const t = state.train;
+      if (!t || t.kind !== 'abe' || t.status !== 'playing' || t.busy || sideToMove() !== t.me) return;
+      let c, mv;
+      try{ c = new Chess(state.fens[state.ply]); mv = c.move({from: from, to: to, promotion: promo}); }catch(e){}
+      if (!mv){ clearSel(); renderBoard(); return; }
+      const san = normSan(mv.san), kids = abeKids(t), tok = t.tok;
+      if (kids.indexOf(san) >= 0){
+        trainApply(from + to + (promo || '')); t.toks.push(san); t.mine++; t.posErrs = 0; t.hintUci = ''; t.showOpts = false; abeName(t);
+        if (!abeKids(t).length){ openingDone(); return; }
+        t.busy = true; trMsg('Certo! O adversário responde...', 'ok'); renderAll();
+        setTimeout(() => {
+          if (state.train !== t || t.tok !== tok) return;
+          if (!openingOpp(t)) return;
+          t.busy = false; trMsg('Certo! Continue: ' + t.mine + (t.mine === 1 ? ' lance seu' : ' lances seus') + ' no livro até aqui.', 'ok'); renderAll();
+        }, TRAIN_DELAY.opp);
+        return;
+      }
+      t.errs++; t.posErrs++; playSound('err'); clearSel(); renderBoard();
+      const other = book.pfx ? book.pfx.get(t.toks.concat([san]).join(' ')) : null;
+      let txt = other ? 'Esse lance existe no livro (' + other + '), mas não dentro da ' + t.fam + '. Tente outro.'
+                      : 'Esse lance não está no livro nesta posição. Tente outro ou use a Dica.';
+      if (t.posErrs >= 2) txt += ' O livro tem aqui: ' + kids.join(', ') + '.';
+      trMsg(txt, 'err');
+      renderAll();
+    }
+    function openingDone(){
+      const t = state.train; if (!t) return;
+      t.status = 'done'; t.busy = false; t.showOpts = false;
+      const clean = !t.errs && !t.hints && !t.usedSol;
+      trainRecord(clean ? 'P' : 'R');
+      setTimeout(() => { if (state.train === t) playSound('win'); }, 260);
+      trMsg((clean ? 'Fim da linha do livro, sem erros!' : 'Fim da linha do livro!' + (t.errs ? ' (' + t.errs + ' erro' + (t.errs > 1 ? 's' : '') + (t.hints ? ' e dica' : '') + ')' : ' (com dica)')) +
+        (t.name ? ' Você chegou em: ' + t.name + '.' : ''), 'ok');
+      renderAll(); renderAbe();
+    }
+    async function openingRecord(kind){
+      const t = state.train; if (!t || t.recorded) return;
+      t.recorded = true;
+      const old = ot.recs.get(t.id) || {id: t.id, color: t.me, name: t.fam || FREE, eco: '', line: '-', n: 0, tent: 0, prim: 0, resolv: 0, ultima: 0, hist: ''};
+      const r = Object.assign({}, old);
+      r.tent++; if (kind === 'P'){ r.prim++; r.resolv++; } else if (kind === 'R') r.resolv++;
+      r.ultima = Date.now(); r.hist = (r.hist + kind).slice(-12);
+      if (t.toks.length){ r.line = t.toks.join(' '); r.n = t.toks.length; }
+      ot.recs.set(r.id, r);
+      await hist.ready;
+      await otSaveRecs([r]);
+      renderAbe(); renderHistory();
+    }
+    // "Opcoes do livro": setas com todos os lances que o livro aceita na posicao (conta como dica)
+    function openingShowLine(){
+      const t = state.train;
+      if (!t || !trainCanMove()) return;
+      if (!t.showOpts) t.hints++;
+      t.showOpts = !t.showOpts;
+      trMsg(t.showOpts ? 'As setas amarelas mostram os lances que o livro tem aqui.' : 'Sua vez.', 'info');
+      renderAll();
+    }
+    function abeOptArrows(t){
+      if (!t || t.kind !== 'abe' || !t.showOpts || t.status !== 'playing') return '';
+      return abeKids(t).map(k => abeUci(k)).filter(Boolean).map(u => arrowSvg(u.slice(0, 2), u.slice(2, 4), '#d9b83c')).join('');
+    }
   // ---- exportar / importar os registros de treino junto com o histórico
   function nnum(v){ return (typeof v === 'number' && isFinite(v) && v >= 0) ? Math.floor(v) : 0; }
   function cleanHist(r, tent){
