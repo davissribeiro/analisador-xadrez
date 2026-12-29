@@ -1,0 +1,21 @@
+# Pacotes Android e chaves de assinatura (nunca commitar!)
+*.apk
+*.aab
+*.jks
+*.keystore
+credentials.env
+keystore.properties
+
+# Gradle / Android build
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+.gradle/
+build/
+
+# Sistema / IDE
+.DS_Store
+Thumbs.db
+.idea/
+*.iml

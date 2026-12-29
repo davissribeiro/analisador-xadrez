@@ -6,19 +6,32 @@ android {
         applicationId 'br.davi.xadrez'
         minSdk 24
         targetSdk 34
-        versionCode 1
-        versionName '0.1'
+        versionCode 2
+        versionName '0.2.0'
     }
-    // Chave fixa: permite instalar versoes novas por cima, sem desinstalar (e sem perder o historico do app).
     signingConfigs {
-        debug {
-            storeFile file('xadrez.keystore')
-            storePassword 'xadrez123'
-            keyAlias 'xadrez'
-            keyPassword 'xadrez123'
+        release {
+            def keystorePath = System.getenv('ANDROID_KEYSTORE_PATH')
+            if (keystorePath && file(keystorePath).exists()) {
+                storeFile file(keystorePath)
+                storePassword System.getenv('ANDROID_KEYSTORE_PASSWORD')
+                keyAlias System.getenv('ANDROID_KEY_ALIAS')
+                keyPassword System.getenv('ANDROID_KEY_PASSWORD')
+                enableV1Signing true
+                enableV2Signing true
+            }
         }
     }
-    buildTypes { debug { signingConfig signingConfigs.debug } }
+    buildTypes {
+        release {
+            def keystorePath = System.getenv('ANDROID_KEYSTORE_PATH')
+            if (keystorePath && file(keystorePath).exists()) {
+                signingConfig signingConfigs.release
+            }
+            minifyEnabled false
+            shrinkResources false
+        }
+    }
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_17
         targetCompatibility JavaVersion.VERSION_17
